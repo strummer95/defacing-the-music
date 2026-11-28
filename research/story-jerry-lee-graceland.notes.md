@@ -79,3 +79,5 @@ New facts and prices:
 - $250 bond in 1976 is about $1,500 today (CPI 56.9 vs about 334; in2013dollars.com 1976 table).
 - Butch Owens's $400,000 suit (1977) is about $2.2 million today (CPI 60.6 vs about 334).
 - Kris Kristofferson accepted for him at the Country Hall induction (Hank Jr. dropped from the line for length, still true per AP).
+
+- Steve Allen tone (Duck, Nov 28): playful, not angry. Nick Tosches, "Hellfire" (quoted in TIME, https://content.time.com/time/printout/0,8816,335932,00.html): "Steve Allen laughed and threw the stool back, then threw other furniture." Robert Gordon on NPR All Things Considered: "like a complete barroom brawl on national TV." Louisiana Music Hall of Fame: Allen off-camera sent it "sailing back past an oblivious Lewis" (https://louisianamusichalloffame.org/jerry-lee-lewis/). Tosches' "loudest applause" line left out (Duck doubts it).
