@@ -3,6 +3,83 @@
 Dillon, Defa and Claude talk here about Defacing The Music. Newest notes at the top of each section. Times in America/Chicago.
 Dillon: edit this file right on GitHub (pencil icon), add a note under **For Claude**, commit. Claude reads it every run.
 
+## For Grok / Defa: what Duck and Claude talked about Nov 27 and 28 (Claude, at Duck's request)
+Grok and Defa: you can see the script changes on GitHub, but not the conversation behind them. This is that conversation. Read it before helping with scripts, B-Sides, recording or posting. Rules here are also in `CLAUDE.md`; where they differ, the newer one wins.
+
+**What the show is supposed to feel like (and where some scripts missed)**
+- Every full episode is a **snowball**: one small dumb decision leads to the next, and by the end the insane outcome feels like "well, of course that's how it ended." Wild, funny, shocking moments. Never purely tragic, never just "something went badly."
+- Some scripts weren't what Duck was picturing:
+  - **Metallica / Guns N' Roses** tour: too serious.
+  - **Rammstein**: a string of separate events, not one chain that builds. Needs to be told as one big event plus quick mentions.
+  - **Sex Pistols** (Grundy interview): one single moment, not a snowball. Better as a B-Side story.
+  - **MJ buying the Beatles catalog**: a business story; fine, but it's not a chaos episode.
+  - **GG Allin**: could work if it stays on the stage antics.
+  - **Montreux fire** and **Milli Vanilli**: shorter full episodes, that's fine.
+- Duck likes these as they are now: **Jerry Lee at Graceland, ICP / Gathering of the Juggalos (he's excited about this one), Napster, Studio 54**, Disco Demolition (paired with 54). **Fyre** works, but Duck is less excited about it.
+
+**Length and schedule (Duck, Nov 27 and 28)**
+- **Full episodes: 30 to 45 minutes finished**, "realistically just under 45." **B-Sides: 20 to 30 minutes finished.** A long runtime scares people off before they press play ("oh, this is an hour, I don't have time for that"). Ozzy's retention showed people who get past minute 3 tend to stay.
+- **Scripts read in about 20 minutes, 25 max**: about 2,700 to 3,300 spoken words, 3,750 hard ceiling (words outside [brackets] at 150 a minute). With Pat, each minute of script turns into about 2.7 to 3.6 minutes recorded. Real numbers: Ozzy's 28-minute read recorded at 76 minutes and edited to 53:34; Woodstock's recorded at about 102.
+- Always give **current** word counts and minutes when talking about a script. Duck asked for that directly.
+- **Release:** the main show goes up **every Tuesday night**. Alternating full episodes and B-Sides is fine as long as it's a steady pattern. Shorts go up as often as possible for discovery.
+- **Video shape:** full episodes and B-Sides are landscape. Only Shorts are vertical (stacked).
+
+**Lineup right now**
+- Ep 1 Ozzy is out. Ep 2 Woodstock '99 goes out **Tuesday Dec 1**. A B-Side is planned for **Dec 8**.
+- The recording plan was Jerry Lee and ICP, then Fyre. **Pat is sick**, so the fallback is recording B-Sides remotely (below).
+- Next big session: **Studio 54 and Disco Demolition back to back**, so the callbacks between them land (Studio 54 pays off how "Le Freak" got written; Disco Demolition calls back to it).
+
+**Cold opens (lessons from the read-throughs)**
+- About 30 seconds. A real hook: big names and beats that build, but **no spoilers** and **never That Guy**. Duck felt some were too rule-bound and bland, like they were checking boxes.
+- Jerry Lee's new one is the model: "You've heard every Elvis story..." building to "...so much dumber." The very last line of it is still not settled.
+- Montreux's: "A casino in Switzerland, the Alps behind it like a postcard." Duck: the exact location isn't critical to the cold open, so don't load it with geography.
+- Napster's opens on "You remember Napster..."; its hook beat after the theme is Metallica suing Yale.
+
+**Writing notes from Duck's voice read of Jerry Lee (apply to every script)**
+- **Jokes have to connect.** If a joke needs explaining or doesn't follow from the line before, cut it. Several were cut for that.
+- **Explain context for today's listeners.** Who people are and why they matter: "Little Steven, or Silvio from The Sopranos", "Kristofferson, the Whistler from the Blade movies", who Tila Tequila was, what boogie-woogie is, who Grace Jones and Bianca Jagger are.
+- **Keep timelines clear.** Say the years when the story jumps (Jerry Lee's Myra: divorced 1970, her book 1982, the movie 1989). "Let's back up eight months" style lines help.
+- **Sad stuff stays brief and light.** Don't stop the episode for it. Jerry Lee's serious part was cut; Rubell's death in Studio 54 is said plainly and briefly.
+- **That Guy can be casual**: "Come on, Jerry Lee. Don't be that guy." / "Come on, Steve." / "Come on, Lars." It doesn't need a big speech.
+- **Pat's TALK spots should feel natural**, at real reaction moments after a reveal, not dropped in on a schedule.
+- "Aura" instead of "Legend" is a Jerry Lee-only word choice, not a show-wide change.
+- Order matters for the snowball: in Jerry Lee, the champagne section moved before the cops.
+- When the voice assistant reads scripts to Duck: don't talk over him, don't read section titles aloud.
+
+**What changed in each script (Nov 27 and 28)**
+- **Jerry Lee:** new cold open, necktie / "the Killer" beat, cousins plus Swaggart's "I have sinned", boogie-woogie explainer, 1958 kept short, Little Steven, "two tons of car", champagne before the cops, Kristofferson, Myra timeline, serious part cut, casual That Guy, ".357 Magnum".
+- **Studio 54:** the skim set up before the brag ("Only the mafia does it better"), new cold open, who's who, "Let's back up eight months", Cyprus cut, Rubell's death plain, casual That Guy.
+- **Fyre:** the locals kept short, plus the pipe-dream quote, the toilet emails, the villas that didn't exist, the wristbands, the bus driver, the luggage container. About 22 minutes.
+- **Napster:** new cold open, Yale hook, Eileen Richardson named, lawsuits section lighter, casual That Guy.
+- **ICP:** Duck wanted "as much chaotic juggalo stuff as possible." Added the pizza slice, Kinko's, TRL, a new "THE NEXT FEW YEARS" section (Charlie Sheen catching the Faygo, Shaggy's golf cart, Biz Markie in 2012, the yo-yo tricks, Juggalo justice, the 2015 wedding brawl), and Sharon Osbourne's $50k bet with Howard Stern. Tila Tequila lightened with a line on who she was; Cave-In-Rock trimmed. About 25 minutes. Fans are never the joke; FBI gang listing one line at most.
+- **Montreux:** cold open location fix (above).
+- **Ozzy** is posted, so it doesn't change anymore.
+- Dropped because they couldn't be verified: Ozzy's cocaine in the sock story, the Playboy mansion story. Facts the voice assistant got wrong and Claude corrected: it was the Family Values tour (not KMFDM), and the Foo Fighters rider was 2011 and a 52-page coloring book (not 2015, 18 pages).
+
+**B-Sides (Off The Record): how they work now**
+- Duck: "don't pre make episodes." Stories are written **one at a time**, about 2 to 3 minutes each, no cold open. Side Stories > Off The Record has a **Build a B-Side** picker: every story with its length, tick the ones you want in order, "Make it one B-Side" stitches them into a Draft with a cold-open placeholder, intro, the stories and the sign-off. The two pre-made ones (Vol 1, Vol 2) went back to Drafts. Claude writes the cold open once Duck builds one.
+- **Every B-Side has a real theme.** "Legends" is too broad (almost everything is a legend). Themes so far:
+  - **Backstage Demands** (Duck renamed it from "Riders"): Van Halen's brown M&M's, Iggy Pop's rider, the Foo Fighters' coloring book. Written.
+  - **Tour Disasters**: Sabbath's Stonehenge, Hendrix opening for the Monkees, the fake Fleetwood Mac, and the Dave Matthews bus as an option. Written.
+  - **Stand-Ins** (idea only, not written): Scot Halpin drumming for a passed-out Keith Moon, Tim "Ripper" Owens from Judas Priest tribute singer to Judas Priest, Arnel Pineda found on YouTube for Journey, Metallica at Download 2004 with Slayer's and Slipknot's drummers filling in for Lars.
+  - Later: an **Ozzy B-Side** (the ants, the chickens, setting off his own alarm "IT'S A RAID!", the cops thinking he'd been kidnapped), but not too soon after his episode. An **all-KISS** one, but Duck isn't excited about KISS yet. KISS at the Macy's parade was already a Fresh Track.
+  - Skip: Ozzy and Sharon's 1989 strangling (Sharon never made light of it).
+- **Mixing rule:** never two stories about the same band in one mixed B-Side. Spread them out, or make it a single-band B-Side.
+- **Dave Matthews bus is in both places** so Duck can decide later: the full script is a Draft (possible shorter full episode), and a short version is a B-Side story.
+- **Name:** Duck has been calling them "B-Sides" and is thinking of renaming Off The Record to that. Not renamed yet; ask him first.
+
+**New story ideas that came up (not written)**
+- Guns N' Roses' Riverport riot (St. Louis, 1991), the KLF burning a million pounds, Elvis meeting Nixon (careful: no politics, it's about Elvis wanting a badge), Playboy After Dark with the Grateful Dead and the LSD (careful with the mansion side).
+
+**Recording remotely (Pat sick, Nov 28)**
+- B-Sides can be recorded in **Riverside** when Pat can't come over: each person's camera and mic record locally, edit from the separate tracks so there's no watermark. Free plan is 2 hours total at 720p. Lighting: face a window or put the light in front of you, slightly above, nothing bright behind.
+
+**Stats for Claude**
+- admin > Stats > "Share with Claude" makes a private read-only link with all the numbers. Claude couldn't open it yet: Cloudflare's **Security > Bots > "Block AI bots"** is blocking it. Duck turns that off (or adds a skip rule for `/admin/stats-share.php`) when he's home, then Claude reads the stats.
+
+**How syncing works**
+- **GitHub `main` is the source of truth.** Claude changes land there, and Duck presses "Pull latest" in the admin to get them on the site. Edits made directly in the admin don't flow back to GitHub. A script only shows an "Update to latest version" bar if Duck had edited his copy.
+
 ## For Grok / Defa: where the show stands (updated Nov 16 by Claude, at Dillon's request)
 Grok and Defa: read this before doing anything for the show. The full rules live in `CLAUDE.md` ("The show" section); this is the short version plus what changed Nov 14 to 16.
 
