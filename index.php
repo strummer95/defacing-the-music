@@ -157,7 +157,7 @@ $desc = "Rock and roll's worst nights, and who to blame for them. Real stories, 
 <section id="hosts" class="dark">
   <div class="wrap hosts-copy">
     <h2>Who let these guys have a mic?</h2>
-    <p><strong>Duck</strong> tells the story. A guy from Chicagoland with thirty two years of playing guitar and standing on stages, watching people make really bad decisions that were awesome. He did the reading so you don't have to.</p>
+    <p><strong>Duck</strong> tells the story. A guy from Chicagoland with over 30 years of playing guitar and standing on stages, and being part of the music scene. He did the reading so you don't have to.</p>
     <p><strong>Pat</strong> hears it for the first time, right along with you, and says what everybody's thinking. Somebody has to.</p>
     <span class="tape-note">Every story is real. Allegedly.</span>
   </div>
