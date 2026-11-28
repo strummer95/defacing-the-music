@@ -19,7 +19,7 @@ function dtm_bside_pool(): array {
     if ($s['kind'] !== 'otr' || $s['status'] === 'published') continue;
     if (str_contains((string)$s['body'], '## COLD OPEN')) continue; // a finished B-Side episode, not a story
     $w = dtm_spoken_words((string)$s['body']);
-    $out[] = ['id' => $s['id'], 'title' => preg_replace('/^Off The Record:\s*/i', '', (string)$s['title']), 'subtitle' => (string)$s['subtitle'], 'words' => $w, 'min' => round($w / DTM_WPM, 1), 'status' => $s['status']];
+    $out[] = ['id' => $s['id'], 'title' => preg_replace('/^(Off The Record|B-Sides?):\s*/i', '', (string)$s['title']), 'subtitle' => (string)$s['subtitle'], 'words' => $w, 'min' => round($w / DTM_WPM, 1), 'status' => $s['status']];
   }
   usort($out, fn($a, $b) => strcasecmp($a['title'], $b['title']));
   return $out;
@@ -37,8 +37,8 @@ function dtm_bside_build(array $ids, string $title = ''): string {
   $names = array_map(fn($id) => $byId[$id]['title'], $parts);
   $count = ['', 'one', 'two', 'three', 'four', 'five', 'six'][count($parts)] ?? (string)count($parts);
   $body = "## COLD OPEN\n[COLD OPEN: about 30 seconds. One weird hook from each story, no answers, then the intro line.]\n\n";
-  $body .= "I'm Duck, and due to unconfirmed reports, this is Defacing the Music: Off the Record.\n\n[THEME SONG, hard stop]\n\n";
-  $body .= "Off the Record. " . ucfirst($count) . " stories you've heard about. Pat calls it, legend or fact, and then we find out.\n\n";
+  $body .= "I'm Duck, and due to unconfirmed reports, this is Defacing the Music: B-Sides.\n\n[THEME SONG, hard stop]\n\n";
+  $body .= "B-Sides. " . ucfirst($count) . " stories you've heard about. Pat calls it, legend or fact, and then we find out.\n\n";
   foreach ($parts as $id) {
     $b = str_replace("\r\n", "\n", (string)$scripts[$id]['body']);
     $b = preg_replace('/^\s*\[STORY BLOCK[^\]]*\]\s*/', '', $b); // the "waiting for two more stories" note
@@ -48,7 +48,7 @@ function dtm_bside_build(array $ids, string $title = ''): string {
   }
   $body .= "## SIGN-OFF\nThat's $count. Got one you want us to check? Send it in.\n\nI'm Duck. Due to unforeseen circumstances, I'll see you next time.\n\n[THEME SONG]\n";
   $title = trim($title);
-  if ($title === '') $title = 'Off The Record: ' . implode(', ', $names);
+  if ($title === '') $title = 'B-Side: ' . implode(', ', $names);
   if (mb_strlen($title) > 120) $title = mb_substr($title, 0, 117) . '...';
   $sub = implode(', ', $names);
   if (mb_strlen($sub) > 160) $sub = mb_substr($sub, 0, 157) . '...';

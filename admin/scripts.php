@@ -118,7 +118,7 @@ dtm_page_start('Scripts', $user, true);
     </select>
     <?php if ((string)$c['episode'] !== ''): ?><input type="hidden" name="kind" value="episode"><?php endif; ?>
     <label for="title" class="bang">Title</label>
-    <input id="title" name="title" type="text" required maxlength="120" placeholder="<?= $c['kind'] === 'otr' ? 'Off The Record: ...' : 'Due To ...' ?>" value="<?= h($c['title']) ?>">
+    <input id="title" name="title" type="text" required maxlength="120" placeholder="<?= $c['kind'] === 'otr' ? 'B-Side: ...' : 'Due To ...' ?>" value="<?= h($c['title']) ?>">
     <label for="subtitle" class="bang">Subtitle</label>
     <input id="subtitle" name="subtitle" type="text" maxlength="160" placeholder="Who ...?" value="<?= h($c['subtitle']) ?>">
     <label for="status" class="bang">Status</label>

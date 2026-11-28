@@ -28,7 +28,7 @@ dtm_page_start('Side Stories', $user, true);
     <?php foreach (DTM_SIDE_KINDS as $k): ?><a href="side.php?kind=<?= h($k) ?>"<?= $want === $k ? ' class="on"' : '' ?>><?= h(DTM_SCRIPT_KINDS[$k]) ?></a><?php endforeach; ?>
   </p>
   <p class="btn-row">
-    <a class="pull-btn bang link-btn" href="scripts.php?new=1&amp;kind=<?= h($want !== '' ? $want : 'otr') ?>">New <?= h($want !== '' ? DTM_SCRIPT_KINDS[$want] : 'side story') ?></a>
+    <a class="pull-btn bang link-btn" href="scripts.php?new=1&amp;kind=<?= h($want !== '' ? $want : 'otr') ?>">New <?= h($want === 'otr' ? 'B-Side story' : ($want !== '' ? DTM_SCRIPT_KINDS[$want] : 'side story')) ?></a>
   </p>
   <?php if ($want === 'otr'): $pool = dtm_bside_pool(); ?>
   <details class="bside-build" open>
