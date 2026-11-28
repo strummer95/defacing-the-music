@@ -10,6 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $a = (string)($_POST['action'] ?? '');
   $back = 'analytics.php?' . http_build_query(array_intersect_key($_GET, array_flip(['platform', 'video', 'days'])));
   try {
+    if ($a === 'share_new') { $t = bin2hex(random_bytes(20)); dtm_json_update('stats-share.json', fn($x) => ['token' => $t, 'made' => date('c')]); header('Location: analytics.php?share=1#share'); exit; }
     if ($a === 'refresh') { session_write_close(); $e = dtm_an_refresh(true); header('Location: ' . $back . '&refreshed=' . ($e ? 'some' : '1')); exit; }
     if ($a === 'save_yt') {
       $k = trim((string)($_POST['yt_key'] ?? ''));
@@ -344,6 +345,14 @@ dtm_page_start('Stats', $user, true);
   <?php endif; ?>
 </section>
 
+<?php $shareTok = (string)(dtm_json_read('stats-share.json')['token'] ?? ''); ?>
+<section class="admin-card an an-fold" id="share"><details<?= isset($_GET['share']) ? ' open' : '' ?>><summary class="bang">Share with Claude <span class="small">(read-only link)</span></summary>
+  <p class="small">A secret link that shows these numbers as plain text, no login, nothing can be changed. Paste it into a Claude chat so it can read your stats.</p>
+  <?php if ($shareTok !== ''): $shareUrl = 'https://defacingthemusic.com/admin/stats-share.php?t=' . $shareTok; ?>
+  <p class="btn-row"><input type="text" readonly value="<?= h($shareUrl) ?>" class="bside-title" style="max-width:none" onclick="this.select()"> <button type="button" class="pull-btn bang" onclick="navigator.clipboard.writeText(<?= h(json_encode($shareUrl)) ?>);this.textContent='Copied'">Copy</button></p>
+  <?php endif; ?>
+  <form method="post" class="btn-row"><?= dtm_csrf_field() ?><input type="hidden" name="action" value="share_new"><button type="submit" class="pull-btn bang"><?= $shareTok === '' ? 'Make the link' : 'New link (old one stops working)' ?></button></form>
+</details></section>
 <section class="admin-card an an-fold" id="settings"><details<?= ($cfg['yt'] === '' || $cfg['meta'] === '' || $cfg['tt_refresh'] === '' || $cfg['g_refresh'] === '' || isset($_GET['g_err']) || ($_GET['saved'] ?? '') === 'gkeys' || isset($_GET['tt_err']) || ($_GET['saved'] ?? '') === 'ttkeys') ? ' open' : '' ?>>
   <summary><h2 class="bang">Connections</h2> <span class="small">YouTube <?= $cfg['yt'] !== '' ? 'on' : 'off' ?> · YouTube shares <?= $cfg['g_refresh'] !== '' ? 'on' : 'off' ?> · Facebook + Instagram <?= $cfg['meta'] !== '' ? 'on' : 'off' ?> · TikTok <?= $cfg['tt_refresh'] !== '' ? 'on' : 'off' ?></span></summary>
   <p class="small">Keys and tokens are saved only in the secrets file on the server (one folder above the site), never shown here and never in git. Never paste them in a chat.</p>
