@@ -382,3 +382,10 @@ body.admin .an-untracked span{font-size:11px;color:#8a8590;letter-spacing:.04em;
 .bside-pool label{display:flex;align-items:center;gap:8px;cursor:pointer}
 .bside-pool input[type=checkbox]{width:20px;height:20px}
 .bside-title{min-height:40px;padding:0 10px;flex:1 1 220px;max-width:360px}
+
+/* B-Sides tab, tidied (Nov 29) */
+.bside-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.bside-head .board-h{margin:0}
+.bside-pool li{padding:2px 0;border-bottom:1px solid rgba(0,0,0,.08)}
+.bside-eps-h{margin-top:22px;font-size:24px}
+.bside-eps-h + .board-h{margin-top:6px}
