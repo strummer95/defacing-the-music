@@ -81,3 +81,9 @@ New facts and prices:
 - Kris Kristofferson accepted for him at the Country Hall induction (Hank Jr. dropped from the line for length, still true per AP).
 
 - Steve Allen tone (Duck, Nov 28): playful, not angry. Nick Tosches, "Hellfire" (quoted in TIME, https://content.time.com/time/printout/0,8816,335932,00.html): "Steve Allen laughed and threw the stool back, then threw other furniture." Robert Gordon on NPR All Things Considered: "like a complete barroom brawl on national TV." Louisiana Music Hall of Fame: Allen off-camera sent it "sailing back past an oblivious Lewis" (https://louisianamusichalloffame.org/jerry-lee-lewis/). Tosches' "loudest applause" line left out (Duck doubts it).
+
+## Nov 29 reorder (Duck: "jumps around a bit and is a tad hard to follow")
+- Steve Allen bench (1957) moved from You Know This Guy into Sun, after the Million Dollar Quartet, so the backstory runs 1935, 1956, 1957, 1958 in order.
+- Springsteen split out: Elvis's state stays before the big night as "Meanwhile, at Graceland"; the Springsteen wall climb moved to right after the arrest, with a lead-in ("Jerry Lee wasn't even the first rock star to show up at that gate at three in the morning that year").
+- The night now runs straight: First Visit, Vapors, Gate, Champagne, Cops.
+- Legend or Fact cut (the monitor joke was already in The Gate; the burning piano legend wasn't part of this story).
