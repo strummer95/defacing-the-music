@@ -43,6 +43,7 @@ const DTM_SEEDS = [
   // Full Off The Record episodes (Duck, Nov 23: 3 quick, direct stories per episode).
   'otr-vol-1' => ['', "B-Side: Candy, Blood and a Cow Tongue", "Brown M&M's, the KISS blood comic, Gene's tongue"],
   'otr-vol-2' => ['', "B-Side: Oz, Phil and the Parakeets", "Dark Side of the Rainbow, In the Air Tonight, Hendrix's parakeets"],
+  'otr-backstage-demands' => ['', "B-Side: Backstage Demands", "Van Halen's brown M&M's, Iggy Pop's rider, the Foo Fighters' coloring book"], // Duck, Nov 29: recording tonight
   // Fresh Tracks Duck picked (Nov 23): one story per solo video.
   'ft-stubhub-phantom-concert' => ['', "Fresh Tracks: StubHub's Phantom Concert", ''],
   'ft-slayer-forum-seats' => ['', "Fresh Tracks: Slayer Fans vs. the Seats", ''],
@@ -100,13 +101,13 @@ const DTM_SEED_OLD = [
 const DTM_SEED_KINDS = [
   'otr-brown-mms' => 'otr', 'otr-hendrix-parakeets' => 'otr', 'otr-dark-side-rainbow' => 'otr', 'otr-kiss-blood-comic' => 'otr',
   'otr-phil-collins-drowning' => 'otr', 'otr-gene-simmons-tongue' => 'otr', 'otr-ozzy-ants' => 'otr', 'otr-dave-matthews-bus' => 'otr', 'otr-sabbath-stonehenge' => 'otr', 'otr-hendrix-monkees' => 'otr', 'otr-fake-fleetwood-mac' => 'otr', 'otr-iggy-rider' => 'otr', 'otr-foo-fighters-rider' => 'otr',
-  'otr-vol-1' => 'otr', 'otr-vol-2' => 'otr',
+  'otr-vol-1' => 'otr', 'otr-vol-2' => 'otr', 'otr-backstage-demands' => 'otr',
   'ft-stubhub-phantom-concert' => 'week', 'ft-slayer-forum-seats' => 'week', 'ft-ye-band-room-opera' => 'week', 'ft-gta-songs-expire' => 'week', 'ft-gta6-content-id' => 'week', 'ft-kiss-macys-parade' => 'week',
 ];
 // side-story seeds that arrive as finished scripts, not ideas
 // Main-episode seeds that start as ideas (notes, not scripts).
 const DTM_SEED_IDEA = []; // Nov 27: MJ, Rammstein, Napster, Studio 54 and ICP became full scripts
-const DTM_SEED_READY = ['otr-vol-1', 'otr-vol-2', 'otr-dave-matthews-bus', 'otr-sabbath-stonehenge', 'otr-hendrix-monkees', 'otr-fake-fleetwood-mac', 'otr-iggy-rider', 'otr-foo-fighters-rider', 'ft-gta6-content-id', 'ft-kiss-macys-parade']; // GTA 6 one is up first (Duck, Nov 24)
+const DTM_SEED_READY = ['otr-backstage-demands', 'otr-vol-1', 'otr-vol-2', 'otr-dave-matthews-bus', 'otr-sabbath-stonehenge', 'otr-hendrix-monkees', 'otr-fake-fleetwood-mac', 'otr-iggy-rider', 'otr-foo-fighters-rider', 'ft-gta6-content-id', 'ft-kiss-macys-parade']; // GTA 6 one is up first (Duck, Nov 24)
 // Fresh Tracks picks land as drafts (Duck, Nov 23: "just put them in fresh tracks and drafts").
 const DTM_SEED_DRAFT = ['ft-stubhub-phantom-concert', 'ft-slayer-forum-seats', 'ft-ye-band-room-opera', 'ft-gta-songs-expire'];
 const DTM_SEED_DATES = ['ft-stubhub-phantom-concert' => '2026-11-15', 'ft-slayer-forum-seats' => '2026-11-14', 'ft-ye-band-room-opera' => '2026-11-11', 'ft-gta-songs-expire' => '2026-11-20', 'ft-gta6-content-id' => '2026-11-22', 'ft-kiss-macys-parade' => '2026-11-26']; // "happened on" for dated seeds

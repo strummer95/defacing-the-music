@@ -27,19 +27,23 @@ dtm_page_start('Side Stories', $user, true);
     <a href="side.php"<?= $want === '' ? ' class="on"' : '' ?>>All</a>
     <?php foreach (DTM_SIDE_KINDS as $k): ?><a href="side.php?kind=<?= h($k) ?>"<?= $want === $k ? ' class="on"' : '' ?>><?= h(DTM_SCRIPT_KINDS[$k]) ?></a><?php endforeach; ?>
   </p>
+  <?php if ($want !== 'otr'): ?>
   <p class="btn-row">
-    <a class="pull-btn bang link-btn" href="scripts.php?new=1&amp;kind=<?= h($want !== '' ? $want : 'otr') ?>">New <?= h($want === 'otr' ? 'B-Side story' : ($want !== '' ? DTM_SCRIPT_KINDS[$want] : 'side story')) ?></a>
+    <a class="pull-btn bang link-btn" href="scripts.php?new=1&amp;kind=<?= h($want !== '' ? $want : 'otr') ?>">New <?= h($want !== '' ? DTM_SCRIPT_KINDS[$want] : 'side story') ?></a>
   </p>
+  <?php endif; ?>
   <?php if ($want === 'otr'): $pool = dtm_bside_pool(); ?>
-  <details class="bside-build" open>
-    <summary class="bang">Build a B-Side <span class="small">(tick the stories, in the order you want them)</span></summary>
+  <div class="bside-build">
+    <div class="bside-head"><h2 class="bang saved-h board-h">Stories <span class="small">(<?= count($pool) ?>)</span></h2>
+      <span class="small">Tick them in the order you want, then Make it one B-Side.</span>
+      <a class="small" href="scripts.php?new=1&amp;kind=otr">+ New story</a></div>
     <?php if ($bsideErr): ?><p class="notice err bang" role="alert"><?= h($bsideErr) ?></p><?php endif; ?>
     <?php if (!$pool): ?><p class="small">No single stories yet.</p><?php else: ?>
     <form method="post" id="bside-form">
       <?= dtm_csrf_field() ?><input type="hidden" name="action" value="bside">
       <ul class="bside-pool">
         <?php foreach ($pool as $p): ?>
-        <li><label><input type="checkbox" name="ids[]" value="<?= h($p['id']) ?>" data-min="<?= h((string)$p['min']) ?>"> <b><?= h($p['title']) ?></b> <span class="small"><?= h((string)$p['min']) ?> min<?= $p['status'] === 'idea' ? ' · idea' : '' ?></span></label> <a class="small" href="scripts.php?edit=<?= h(urlencode($p['id'])) ?>">Edit</a></li>
+        <li><label><input type="checkbox" name="ids[]" value="<?= h($p['id']) ?>" data-min="<?= h((string)$p['min']) ?>"> <b><?= h($p['title']) ?></b> <span class="small"><?= h((string)$p['min']) ?> min</span></label> <a class="small" href="prompter.php?id=<?= h(urlencode($p['id'])) ?>">Read</a> <a class="small" href="scripts.php?edit=<?= h(urlencode($p['id'])) ?>">Edit</a></li>
         <?php endforeach; ?>
       </ul>
       <p class="btn-row"><input type="text" name="title" maxlength="120" placeholder="Title (optional)" class="bside-title"> <button type="submit" class="pull-btn bang">Make it one B-Side</button> <span class="small" id="bside-total">Pick 2 or more.</span></p>
@@ -54,8 +58,17 @@ dtm_page_start('Side Stories', $user, true);
     })();
     </script>
     <?php endif; ?>
-  </details>
-  <?php endif; ?>
+  </div>
+  <?php
+    // B-Sides tab (Duck, Nov 29: "too many sections"): single stories show once, in the picker above. Below it, only
+    // the built B-Side episodes, and only the sections that have something in them.
+    $poolIds = array_flip(array_column($pool, 'id'));
+    foreach ($groups as &$g) $g = array_values(array_filter($g, fn($r) => !isset($poolIds[$r["script"]["id"] ?? ""])));
+    unset($g);
+    $built = array_filter(['published' => 'x', 'ready' => 'x', 'draft' => 'x'], fn($k) => !empty($groups[$k]), ARRAY_FILTER_USE_KEY);
+    if ($built): ?><h2 class="bang saved-h board-h bside-eps-h">B-Side episodes</h2><?= dtm_board_html($groups, $built) ?><?php endif; ?>
+  <?php else: ?>
   <?= dtm_board_html($groups, ['published' => 'Nothing out yet.', 'ready' => 'Nothing ready.', 'draft' => 'No drafts yet. Hit New to start one.']) ?>
+  <?php endif; ?>
 </section>
 <?php dtm_page_end();
