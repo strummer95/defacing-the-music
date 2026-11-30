@@ -181,7 +181,7 @@ Duck: "That's the key thing for me that's going to make me want to do this and m
 - Duck can hide shipped pictures, add his own (with credit) and add extra sources on the script edit page; that lives in `data/cutaways.json` and the script row.
 
 ## Staying signed in (Duck, Nov 26)
-- Every admin login (password or Google) also sets a 90-day `dtm_remember` cookie (selector:validator; only a hash of the validator is stored in `data/remember.json`, rotated on each use, deleted on sign-out, ignored if the account is no longer an admin). `dtm_user()` signs Duck back in from it, so he doesn't log in every visit.
+- Every admin login (password or Google) also sets a 90-day `dtm_remember` cookie (selector:validator; only a hash of the validator is stored in `data/remember.json`, rotated on each use, deleted on sign-out, ignored if the account is no longer an admin). `dtm_user()` signs Duck back in from it, so he doesn't log in every visit. **Nov 30 fix (still logging in too often):** sessions now live 30 days in `data/sessions/` (shared hosting's default session folder was wiped after about 24 minutes), the remember cookie is swapped at most once a day, and a swapped-out cookie keeps working for 2 minutes so a page and its background requests arriving together don't log him out.
 
 ## Google sign-in (shared across Dillon's sites)
 - One OAuth Web client for all projects (Google Cloud project `duck-andrabbit-co`, client `dnr-sites-signin`).
