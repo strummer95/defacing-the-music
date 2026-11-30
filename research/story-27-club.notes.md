@@ -94,3 +94,6 @@ Duck (Nov 30): "for conspiracy ones... it will be fun to really lean into crazy 
 
 ## Nov 30: astrology cut
 Duck: astrology is nonsense and he won't give it any credit. The Saturn return beat, its Legend or Fact line and Saturn as a That Guy suspect are gone. Don't add astrology to any episode.
+
+## Nov 30: astrology back as a two-line joke
+Duck: fine if very brief and laughed at. Saturn return ages 27 to 30 per Wikipedia (Saturn return); Saturn is roughly 750 million to 1 billion miles from Earth (NASA), so "nearly a billion miles".
