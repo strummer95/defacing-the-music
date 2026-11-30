@@ -47,7 +47,7 @@ dtm_page_start('Promos', $user, true);
     <details<?= $isNew ? ' open' : '' ?>><summary class="bang">Beats, checks, sources, length</summary>
       <label>Beats (one per line) <textarea name="beats" rows="5" class="script-box"><?= h(implode("\n", (array)$edit['beats'])) ?></textarea></label>
       <label>Check before recording (one per line; shows yellow at the top of the prompter) <textarea name="flags" rows="3" class="script-box"><?= h(implode("\n", (array)$edit['flags'])) ?></textarea></label>
-      <label>Sources (one per line: Title | https://link) <textarea name="sources" rows="3" class="script-box"><?= h(implode("\n", array_map(fn($s) => ($s['title'] ?? '') . ' | ' . ($s['url'] ?? ''), (array)$edit['sources']))) ?></textarea></label>
+      <label>Sources (one per line: Title | https://link) <textarea name="sources" rows="3" class="script-box"><?= h(implode("\n", array_map(fn($s) => ($s['title'] ?? $s['label'] ?? '') . ' | ' . ($s['url'] ?? ''), (array)$edit['sources']))) ?></textarea></label>
       <div class="pr-row">
         <label>Length <input name="target_length" type="text" maxlength="60" value="<?= h($edit['target_length']) ?>"></label>
         <label>Format <input name="format" type="text" maxlength="160" value="<?= h($edit['format']) ?>"></label>

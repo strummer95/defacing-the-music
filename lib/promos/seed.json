@@ -81,26 +81,29 @@
       ]
     },
     {
-      "id": "promo-news-gta6-album-number-one",
+      "id": "promo-news-gta6-number-one-v2",
       "type": "Music news",
-      "title": "GTA 6 soundtrack is the first game album to hit number one",
-      "hook": "A video game soundtrack just hit number one in America. No video game soundtrack had even made the top twenty.",
+      "title": "The number one album in America is from a video game",
+      "hook": "The number one album in America right now isn't by a singer or a band. It's from a video game.",
       "target_length": "45 to 60 seconds",
       "format": "Solo to camera",
       "status": "idea",
       "episode": "",
       "episode_title": "",
       "episode_subtitle": "",
-      "cta": "If it fits, point to the newest full episode as the place for more music stories this unhinged. Set Related video to the newest episode.",
+      "cta": "Comment bait is about the viewer's taste (best song a game put in your head), never about Duck or the show. Pin that question. Set Related video to the newest full episode.",
       "happened": "2026-11-29",
       "beats": [
         "Grand Theft Auto VI: The Album debuted at number one on the Billboard 200 chart dated Dec 5, 2026.",
         "165,000 equivalent album units in the United States in the week ending Nov 26, per Luminate, reported by Billboard on Nov 29.",
         "First video game soundtrack to top the Billboard 200, and the first to even reach the top 20.",
         "57,000 of the 85,000 album sales were vinyl, which Billboard calls the best vinyl sales week for a multi-artist soundtrack in the modern era (since 1991 electronic tracking).",
-        "Close on the punch: the game's radio stations just outsold the regular album chart."
+        "Close on the punch: the game's radio stations just outsold the regular album chart.",
+        "On-screen text from frame one: #1 ALBUM IN AMERICA IS... A VIDEO GAME",
+        "End on the question to the viewer about their own taste, never about the show or Duck, so comments stay friendly.",
+        "Pin a comment: Best song a video game ever put in your head? Go."
       ],
-      "script": "A video game soundtrack just hit number one in America. No video game soundtrack had even made the top twenty.\n\nBillboard, this week. Grand Theft Auto VI: The Album debuted at number one on the Billboard 200. A hundred and sixty-five thousand units in one week. Fifty-seven thousand of those were vinyl.\n\nBefore this, the highest a game soundtrack had climbed on that chart was somewhere in the twenties. This one went straight to the top.\n\nThe radio stations in a video game just beat every album in the country. I'm Duck. If you like music stories that sound fake, we tell those every week on Defacing the Music.",
+      "script": "The number one album in America right now isn't by a singer or a band. It's from a video game.\n\nBillboard, this week. Grand Theft Auto VI: The Album debuted at number one on the Billboard 200. A hundred and sixty-five thousand units in one week. Fifty-seven thousand of those were vinyl. People bought a video game soundtrack on vinyl. Fifty-seven thousand of them.\n\nBefore this, no video game soundtrack had even made the top twenty. This one skipped the line and went straight to number one.\n\nThe radio stations in a video game just beat every album in the country.\n\nSo settle this in the comments. What's the best song you ever found because of a video game? I'll go first.\n[YOUR PICK: one song you found through a game, and which game]\n\nI'm Duck. Music stories that sound fake, every week on Defacing the Music.",
       "sources": [
         {
           "label": "Billboard, Nov 29, 2026",
