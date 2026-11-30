@@ -26,7 +26,17 @@ function dtm_is_https(): bool {
 function dtm_session(): void {
   if (session_status() === PHP_SESSION_ACTIVE) return;
   session_name('dtm_admin');
-  session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax', 'secure' => dtm_is_https()]);
+  // Nov 30 (Duck: still logging in too often): keep sessions in our own folder for 30 days. On shared hosting the
+  // default session folder gets cleaned out after about 24 minutes, which kept throwing Duck back to the remember cookie.
+  $dir = dtm_data_dir() . '/sessions';
+  if (!is_dir($dir)) @mkdir($dir, 0700, true);
+  if (is_dir($dir) && is_writable($dir)) {
+    ini_set('session.save_path', $dir);
+    ini_set('session.gc_maxlifetime', (string)(30 * 86400));
+    ini_set('session.gc_probability', '1');
+    ini_set('session.gc_divisor', '200');
+  }
+  session_set_cookie_params(['lifetime' => 30 * 86400, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax', 'secure' => dtm_is_https()]);
   session_start();
 }
 
@@ -158,8 +168,11 @@ function dtm_remember_issue(string $email, string $name, string $via, string $re
   try {
     dtm_json_update('remember.json', function ($r) use ($sel, $val, $exp, $email, $name, $via, $replace) {
       $now = time();
-      foreach ($r as $k => $x) if (($x['exp'] ?? 0) < $now || $k === $replace) unset($r[$k]);
-      $r[$sel] = ['hash' => hash('sha256', $val), 'email' => $email, 'name' => $name, 'via' => $via, 'exp' => $exp];
+      foreach ($r as $k => $x) if (($x['exp'] ?? 0) < $now) unset($r[$k]);
+      // The replaced cookie keeps working for 2 more minutes: a page and its background requests (Stats, the
+      // prompter) often arrive together with the old cookie, and killing it at once logged Duck out (Nov 30).
+      if ($replace !== '' && isset($r[$replace])) $r[$replace]['exp'] = min((int)$r[$replace]['exp'], $now + 120);
+      $r[$sel] = ['hash' => hash('sha256', $val), 'email' => $email, 'name' => $name, 'via' => $via, 'exp' => $exp, 'made' => $now];
       return $r;
     });
     dtm_remember_cookie($sel . ':' . $val, $exp);
@@ -169,13 +182,14 @@ function dtm_remember_login(): void {
   $c = (string)($_COOKIE['dtm_remember'] ?? '');
   if (!preg_match('/^([a-f0-9]{18}):([a-f0-9]{64})$/', $c, $m)) return;
   $row = dtm_json_read('remember.json')[$m[1]] ?? null;
-  if (!$row || ($row['exp'] ?? 0) < time() || !hash_equals((string)$row['hash'], hash('sha256', $m[2]))) { dtm_remember_cookie('', time() - 3600); return; }
+  if (!$row || ($row['exp'] ?? 0) < time() || !hash_equals((string)$row['hash'], hash('sha256', $m[2]))) return; // leave the cookie: a newer one may be on its way
   $ok = ($row['via'] ?? '') === 'google' ? in_array(strtolower($row['email']), dtm_google_emails(), true) : (bool)dtm_find_admin((string)$row['email']);
   if (!$ok) { dtm_remember_forget(); return; }
   session_regenerate_id(true);
   $_SESSION['admin'] = ['email' => $row['email'], 'name' => $row['name'], 'via' => $row['via']];
   $_SESSION['csrf'] = bin2hex(random_bytes(32));
-  dtm_remember_issue($row['email'], $row['name'], $row['via'], $m[1]);
+  // Swap in a fresh cookie at most once a day (and never for a cookie that's already on its way out).
+  if (time() - (int)($row['made'] ?? 0) > 86400 && ($row['exp'] ?? 0) > time() + 300) dtm_remember_issue($row['email'], $row['name'], $row['via'], $m[1]);
 }
 function dtm_remember_forget(): void {
   $c = (string)($_COOKIE['dtm_remember'] ?? '');
