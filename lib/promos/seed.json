@@ -1,0 +1,297 @@
+{
+  "updated": "2026-11-30",
+  "note": "Starter Promos seed written by Defa on Nov 30, 2026. Statuses start as idea. Do not invent extra news items. Keep Uncertain flags on the page and in the script.",
+  "promos": [
+    {
+      "id": "promo-ep1-ozzy",
+      "type": "Episode teaser",
+      "title": "Ep 1 teaser: the bat is not where the story starts",
+      "hook": "Everybody knows Ozzy bit the head off a bat. Almost nobody starts the story in the right place.",
+      "target_length": "45 to 60 seconds",
+      "format": "Solo to camera. Unique video of Duck, not a clip from the episode.",
+      "status": "idea",
+      "episode": "1",
+      "episode_title": "Due To a Possible Rabies Infection",
+      "episode_subtitle": "Who Let That Guy Bring a Bat?",
+      "cta": "Point people to Episode 1. On the Short, set Related video to the full episode.",
+      "happened": "",
+      "beats": [
+        "Open on the hook. Do not lead in.",
+        "The Des Moines bat is the part everybody already knows.",
+        "A year before that, he walked into a record company sales meeting with live doves in his jacket. The plan was peace and goodwill. That is not how the meeting ended.",
+        "Even that is not the beginning.",
+        "Do not spoil the ending. Send them to Episode 1 for the part most people skip."
+      ],
+      "script": "Everybody knows Ozzy bit the head off a bat. Almost nobody starts the story in the right place.\n\nYou know the famous part. A show in Des Moines. Something lands on the stage. He thinks it is fake. It is not.\n\nA year before that, he walks into a record company sales meeting with live white doves in his jacket. The plan is peace. Goodwill. I'm a changed man. That meeting does not go the way anybody booked it.\n\nAnd even that is not where this starts.\n\nIf you only know the bat, you are missing the part that makes the bat make sense. That is Episode 1 of Defacing the Music, Due To a Possible Rabies Infection. I'm Duck. Go watch it.",
+      "sources": [],
+      "flags": []
+    },
+    {
+      "id": "promo-ep2-woodstock",
+      "type": "Episode teaser",
+      "title": "Ep 2 teaser: who asked Fred Durst to be a therapist?",
+      "hook": "Who asked Fred Durst to be a therapist?",
+      "target_length": "45 to 60 seconds",
+      "format": "Solo to camera. Unique video of Duck, not a clip from the episode.",
+      "status": "idea",
+      "episode": "2",
+      "episode_title": "Due To Not Giving Peace a Chance",
+      "episode_subtitle": "Who Asked Fred Durst to Be a Therapist?",
+      "cta": "Point people to Episode 2, Due To Not Giving Peace a Chance, which goes live Tuesday, Dec 1, 2026 (America/Chicago). Set Related video to the episode once it is public. Until then, point to Episode 1 or say it is out Tuesday.",
+      "happened": "",
+      "beats": [
+        "Open on the hook.",
+        "Woodstock '99: an old Air Force base, four-dollar water and a four-dollar pretzel, a twelve-foot plywood wall around the party.",
+        "Uncertain, keep the hedge: the story goes that organizers asked Fred to settle the crowd. The episode itself says that conversation has not been proven. The source is Fred, on stage, making fun of it. Say \"the story goes.\" Do not state it as fact.",
+        "A peace group handed out candles for a vigil. Do not spoil how that ends.",
+        "Do not joke about the deaths or assaults. The episode handles that carefully and then leaves it alone.",
+        "Send them to Episode 2, out Tuesday, Dec 1."
+      ],
+      "script": "Who asked Fred Durst to be a therapist?\n\nWoodstock '99. An old Air Force base in upstate New York. Four-dollar water. A four-dollar pretzel. A twelve-foot plywood wall around the whole party.\n\nAnd the story goes, somebody looked at that crowd and asked the guy from Limp Bizkit to go out there and calm everybody down. I say \"the story goes\" on purpose. That part has never really been proven. The main source is Fred, on stage, making fun of it.\n\nThen a peace group handed out candles for a vigil. A lot of open flames. On a field full of trash.\n\nI'm not going to tell you how that ends. That is Episode 2 of Defacing the Music, Due To Not Giving Peace a Chance, out Tuesday. I'm Duck. Come back for it.",
+      "sources": [],
+      "flags": [
+        "Uncertain: organizers asking Fred to settle the crowd is unproven. The show script says the only real source is Fred on stage making fun of the request. Keep \"the story goes.\" Do not treat it as a documented fact."
+      ]
+    },
+    {
+      "id": "promo-episode-teaser-template",
+      "type": "Episode teaser",
+      "title": "Template: future episode teaser",
+      "hook": "[One sentence anyone gets in the first second, even if they have never heard of the show. Name the wild thing, not the episode title.]",
+      "target_length": "45 to 60 seconds",
+      "format": "Solo to camera. Unique video of Duck, not a clip from the episode.",
+      "status": "idea",
+      "episode": "",
+      "episode_title": "",
+      "episode_subtitle": "",
+      "cta": "Name the episode and tell people where to find it. Set Related video to that episode. If it is not live yet, say the day it lands.",
+      "happened": "",
+      "beats": [
+        "Write a new hook that lands in the first one to two seconds. No lead-in, no \"hey guys.\"",
+        "Tell just enough of the story that a stranger leans in. Specific details beat a summary.",
+        "Do not spoil the ending. Leave the twist for the episode.",
+        "If a key beat is a legend or unproven, say \"the story goes\" or name the source.",
+        "Close by naming the episode and where to watch it.",
+        "When a new episode is made in admin, duplicate this template, fill the brackets, and set status to idea."
+      ],
+      "script": "[HOOK LINE]\n\n[Two or three specific beats from the episode. Names, prices, places, a decision that made it worse. Not a recap of the ending.]\n\nI'm not going to tell you how it ends. That is Episode [N] of Defacing the Music, [Due To title]. I'm Duck. [Go watch it / it's out on ...].",
+      "sources": [],
+      "flags": [
+        "This is a blank template, not a video to record as written. Copy it when a new episode is ready."
+      ]
+    },
+    {
+      "id": "promo-news-gta6-album-number-one",
+      "type": "Music news",
+      "title": "GTA 6 soundtrack is the first game album to hit number one",
+      "hook": "A video game soundtrack just hit number one in America. No video game soundtrack had even made the top twenty.",
+      "target_length": "45 to 60 seconds",
+      "format": "Solo to camera",
+      "status": "idea",
+      "episode": "",
+      "episode_title": "",
+      "episode_subtitle": "",
+      "cta": "If it fits, point to the newest full episode as the place for more music stories this unhinged. Set Related video to the newest episode.",
+      "happened": "2026-11-29",
+      "beats": [
+        "Grand Theft Auto VI: The Album debuted at number one on the Billboard 200 chart dated Dec 5, 2026.",
+        "165,000 equivalent album units in the United States in the week ending Nov 26, per Luminate, reported by Billboard on Nov 29.",
+        "First video game soundtrack to top the Billboard 200, and the first to even reach the top 20.",
+        "57,000 of the 85,000 album sales were vinyl, which Billboard calls the best vinyl sales week for a multi-artist soundtrack in the modern era (since 1991 electronic tracking).",
+        "Close on the punch: the game's radio stations just outsold the regular album chart."
+      ],
+      "script": "A video game soundtrack just hit number one in America. No video game soundtrack had even made the top twenty.\n\nBillboard, this week. Grand Theft Auto VI: The Album debuted at number one on the Billboard 200. A hundred and sixty-five thousand units in one week. Fifty-seven thousand of those were vinyl.\n\nBefore this, the highest a game soundtrack had climbed on that chart was somewhere in the twenties. This one went straight to the top.\n\nThe radio stations in a video game just beat every album in the country. I'm Duck. If you like music stories that sound fake, we tell those every week on Defacing the Music.",
+      "sources": [
+        {
+          "label": "Billboard, Nov 29, 2026",
+          "url": "https://www.billboard.com/music/chart-beat/gta-6-album-first-game-soundtrack-number-one-billboard-200-1236390682/"
+        },
+        {
+          "label": "Rolling Stone",
+          "url": "https://www.rollingstone.com/music/music-news/gta-vi-soundtrack-number-one-billboard-200-chart-1235663951/"
+        }
+      ],
+      "flags": []
+    },
+    {
+      "id": "promo-news-coachella-sues-walmart",
+      "type": "Music news",
+      "title": "Coachella is suing Walmart over festival merch",
+      "hook": "A local paper asked, who needs the merch tent at Coachella when you have the Walmart down the street? Coachella answered by suing Walmart.",
+      "target_length": "45 to 60 seconds",
+      "format": "Solo to camera",
+      "status": "idea",
+      "episode": "",
+      "episode_title": "",
+      "episode_subtitle": "",
+      "cta": "Point to the newest full episode when it fits. Set Related video to that episode.",
+      "happened": "2026-11-24",
+      "beats": [
+        "Coachella Music Festival and Goldenvoice filed a federal trademark lawsuit against Walmart on Tuesday, Nov 24, 2026, in the Central District of California.",
+        "They allege unlicensed Coachella-branded merch sold at Walmart stores in North Indio and La Quinta, near the festival grounds, plus trademarks used in signage and advertising.",
+        "The Desert Sun posted videos of the merch with the caption: \"Who needs the merch tent [at Coachella] when you have the North Indio Walmart?\"",
+        "The complaint says Coachella asked Walmart to stop over the years, and that Walmart would stop for a time and then resume.",
+        "Walmart told Rolling Stone it had not seen the lawsuit yet and will review the complaint and respond in court once served. Keep that as Walmart's side."
+      ],
+      "script": "A local paper asked, who needs the merch tent at Coachella when you have the Walmart down the street? Coachella answered by suing Walmart.\n\nThis was last week. The festival and Goldenvoice filed a federal lawsuit on November 24th. They say Walmart sold Coachella shirts, tumblers, and glasses at stores right by the festival grounds, in North Indio and La Quinta, without a license.\n\nThe Desert Sun even made a joke of it on Instagram: who needs the merch tent when you have the North Indio Walmart?\n\nThe lawsuit says Coachella asked them to stop, more than once, and that Walmart would knock it off for a while and then start again.\n\nWalmart told Rolling Stone they hadn't even seen the lawsuit yet, and they'll respond once they're served.\n\nI'm Duck. Defacing the Music is where we tell the music stories that already went off the rails.",
+      "sources": [
+        {
+          "label": "Rolling Stone, Nov 25, 2026",
+          "url": "https://www.rollingstone.com/music/music-news/coachella-walmart-over-trademark-infringement-lawsuit-1235664484/"
+        },
+        {
+          "label": "Music Business Worldwide (complaint PDF)",
+          "url": "https://www.musicbusinessworldwide.com/coachella-sues-walmart-for-trademark-infringement-over-unlicensed-festival-merch/"
+        }
+      ],
+      "flags": []
+    },
+    {
+      "id": "promo-news-goo-goo-dolls-halftime",
+      "type": "Music news",
+      "title": "NBC aired about a minute of the Goo Goo Dolls' Thanksgiving halftime show",
+      "hook": "The Goo Goo Dolls played a full Thanksgiving halftime show. Television showed about a minute of it.",
+      "target_length": "45 to 60 seconds",
+      "format": "Solo to camera",
+      "status": "idea",
+      "episode": "",
+      "episode_title": "",
+      "episode_subtitle": "",
+      "cta": "Point to the newest full episode when it fits. Set Related video to that episode.",
+      "happened": "2026-11-26",
+      "beats": [
+        "Thanksgiving Day, Nov 26, 2026, Bills vs Chiefs on NBC. The Goo Goo Dolls played a full halftime set in the stadium, about 9 to 11 minutes.",
+        "The broadcast aired about a minute of it (some reports say about 90 seconds).",
+        "NBC later said it had always planned to air just one minute of the band, not the full performance.",
+        "The Buffalo Bills posted the complete set online afterward.",
+        "Do not make this about Aaron Rodgers, Mike Tomlin, or the Steelers. Stay on the band playing a full show that TV barely showed. NBC's stated plan is the fact to use."
+      ],
+      "script": "The Goo Goo Dolls played a full Thanksgiving halftime show. Television showed about a minute of it.\n\nThanksgiving, in Buffalo. The band is on the field, playing a real set, about ten minutes. At home, on NBC, you get around a minute, and then they are gone.\n\nFans lost it. NBC said that was always the plan: they were only ever going to air one minute of the band.\n\nThe Buffalo Bills later posted the whole show online, so you can actually see it now. Just not during the game, which is when a halftime show is supposed to happen.\n\nI'm Duck. We tell music stories like this on Defacing the Music.",
+      "sources": [
+        {
+          "label": "USA Today, Nov 27, 2026",
+          "url": "https://www.usatoday.com/story/entertainment/music/2026/11/27/goo-goo-dolls-thanksgiving-halftime-show-nfl-nbc/92977972007/"
+        },
+        {
+          "label": "Front Office Sports: NBC says it always planned to air just 1 minute",
+          "url": "https://frontofficesports.com/article/nbc-says-it-always-planned-to-air-just-1-minute-of-goo-goo-dolls/"
+        },
+        {
+          "label": "Democrat and Chronicle: Bills posted the full set",
+          "url": "https://www.democratandchronicle.com/story/sports/football/nfl/bills/2026/11/30/goo-goo-dolls-bills-thanksgiving-halftime-show-full-video-nbc-aaron-rodgers/93015906007/"
+        }
+      ],
+      "flags": [
+        "Stay off the Aaron Rodgers / Steelers sideline some outlets used to explain the cutaway. NBC said the one-minute plan was always the plan. Tell that version."
+      ]
+    },
+    {
+      "id": "promo-news-u2-tour-and-halftime",
+      "type": "Music news",
+      "title": "U2 announced a stadium tour, then played the first Thanksgiving Eve NFL halftime on Netflix",
+      "hook": "U2 announced a North American stadium tour, then played the first Thanksgiving Eve football halftime show on Netflix.",
+      "target_length": "45 to 60 seconds",
+      "format": "Solo to camera",
+      "status": "idea",
+      "episode": "",
+      "episode_title": "",
+      "episode_subtitle": "",
+      "cta": "Point to the newest full episode when it fits. Set Related video to that episode.",
+      "happened": "2026-11-24",
+      "beats": [
+        "Nov 24: U2 announced 15 North American stadium dates for The Greatest Show On Earth World Tour 2027. Miami Hard Rock Stadium on Aug 13, 2027, through Vancouver on Oct 18. Two-nights in East Rutherford, Toronto, and Los Angeles. Official announcement on U2.com. Presale from Monday, Nov 30.",
+        "Nov 25: U2 played halftime of the NFL's first Thanksgiving Eve game, Packers vs Rams at SoFi Stadium, live on Netflix.",
+        "Keep it to the tour and the first-of-its-kind broadcast. Do not pad with set-list trivia unless Duck wants it."
+      ],
+      "script": "U2 announced a North American stadium tour, then played the first Thanksgiving Eve football halftime show on Netflix.\n\nNovember 24th, they posted fifteen stadium dates for 2027. Miami in August, Vancouver in October, two nights in New Jersey, Toronto, and Los Angeles.\n\nThe next night, they played halftime of a football game that had never existed before: the NFL's first Thanksgiving Eve game, Packers and Rams, in the same stadium, live on Netflix.\n\nAnnounce the tour on Tuesday. Play a brand new kind of halftime show on Wednesday. I'm Duck. For the music stories that already went sideways, that's Defacing the Music.",
+      "sources": [
+        {
+          "label": "U2.com, Nov 24, 2026",
+          "url": "https://www.u2.com/blogs/news/the-greatest-show-on-earth-set-for-north-america"
+        },
+        {
+          "label": "NFL.com",
+          "url": "https://www.nfl.com/news/u2-to-headline-halftime-of-nfl-s-first-ever-thanksgiving-eve-gameday-live-on-netflix"
+        },
+        {
+          "label": "USA Today, Nov 25, 2026",
+          "url": "https://www.usatoday.com/story/sports/nfl/2026/11/25/u2-rams-packers-thanksgiving-eve-halftime-show/92948308007/"
+        }
+      ],
+      "flags": []
+    },
+    {
+      "id": "promo-news-youtube-warner-billion",
+      "type": "Music news",
+      "title": "YouTube accounted for more than a billion dollars of Warner's year",
+      "hook": "YouTube accounted for more than a billion dollars of one record company's year.",
+      "target_length": "45 to 60 seconds",
+      "format": "Solo to camera",
+      "status": "idea",
+      "episode": "",
+      "episode_title": "",
+      "episode_subtitle": "",
+      "cta": "Point to the newest full episode when it fits. Set Related video to that episode.",
+      "happened": "2026-11-23",
+      "beats": [
+        "Warner Music Group's fiscal 2026 revenue (year ended Sept 30) was $7.437 billion, per its 10-K.",
+        "The 10-K says Spotify was 21% of total revenues, YouTube 14%, and Apple 10%.",
+        "Music Business Worldwide did the math: 14% of $7.437 billion is about $1.04 billion, the first time YouTube's annual share has crossed a billion on their reading of the filing.",
+        "Uncertain / be precise: neither YouTube nor Warner put out a press release that says \"YouTube paid Warner $1 billion.\" This is MBW's calculation from the percentage in the 10-K. Say it that way. Warner also rounds those percentages to the nearest whole number; MBW notes that even 13.5% would still be just over a billion.",
+        "Do not mention Warner's AI licensing or Suno. Hard rule: no AI music stories."
+      ],
+      "script": "YouTube accounted for more than a billion dollars of one record company's year.\n\nThis is from Warner Music's annual filing, the 10-K for the year that ended in September. Warner did $7.437 billion in revenue. The filing says YouTube was fourteen percent of that.\n\nMusic Business Worldwide did the math: fourteen percent is a little over a billion dollars. They say that's the first time YouTube's share of Warner's year has crossed that line.\n\nTo be exact, Warner did not put out a press release that says YouTube wrote them a billion-dollar check. It's the percentage in the filing, turned into dollars.\n\nOne platform. One label. A billion dollars. I'm Duck. We tell the weirder music stories on Defacing the Music.",
+      "sources": [
+        {
+          "label": "Music Business Worldwide, Nov 23, 2026",
+          "url": "https://www.musicbusinessworldwide.com/1b-from-youtube-record-revenues-smaller-headcount-and-wmg-selling-assets-to-its-bain-jv-what-i-learned-from-warner-music-groups-fy-filings/"
+        },
+        {
+          "label": "Warner Music Group Form 10-K, fiscal year ended Sept 30, 2026",
+          "url": "https://www.sec.gov/Archives/edgar/data/1319161/000131916126000042/wmg-20260930.htm"
+        }
+      ],
+      "flags": [
+        "Uncertain phrasing: do not say \"YouTube paid Warner $1 billion\" as a direct company quote. It is MBW's reading of the 10-K (YouTube was 14% of $7.437 billion). Keep that hedge in the script.",
+        "Do not mention AI licensing, Suno, or any AI-music angle."
+      ]
+    },
+    {
+      "id": "promo-news-sex-pistols-frank-carter-ends",
+      "type": "Music news",
+      "title": "Sex Pistols featuring Frank Carter say December is the end",
+      "hook": "The Sex Pistols just said they are done. Again.",
+      "target_length": "45 to 60 seconds",
+      "format": "Solo to camera",
+      "status": "idea",
+      "episode": "",
+      "episode_title": "",
+      "episode_subtitle": "",
+      "cta": "Point to the newest full episode when it fits. Set Related video to that episode.",
+      "happened": "2026-11-25",
+      "beats": [
+        "Be precise: this is Sex Pistols featuring Frank Carter, the current lineup, ending their run. It is not the original 1978 breakup happening a second time, and John Lydon is not in this lineup.",
+        "They confirmed the December 2026 UK and Ireland dates are the end. Eleven shows, Leeds on Dec 4 through a final date on Dec 20 at London's Eventim Apollo.",
+        "Announced around Nov 25, 2026, reported by Rolling Stone and Official Charts."
+      ],
+      "script": "The Sex Pistols just said they are done. Again.\n\nTo be fair, this is the current lineup, Sex Pistols featuring Frank Carter, not the original 1978 breakup happening twice. They've now said the December UK and Ireland dates are the end of the run. Eleven shows. Leeds on December 4th, last one in London on December 20th.\n\nA band famous for lasting about two years is wrapping another chapter, almost fifty years later.\n\nI'm Duck. If you want the older, weirder music stories, that's Defacing the Music.",
+      "sources": [
+        {
+          "label": "Rolling Stone",
+          "url": "https://www.rollingstone.com/music/music-news/sex-pistols-frank-carter-final-tour-dates-1235663381/"
+        },
+        {
+          "label": "Official Charts",
+          "url": "https://www.officialcharts.com/chart-news/sex-pistols-frank-carter-final-shows-dates-venues-tickets-december-2026/"
+        },
+        {
+          "label": "The Independent",
+          "url": "https://www.the-independent.com/arts-entertainment/music/news/sex-pistols-frank-carter-final-tour-dates-john-lydon-b3090628.html"
+        }
+      ],
+      "flags": [
+        "Keep the distinction: current lineup with Frank Carter, not a claim that the original Sex Pistols are breaking up again. John Lydon is not part of this lineup."
+      ]
+    }
+  ]
+}

@@ -68,3 +68,28 @@ Sources:
 
 Done when the page shows real YouTube numbers from the API key, Meta numbers once a token is pasted, and TikTok rows from the import, with platform/video filters working.
 
+
+
+## [ ] DTM-PROMOS-1: Admin-only Promos section (Duck, Nov 30)
+Duck asked for an admin section of ideas for 1 minute or less videos he can record. Name it **Promos**. Two types only (Duck, Nov 30):
+
+1. **Episode teasers:** a unique to-camera video of Duck (not a clip from the episode) telling just enough of that episode's story to hook people. One per episode. Seed Ep 1 (Ozzy) and Ep 2 (Woodstock '99, out Tue Dec 1), plus a fill-in template for future episodes.
+2. **Current music news:** major, current music news Duck tells or reacts to in under a minute. Only real, sourced stories.
+
+This is not a replacement for Fresh Tracks (admin > Side Stories / `admin/news.php`, rules in `docs/NEWS-SHORTS.md`). Fresh Tracks stays the place for a wild news story that earns a longer solo video. Promos are 60 seconds or less, recorded to camera, and meant to hook strangers and send them to a full episode.
+
+**Apply and merge without another PR approval.** Duck already approved the substance of this task (Nov 30). Open the PR, then merge it yourself once it is done and checks are green. Duck will hit Pull latest. Do not wait for a second OK.
+
+### What to build
+- Admin-only page named Promos, added to the main admin nav via `dtm_admin_nav()` in `lib/auth.php` (put it after Side Stories, not buried only under Backstage). Use the existing Backstage admin look (`assets/admin-backstage.css`). No purple, teal, or pink.
+- Each promo has: title; **type** (`Episode teaser` or `Music news`); hook line (the first sentence spoken, must land in the first 1-2 seconds); a short beat outline and a readable script; target length (60 seconds or less); format (solo to camera unless noted); status (`idea` / `recorded` / `posted`); for news, a Happened date and source links; for teasers, which episode it points to.
+- Store like existing scripts: a seed file in git (start from `lib/promos/seed.json`, already committed with this task) copied into `data/promos.json` on first run, flock-locked writes, same JSON-file pattern as `lib/scripts.php`. `pull.php` does not overwrite `data/`, so the seed has to live in git.
+- Each promo must be readable in the existing white-on-black script reader (`admin/prompter.php`) so Duck can record from it. Reuse that reader. Do not build a second teleprompter. A new script `kind` of `promo`, listed only on the Promos page (not mixed into Episodes or Fresh Tracks), is fine if that is the cleanest way to hook `prompter.php`.
+- Admin can add, edit, change status, and open Read/Prompter. Keep it simple.
+- Plain PHP, no Composer/npm, escape everything, CSRF on writes. No em dashes in any copy. Duck is "Duck" on camera. Pat is never scripted; if a future promo includes Pat, give Duck's lines and prompts only.
+- Music news in this section still follows the hard filters in `docs/NEWS-SHORTS.md` and CLAUDE.md: not tragic, not political, no AI music controversy (the theme song is AI-generated). Do not seed deaths, injuries, illness, or AI-music stories.
+
+### Seed ideas
+Defa wrote and sourced the starter list in `lib/promos/seed.json` (Nov 30). Load those as status `idea`. Do not invent extra news items. Facts in the seed are from the cited outlets; anything marked **Uncertain** must stay flagged on the page and in the script (use "the story goes" / "according to") until checked. Episode teasers must not spoil the ending, must not use episode clips, and should tell the viewer where to find the full episode (Related video on the Short points at that episode; Ep 2 goes live Tue Dec 1, 2026, America/Chicago). News promos should also push the newest full episode when it fits.
+
+Done when Duck can open admin > Promos, see the seeded ideas with type, hook, script, and status, and tap through to the existing prompter to record one.
