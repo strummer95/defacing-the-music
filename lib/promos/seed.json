@@ -81,10 +81,10 @@
       ]
     },
     {
-      "id": "promo-news-gta6-number-one-v3",
+      "id": "promo-news-gta6-number-one-v4",
       "type": "Music news",
-      "title": "The number one album in America is from a video game",
-      "hook": "The number one album in America right now isn't by a singer or a band. It's from a video game.",
+      "title": "57,000 people bought a video game soundtrack on vinyl",
+      "hook": "Fifty-seven thousand people just bought a video game soundtrack. On vinyl. And that's not even the weird part.",
       "target_length": "45 to 60 seconds",
       "format": "Solo to camera",
       "status": "idea",
@@ -99,11 +99,12 @@
         "First video game soundtrack to top the Billboard 200, and the first to even reach the top 20.",
         "57,000 of the 85,000 album sales were vinyl, which Billboard calls the best vinyl sales week for a multi-artist soundtrack in the modern era (since 1991 electronic tracking).",
         "Close on the punch: the game's radio stations just outsold the regular album chart.",
-        "On-screen text from frame one: #1 ALBUM IN AMERICA IS... A VIDEO GAME. At the challenge, swap to: NAME 1 SONG YOU FIRST HEARD ON GTA RADIO. NO GOOGLING.",
+        "On-screen text from frame one: 57,000 PEOPLE BOUGHT THIS ON VINYL. At the reveal: IT'S THE #1 ALBUM IN AMERICA. At the dare: NAME 1 SONG YOU FIRST HEARD ON GTA RADIO. NO GOOGLING.",
         "The comment bait is a dare almost everyone can win (the 'only 10% get this right' trick): people comment to prove they can. It's about them and their memory, never about Duck or the show, so nobody is invited to be mean.",
-        "Pin a comment: No Googling. First song that comes to mind."
+        "Pin a comment: No Googling. First song that comes to mind.",
+        "Other opening lines to try (all true): 'The number one album in America this week came out of a game where you steal cars.' / 'A video game just did something no video game has ever done on the Billboard chart.' / 'The best selling album in America this week, nobody bought it for the music. Or did they?'"
       ],
-      "script": "The number one album in America right now isn't by a singer or a band. It's from a video game.\n\nBillboard, this week. Grand Theft Auto VI: The Album debuted at number one on the Billboard 200. A hundred and sixty-five thousand units in one week. Fifty-seven thousand of those were vinyl. People bought a video game soundtrack on vinyl. Fifty-seven thousand of them.\n\nBefore this, no video game soundtrack had even made the top twenty. This one skipped the line and went straight to number one.\n\nThe radio stations in a video game just beat every album in the country.\n\nSo here's a test. Name one song you heard for the first time on a GTA radio station. Any GTA. No Googling.\nSounds easy. I bet most of you blank.\n\nI'm Duck. Music stories that sound fake, every week on Defacing the Music.",
+      "script": "Fifty-seven thousand people just bought a video game soundtrack. On vinyl. And that's not even the weird part.\n\nThe weird part is it's the number one album in America.\n\nBillboard, this week. Grand Theft Auto VI: The Album debuted at number one on the Billboard 200. A hundred and sixty-five thousand units in one week.\n\nBefore this, no video game soundtrack had even made the top twenty. This one skipped the line and went straight to the top.\n\nThe radio stations in a video game just beat every album in the country.\n\nSo here's a test. Name one song you heard for the first time on a GTA radio station. Any GTA. No Googling.\nSounds easy. I bet most of you blank.\n\nI'm Duck. Music stories that sound fake, every week on Defacing the Music.",
       "sources": [
         {
           "label": "Billboard, Nov 29, 2026",
