@@ -389,3 +389,22 @@ body.admin .an-untracked span{font-size:11px;color:#8a8590;letter-spacing:.04em;
 .bside-pool li{padding:2px 0;border-bottom:1px solid rgba(0,0,0,.08)}
 .bside-eps-h{margin-top:22px;font-size:24px}
 .bside-eps-h + .board-h{margin-top:6px}
+
+/* Promos (DTM-PROMOS-1, Nov 30) */
+.pr-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.pr-head h1{margin:0}
+.pr-head .pull-btn{margin-left:auto}
+.pr-list{list-style:none;margin:0;padding:0}
+.pr-list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.1)}
+.pr-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pr-hook{color:#B91C14;font-size:14px}
+.pr-meta{display:flex;gap:8px;align-items:center}
+.pr-check{background:#FFB547;color:#161518;font:700 11px/1 'Oswald',sans-serif;letter-spacing:.06em;padding:3px 6px;border-radius:3px;cursor:help}
+.pr-status select{min-height:32px;padding:0 6px;font-size:13px}
+.pr-read{min-height:32px;padding:0 12px;font-size:13px}
+.pr-posted{opacity:.55}
+.pr-form label{display:block;margin:8px 0}
+.pr-form input[type=text],.pr-form input[type=date]{width:100%}
+.pr-row{display:flex;gap:12px;flex-wrap:wrap}
+.pr-row label{flex:1 1 140px}
+@media (max-width:640px){.pr-list li{flex-wrap:wrap}.pr-main{flex-basis:100%}}

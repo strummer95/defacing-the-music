@@ -70,7 +70,8 @@ Done when the page shows real YouTube numbers from the API key, Meta numbers onc
 
 
 
-## [ ] DTM-PROMOS-1: Admin-only Promos section (Duck, Nov 30)
+## [x] DTM-PROMOS-1: Admin-only Promos section (Duck, Nov 30)
+Done Nov 30: admin > Promos (`admin/promos.php`, `lib/promos.php`), seeded from `lib/promos/seed.json` into `data/promos.json`, Read opens `prompter.php?promo=<id>` with CHECK flags as yellow cues.
 Duck asked for an admin section of ideas for 1 minute or less videos he can record. Name it **Promos**. Two types only (Duck, Nov 30):
 
 1. **Episode teasers:** a unique to-camera video of Duck (not a clip from the episode) telling just enough of that episode's story to hook people. One per episode. Seed Ep 1 (Ozzy) and Ep 2 (Woodstock '99, out Tue Dec 1), plus a fill-in template for future episodes.

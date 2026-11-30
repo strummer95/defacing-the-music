@@ -2,9 +2,15 @@
 // Teleprompter: black screen, big white text, yellow cues, dim headings. Admin only.
 require __DIR__ . '/../lib/scripts.php';
 dtm_require_admin();
-$s = dtm_script((string)($_GET['id'] ?? ''));
+if (isset($_GET['promo'])) { // Promos (DTM-PROMOS-1) read in this same prompter
+  require_once __DIR__ . '/../lib/promos.php';
+  $pr = dtm_promo((string)$_GET['promo']);
+  $s = $pr ? ['id' => $pr['id'], 'episode' => '', 'kind' => 'promo', 'title' => $pr['title'], 'subtitle' => '', 'body' => dtm_promo_body($pr)] : null;
+} else {
+  $s = dtm_script((string)($_GET['id'] ?? ''));
+}
 if (!$s) { header('Location: episodes.php'); exit; }
-$back = ($s['kind'] ?? 'episode') === 'episode' ? 'episodes.php' : 'side.php';
+$back = ($s['kind'] ?? 'episode') === 'episode' ? 'episodes.php' : (($s['kind'] ?? '') === 'promo' ? 'promos.php' : 'side.php');
 ?><!doctype html>
 <html lang="en">
 <head>
@@ -12,7 +18,7 @@ $back = ($s['kind'] ?? 'episode') === 'episode' ? 'episodes.php' : 'side.php';
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
-<title>EP <?= h($s['episode']) ?> · <?= h($s['title']) ?><?= !empty($s['subtitle']) ? ' · ' . h($s['subtitle']) : '' ?></title>
+<title><?= $s['episode'] !== '' ? 'EP ' . h($s['episode']) . ' · ' : '' ?><?= h($s['title']) ?><?= !empty($s['subtitle']) ? ' · ' . h($s['subtitle']) : '' ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&display=swap" rel="stylesheet">
