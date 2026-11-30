@@ -91,3 +91,6 @@ Duck (Nov 30): "for conspiracy ones... it will be fun to really lean into crazy 
 - Morrison promising to contact the band from Africa as "Mr. Mojo Risin'": only an unattributed quote on a rock-history fan page; no solid source found.
 - Manzarek's longer "phony death certificate" quote (wording differs between outlets; Cheat Sheet cites HuffPost, another cites the 1991 book "Break on Through").
 - Whether Siddons "went back to sleep" on first hearing the news (paraphrase only).
+
+## Nov 30: astrology cut
+Duck: astrology is nonsense and he won't give it any credit. The Saturn return beat, its Legend or Fact line and Saturn as a That Guy suspect are gone. Don't add astrology to any episode.
