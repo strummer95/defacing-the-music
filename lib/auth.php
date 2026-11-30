@@ -284,6 +284,7 @@ function dtm_admin_nav(): string {
   $items = [
     'episodes' => ['Episodes', 'episodes.php', ['episodes.php', 'scripts.php', 'prompter.php', 'images.php', 'edit.php']],
     'side' => ['Side Stories', 'side.php', ['side.php', 'news.php']],
+    'promos' => ['Promos', 'promos.php', ['promos.php']],
     'guests' => ['Guest List', 'guests.php', ['guests.php']],
     'analytics' => ['Stats', 'analytics.php', ['analytics.php', 'stats-videos.php', 'stats-check.php']],
   ];
