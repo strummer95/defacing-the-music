@@ -57,3 +57,37 @@ No prices in this script, so no CPI conversions needed.
 - Exact wording/source of Morrison's "number three" line (second-hand everywhere; framed as "the story goes").
 - Exact date of Sussex Police's no-reopen statement (late 2009 or 2010; script just says they looked again in 2009 and ended up saying no).
 - Content of the Guardian's Sept 1971 comment on the coincidence (not used on air).
+
+## Nov 30 conspiracy pass
+Duck (Nov 30): "for conspiracy ones... it will be fun to really lean into crazy conspiracies and have fun with them and lean into them." THE CONSPIRACIES now tells each theory the believers' way, then lands the reality. Spoken length after this pass: 3,293 words (about 22 minutes at 150 wpm). Cold open 81 words. 6 TALK, 6 CLIP.
+
+### What got cut to make room
+- Cold open: "A poem handed out at a Doors show" swapped for the sand-coffin tease; two hits shortened.
+- THE CROSSROADS: San Antonio/Dallas trip details, "his death wasn't even reported", Ledell/David Evans names, the three-headstones paragraph (moved to THE CONSPIRACIES, made funnier), the "twenty nine songs, three graves and two birthdays" riff.
+- THE COINCIDENCE: "the one that makes people's hair stand up", Morrison bar story tightened, Sussex detail.
+- THE FRENZY: Amy CLIP marker dropped (to keep 6 CLIPs; the conspiracy CLIP replaces it); "Think about how loud a legend has to get"; Jonghyun and Fredo Santana dates compressed to month/year; wrong-names list compressed (all names kept).
+- THE MATH: the four BMJ author names reduced to "led by Martin Wolkewitz"; Kenny's 1.3% vs 2.2% figures; Dunivin's "one in 100,000 timelines" quote (kept the feedback-loop and "myth trusters" quotes).
+- LEGEND OR FACT: "Morrison said you're drinking with number three" and "Cobain's mom named the club" items dropped; new conspiracy items added.
+
+### Guardrails applied
+- Kurt Cobain murder theory: one line, "we're not doing that one", because it points at living people.
+- Skipped: Hendrix "FBI killed him over the Black Panthers" (political), Hendrix "mafia" theory, "Morgan Freeman is secretly Jimi Hendrix" (2018 Newspunch, debunked by Snopes; skipped because it rests on "they look alike", a racial-trope risk), Morrison "Zionist plot" (already excluded), Marianne Faithfull's claim about her ex-boyfriend supplying Morrison (accuses a named person), Johnny Shines's description of Robert Johnson's last days (death detail).
+- The man in Oregon (named in the 2009 to 2015 claims) and the Syracuse man ("Frank X") are not named on air. Neither is accused of anything.
+- Hendrix murder claim told straight and short ("the one I don't want to be true"), labeled a claim; Jeffery died 1973, so no living person accused. The $2 million insurance figure was cut for length (would have been about $17 million in today's money by CPI, 1970 to 2026).
+
+### New facts and sources
+- Robert Johnson poisoned whiskey: married woman, Three Forks juke joint (Wikipedia: "Three Forks Club in Itta Bena"); Wikipedia says in Honeyboy Edwards's account Edwards knocked the bottle away, other tellings (HuffPost, "Robert Johnson and the Myth of the Illiterate Bluesman") give it to Sonny Boy Williamson; script says "depending on who tells it". Johnson's reply as Wikipedia quotes it: "Don't ever knock a bottle out of my hand". Death certificate lists no cause (Far Out, "Who killed blues singer Robert Johnson?"; Wikipedia).
+- Three headstones: Mount Zion obelisk 1990 paid for by Columbia Records (plus Mount Zion Memorial Fund); Payne Chapel marker "Resting in the Blues" placed 1990 by an Atlanta rock group, the Tombstones; Little Zion marker under a pecan tree, based on Rosie Eskridge's 2000 statements (wife of the supposed gravedigger). Source: Wikipedia, "Robert Johnson".
+- Hendrix: James "Tappy" Wright, "Rock Roadie" (2009), claims Michael Jeffery confessed in 1971; quoted line "I had to do it. Jimi was worth much more to me dead than alive" (script reads only the second sentence). Source: The Quietus, "Jimi Hendrix Murdered By Manager, Roadie Claims" (2009). Bob Levine (Hendrix's US manager): "pure baloney". Source: MusicRadar, "Jimi Hendrix wasn't murdered by his manager, says former business partner". Jeffery died in the Nantes mid-air collision, March 5, 1973. Source: Wikipedia, "Michael Jeffery (music manager)".
+- Morrison funeral: fewer than half a dozen mourners; Manzarek to Siddons before he left LA, from Manzarek's 1998 autobiography "Light My Fire": "This time, make sure."; after the burial: "How do you even know he was in the coffin?" and "How do you know it wasn't 150 pounds of fucking sand?"; Morrison had been the subject of many earlier death hoaxes. Source: Ultimate Classic Rock, "The Day Jim Morrison Was Buried" (Michael Christopher, July 12, 2016). Script says "when Siddons got back"; UCR places the exchange after the burial.
+- "Mr. Mojo Risin'" anagram; Densmore, asked if Jim knew before recording: "He did – but he didn't tell us!" (script reads the dash as nothing). Source: Ultimate Classic Rock, "How the Doors Discovered the Meaning of 'Mr. Mojo Risin'" (Martin Kielty, 2020).
+- Oregon ranch claim: Gerald Pitts, who said he was Morrison's agent, 2009 interview; says Morrison lives on an Oregon ranch under another name; heard the grave had been scanned and "they claim there's nobody in there"; 2011 YouTube video superimposing Morrison's face on the man's. Source: Grunge, "The Reason Some Are Convinced Jim Morrison Is Still Alive".
+- Manzarek's novel "The Poet in Exile" (2001/2002): narrator is a keyboardist named Roy getting cryptic letters from "the Poet", who faked his death and lives in the Seychelles. Sources: Publishers Weekly listing; Variety (2011) "Manzarek sets up Morrison tale".
+- 2025 Apple TV+ docuseries "Before the End: Searching for Jim Morrison" (Jeff Finn): claims Morrison is a maintenance worker in Syracuse, NY ("Frank X"); a facial scar where Morrison had a mole; Frank himself says he is not Morrison. Source: KATU / Idaho News (Sinclair), March 14, 2025.
+- Saturn return: "Saturn's first return is seen as influential from ages 27 to 30"; Western astrologers put returns at roughly 29.5-year intervals. Source: Wikipedia, "Saturn return".
+- "Jones, Jimi, Janis, Jim all start with J": no source found that treats it as a theory; on air Duck says he made it up just now, so it's framed as his own joke.
+
+### Could not verify (not used)
+- Morrison promising to contact the band from Africa as "Mr. Mojo Risin'": only an unattributed quote on a rock-history fan page; no solid source found.
+- Manzarek's longer "phony death certificate" quote (wording differs between outlets; Cheat Sheet cites HuffPost, another cites the 1991 book "Break on Through").
+- Whether Siddons "went back to sleep" on first hearing the news (paraphrase only).
