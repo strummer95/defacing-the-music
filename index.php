@@ -147,7 +147,7 @@ $desc = "Rock and roll's worst nights, and who to blame for them. Real stories, 
           <?php foreach ($episodes as $ep): ?>
           <li><span class="song"><?= $h($ep['title']) ?></span><span class="meta"><?= $h($ep['meta']) ?> · <?= $h($ep['who']) ?></span><span class="blurb"><?= $h($ep['blurb']) ?></span></li>
           <?php endforeach; ?>
-          <li><span class="encore">encore?? ask Pat</span></li>
+          <li><span class="encore">new episodes Tuesdays</span></li>
         </ol>
       </div>
     </div>
