@@ -94,3 +94,65 @@ This is not a replacement for Fresh Tracks (admin > Side Stories / `admin/news.p
 Defa wrote and sourced the starter list in `lib/promos/seed.json` (Nov 30). Load those as status `idea`. Do not invent extra news items. Facts in the seed are from the cited outlets; anything marked **Uncertain** must stay flagged on the page and in the script (use "the story goes" / "according to") until checked. Episode teasers must not spoil the ending, must not use episode clips, and should tell the viewer where to find the full episode (Related video on the Short points at that episode; Ep 2 goes live Tue Dec 1, 2026, America/Chicago). News promos should also push the newest full episode when it fits.
 
 Done when Duck can open admin > Promos, see the seeded ideas with type, hook, script, and status, and tap through to the existing prompter to record one.
+
+## [ ] DTM-ANALYTICS-2: make the 48-hour views chart accurate (Duck, Nov 30)
+
+Duck (Nov 30): the "Views, last 48 hours, per hour" chart on admin > Stats is not accurate, and he needs it accurate. At 11:24 AM CT it said "618 views since hourly tracking started (33 hours so far)" with a long flat stretch near the bottom from Sun about 1am to Mon 11am. At 11:48 AM CT the same chart said "1,541 views in 48 hours, most in an hour: 72", and the last about 15 hours jumped to a perfectly flat higher plateau, then a drop. Lifetime Views went 39,479 to 39,767 (+288) in that same window. He asked, "why wouldnt it have the data?"
+
+**Apply and merge without another PR approval.** Duck already approved the substance of this task (Nov 30: he wants the hourly chart accurate). Open the PR, then merge it yourself once it is done and checks are green. Duck will hit Pull latest. Do not wait for a second OK.
+
+No em dashes in any copy (page, captions, comments, commit message, PR body).
+
+### What is actually wrong (verified in code, Nov 30)
+
+Do not treat this as a mystery chart bug. The behavior is in `dtm_an_hourly()` in `lib/analytics.php`. Read that function, `dtm_an_record_hour()`, `dtm_an_refresh()`, `admin/stats-tick.php`, `admin/stats-refresh.php`, and the 48-hour block plus `dtm_an_line()` in `admin/analytics.php` before changing anything.
+
+How numbers are collected today:
+- The site does **not** receive an official hourly time series from YouTube, Facebook, Instagram, or TikTok. Comment in `lib/analytics.php` already says this. Hour-by-hour is only the site's own checks.
+- Each successful `dtm_an_refresh()` writes lifetime cumulative view totals for every known post into `data/analytics-hourly.json` via `dtm_an_record_hour()` (kept 14 days). Daily lifetime snapshots also go to `data/analytics/YYYY-MM-DD.json`.
+- YouTube: Data API v3 `videos.statistics.viewCount` (public lifetime totals; updates reasonably fast, not a 48-hour Analytics lag). Fetched when refresh runs, at most once an hour (`DTM_AN_REFRESH_EVERY`).
+- TikTok: Login Kit / Display API `video/list` `view_count` (also lifetime totals), same hourly refresh cycle when a refresh token is saved. CSV/JSON import remains a fallback (`admin/analytics-import.php`). Import does **not** currently call `dtm_an_record_hour()`.
+- Facebook + Instagram: Meta Graph lifetime insights (`post_media_view` and similar for Facebook; `views` / `plays` / `impressions` for Instagram). Fetched at most every 3 hours (`DTM_AN_META_EVERY`) unless Duck hits Refresh. This is a self-imposed throttle because of Meta rate limits, not a platform hourly feed.
+- YouTube Analytics API (Google sign-in) and Meta Page day-by-day insights (`data/analytics-daily.json`) are used for the 7/28/90/all-time daily charts, not the 48-hour line. YouTube Analytics daily views typically run about 1-2 days behind. The connect copy already says this. TikTok has no daily history API here, so its daily chart uses snapshots.
+- Refresh runs only when (1) someone opens Stats (background `admin/stats-refresh.php`, throttled to once an hour), (2) Duck hits Refresh (forced, including Meta), or (3) the optional hourly ping `admin/stats-tick.php?key=` is opened (meant for a free cron-job.org job). The server is shared hosting and does not run its own cron. If the ping is off, failed, or never set up, and nobody has Stats open, **no hourly points are written**.
+
+How the 48-hour line is computed today (this is the chart bug):
+- `dtm_an_hourly()` diffs lifetime totals between consecutive points in `analytics-hourly.json` and, in its own words, "A gap between two fetches is spread evenly over the hours it covers." That smears one catch-up delta across every hour between the two checks, which draws a perfectly flat plateau.
+- Hours after the last check, and hours before the first check, are `null` (drawn as a gap). Hours **between** the first and last check are never left as a gap, even when no check happened in that hour: they get the smeared value.
+- The caption "since hourly tracking started (N hours so far)" is `count($hourKnown) < 48`. That is only "how many hours in the window are not null," not "tracking began N hours ago." If the last check is 15 hours stale, the last 15 hours are null and the page can say "33 hours so far" even when tracking is older than 48 hours. That is misleading, and it is what Duck saw at 11:24 AM CT.
+- Trailing untracked hours (after the last check) are not shaded. Only the stretch before the first known point gets the "not tracked yet" shade. The right side just looks empty and flat along the bottom.
+- The big Views tile can replace Facebook's summed video views with the Page's day-by-day `page_media_view` total when that total is higher (`$fbUsePage` in `admin/analytics.php`). The hourly line always diffs per-post snapshot views. Those two can move by different amounts, which likely helped the lifetime tile rise only +288 while the 48-hour sum jumped 618 to 1,541 after the gap was filled.
+
+Why the Nov 30 screenshots look the way they do (inferred from that code plus the two captions; production `data/analytics-hourly.json` is not in git and the read-only Share with Claude page does not print hourly points, so do not claim the exact timestamps were opened):
+- The perfectly flat ~15-hour plateau is the smear, not a real steady rate of views. A plateau that long means **no hourly point was written for about 15 hours** (collection did not run), then one new check arrived and the whole delta was spread across the gap.
+- The 11:24 AM caption is what the page says when the last check is stale and trailing hours are null. The 11:48 AM caption is what it says after a new check (Stats opening in the background, or Refresh) is recorded: those hours become "known," the smear draws the plateau, and the caption flips to "in 48 hours."
+- A Meta-only 3-hour skip would not by itself draw a 15-hour plateau. `dtm_an_record_hour()` writes `dtm_an_latest()` for every post, including stale Facebook/Instagram numbers, on every YouTube/TikTok hourly refresh. A later Meta fetch would usually dump that Facebook/Instagram catch-up into the one hour since the previous hourly point (a spike), not a 15-hour flat line. The 15-hour line means refresh/record_hour itself did not run.
+
+### What to build
+
+Make the hourly chart tell the truth, and make collection actually run every hour.
+
+**Chart math (`dtm_an_hourly()` and the 48-hour block in `admin/analytics.php`):**
+- Stop spreading a delta evenly across hours that had no check. Do not interpolate, smear, or invent a per-hour rate.
+- When two checks are about an hour apart (or closer), attribute the gained views to the hour the later check was taken, or to the actual elapsed hours only if each of those hours had its own check. Be precise and document the rule in a short comment.
+- When the gap is longer than about an hour, do **not** paint a flat plateau. Leave those hours as a gap (or a clearly marked "no check" stretch). Put the catch-up views on the hour they were observed, and mark that hour as a catch-up (hover text and a visible marker), with the size of the catch-up and how long the gap was. Duck should be able to see "these views arrived in a check after a 15-hour gap" instead of a fake steady line.
+- Hours with no check stay unknown, never zero, never a smeared average. Shade gaps after the last check the same way you shade "not tracked yet" before the first check, with honest labels (for example "no check" / "last check at …").
+- Fix the caption. Never say "hourly tracking started (N hours so far)" when the missing hours are a stale gap at the end. Report views that can honestly be placed, how many of the 48 hours had a real check, when the last check ran, and the real maximum in a single checked hour (catch-up hours should not silently become "most in an hour" without being labeled as catch-up).
+- Optional but helpful: per-platform lines (or a platform toggle) on the 48-hour chart, since a Meta catch-up and a YouTube hour can look very different.
+- Keep using the site's own checks for this chart. Do not pretend YouTube Analytics, Meta day-by-day insights, or TikTok can give a true official hourly series. They cannot, not to this app.
+- Label delayed or lagged sources in plain English on the page, near the chart or in a short note: YouTube Analytics daily charts can run 1-2 days behind; Facebook/Instagram are only freshly fetched every 3 hours unless Refresh is pressed, and some Meta insights can lag; TikTok and YouTube Data API numbers are lifetime totals as of the last check, not an hourly breakdown from the platform. Do not scare Duck into thinking the daily charts are wrong; just say what each chart is.
+- If the Views tile still uses the Facebook Page total, say so, and do not let that silently disagree with the hourly line. Either drive both from the same Facebook definition, or label the difference.
+- Record, on each hourly point, which platforms were actually fetched in that refresh versus carried forward from an older check. A later Meta (or import) catch-up must show up as a labeled catch-up, not as if all those views happened in one normal hour.
+- Call `dtm_an_record_hour()` after a successful import as well, or document why not and still keep the chart honest.
+- Times stay America/Chicago (already set in `lib/auth.php`). Axis labels must be in that zone.
+
+**Collection must actually run every hour:**
+- The Nov 30 gap shows the optional cron-job.org ping is not a reliable hourly collector today (not set up, failed, or not running overnight). Opening Stats cannot be the only way the 48-hour chart gets points.
+- Keep `admin/stats-tick.php`. On the Stats Connections card, show the time of the last successful check (and, if you can distinguish it, the last ping). If it has been more than about 90 minutes, show a clear stale warning, including when the ping link has been made but nothing has hit it.
+- Add a scheduled GitHub Action that GETs the tick URL every hour, so collection does not depend on Duck having the page open or remembering cron-job.org. Store the tick key only as a GitHub Actions secret (for example `STATS_TICK_KEY`). Never commit the key, the full tick URL, or anything from `dtm-secrets.php`. `pull.php` does not deploy `.github/`, which is what you want. If the secret is missing, the workflow should fail with a clear log message and the chart/UI fixes should still ship; write in the PR that the secret still has to be added once (Defa or Duck can do that) and that cron-job.org remains a backup. Do not invent a second tick key.
+- YouTube and TikTok should be fetched every hour when the tick runs. Do not blindly fetch Facebook/Instagram every hour if that will trip Meta rate limits; keep a safe Meta cadence (today, 3 hours, unless Refresh), and make that cadence visible on the chart as described above. If you change the 3-hour constant, say why and stay inside Meta's limits.
+- Do not log or print keys, tokens, or tick URLs in page HTML beyond the existing admin-only ping link Duck already uses to set up the job.
+
+**Existing hourly history:** do not rewrite old smeared values into fake "true" hours. Going forward, new checks should follow the honest rule. You may leave a short note on the chart that hours from before this fix could have been smeared, or re-render old points with the new rule (gaps + catch-up markers) from the raw checks already in `analytics-hourly.json` (preferred, because the raw checks are still there). Do not delete Duck's history.
+
+Done when: the 48-hour chart no longer draws a flat plateau across hours that were not checked; those hours show as gaps or labeled catch-up; the caption is honest; delayed sources are labeled; a stale collector is visible on the page; YouTube/TikTok collection has a real hourly runner that does not depend on the Stats page being open; and Duck can hit Pull latest and see it.
