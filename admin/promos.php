@@ -9,6 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $a = (string)($_POST['action'] ?? '');
   $pid = (string)($_POST['id'] ?? '');
   if ($a === 'status' && $pid !== '') { dtm_promo_set_status($pid, (string)($_POST['status'] ?? '')); header('Location: promos.php?' . http_build_query(array_intersect_key($_GET, ['t' => 1]))); exit; }
+  if ($a === 'remove' && $pid !== '') { dtm_promo_remove($pid); header('Location: promos.php?removed=1'); exit; }
   if ($a === 'save') {
     [$err, $pid] = dtm_promo_save($_POST, $pid);
     if ($err === '') { header('Location: promos.php?edit=' . urlencode($pid) . '&saved=1'); exit; }
@@ -55,10 +56,15 @@ dtm_page_start('Promos', $user, true);
     </details>
     <p class="btn-row"><button type="submit" class="pull-btn bang">Save</button></p>
   </form>
+  <?php if (!$isNew): ?>
+  <form method="post" onsubmit="return confirm('Remove this promo?')"><?= dtm_csrf_field() ?><input type="hidden" name="action" value="remove"><input type="hidden" name="id" value="<?= h($edit['id']) ?>">
+    <button type="submit" class="signout-btn bang">Remove promo</button></form>
+  <?php endif; ?>
 <?php else: ?>
   <div class="pr-head"><h1 class="metal">Promos</h1>
     <span class="small">60 seconds or less, to camera. Teasers send people to an episode; news hooks strangers.</span>
     <a class="pull-btn bang link-btn" href="promos.php?new=1">New promo</a></div>
+  <?php if (isset($_GET['removed'])): ?><p class="notice ok bang" role="status">Removed.</p><?php endif; ?>
   <p class="kind-tabs small">
     <a href="promos.php"<?= $t === '' ? ' class="on"' : '' ?>>All</a>
     <a href="promos.php?t=teaser"<?= $t === 'teaser' ? ' class="on"' : '' ?>>Episode teasers</a>
@@ -77,6 +83,7 @@ dtm_page_start('Promos', $user, true);
         <select name="status" class="admin-select" onchange="this.form.submit()" aria-label="Status"><?php foreach (DTM_PROMO_STATUSES as $k => $l): ?><option value="<?= h($k) ?>"<?= $p['status'] === $k ? ' selected' : '' ?>><?= h($l) ?></option><?php endforeach; ?></select></form>
       <a class="pull-btn bang link-btn pr-read" href="prompter.php?promo=<?= h(urlencode($p['id'])) ?>">Read</a>
       <a class="small" href="promos.php?edit=<?= h(urlencode($p['id'])) ?>">Edit</a>
+      <form method="post" class="pr-x" onsubmit="return confirm('Remove “<?= h(addslashes($p['title'])) ?>”?')"><?= dtm_csrf_field() ?><input type="hidden" name="action" value="remove"><input type="hidden" name="id" value="<?= h($p['id']) ?>"><button type="submit" title="Remove" aria-label="Remove">✕</button></form>
     </li>
     <?php endforeach; ?>
   </ul>

@@ -6,6 +6,8 @@ require_once __DIR__ . '/auth.php';
 
 const DTM_PROMO_TYPES = ['Episode teaser', 'Music news'];
 const DTM_PROMO_STATUSES = ['idea' => 'Idea', 'recorded' => 'Recorded', 'posted' => 'Posted'];
+// Seed promos Duck said no to (Nov 30: "i dont want the U2 or Sex Pistols one"). Never shown, never re-added.
+const DTM_PROMO_RETIRED = ['promo-news-u2-tour-and-halftime', 'promo-news-sex-pistols-frank-carter-ends'];
 
 function dtm_promo_blank(): array {
   return ['id' => '', 'type' => 'Episode teaser', 'title' => '', 'hook' => '', 'target_length' => '60 seconds or less',
@@ -17,7 +19,7 @@ function dtm_promos(): array {
   $seed = json_decode((string)@file_get_contents(__DIR__ . '/promos/seed.json'), true);
   $seedRows = is_array($seed['promos'] ?? null) ? $seed['promos'] : [];
   $have = array_column(dtm_json_read('promos.json'), 'id');
-  $missing = array_filter($seedRows, fn($p) => !in_array($p['id'] ?? '', $have, true));
+  $missing = array_filter($seedRows, fn($p) => !in_array($p['id'] ?? '', $have, true) && !in_array($p['id'] ?? '', DTM_PROMO_RETIRED, true));
   if ($missing) {
     try {
       dtm_json_update('promos.json', function ($l) use ($missing) {
@@ -28,7 +30,9 @@ function dtm_promos(): array {
     } catch (RuntimeException $e) { /* can't write: show the seed read-only */ }
   }
   $list = dtm_json_read('promos.json') ?: $seedRows;
-  return array_map(fn($p) => $p + dtm_promo_blank(), $list);
+  // Removed ones stay in the file as "removed" so the seed doesn't bring them back.
+  $list = array_filter($list, fn($p) => empty($p['removed']) && !in_array($p['id'] ?? '', DTM_PROMO_RETIRED, true));
+  return array_values(array_map(fn($p) => $p + dtm_promo_blank(), $list));
 }
 
 function dtm_promo(string $id): ?array {
@@ -67,6 +71,13 @@ function dtm_promo_save(array $in, string $id): array {
     return $l;
   });
   return ['', $id];
+}
+
+function dtm_promo_remove(string $id): void {
+  dtm_json_update('promos.json', function ($l) use ($id) {
+    foreach ($l as &$p) if (($p['id'] ?? '') === $id) { $p['removed'] = true; $p['updated'] = date('c'); }
+    return $l;
+  });
 }
 
 function dtm_promo_set_status(string $id, string $status): void {

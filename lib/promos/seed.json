@@ -186,41 +186,6 @@
       ]
     },
     {
-      "id": "promo-news-u2-tour-and-halftime",
-      "type": "Music news",
-      "title": "U2 announced a stadium tour, then played the first Thanksgiving Eve NFL halftime on Netflix",
-      "hook": "U2 announced a North American stadium tour, then played the first Thanksgiving Eve football halftime show on Netflix.",
-      "target_length": "45 to 60 seconds",
-      "format": "Solo to camera",
-      "status": "idea",
-      "episode": "",
-      "episode_title": "",
-      "episode_subtitle": "",
-      "cta": "Point to the newest full episode when it fits. Set Related video to that episode.",
-      "happened": "2026-11-24",
-      "beats": [
-        "Nov 24: U2 announced 15 North American stadium dates for The Greatest Show On Earth World Tour 2027. Miami Hard Rock Stadium on Aug 13, 2027, through Vancouver on Oct 18. Two-nights in East Rutherford, Toronto, and Los Angeles. Official announcement on U2.com. Presale from Monday, Nov 30.",
-        "Nov 25: U2 played halftime of the NFL's first Thanksgiving Eve game, Packers vs Rams at SoFi Stadium, live on Netflix.",
-        "Keep it to the tour and the first-of-its-kind broadcast. Do not pad with set-list trivia unless Duck wants it."
-      ],
-      "script": "U2 announced a North American stadium tour, then played the first Thanksgiving Eve football halftime show on Netflix.\n\nNovember 24th, they posted fifteen stadium dates for 2027. Miami in August, Vancouver in October, two nights in New Jersey, Toronto, and Los Angeles.\n\nThe next night, they played halftime of a football game that had never existed before: the NFL's first Thanksgiving Eve game, Packers and Rams, in the same stadium, live on Netflix.\n\nAnnounce the tour on Tuesday. Play a brand new kind of halftime show on Wednesday. I'm Duck. For the music stories that already went sideways, that's Defacing the Music.",
-      "sources": [
-        {
-          "label": "U2.com, Nov 24, 2026",
-          "url": "https://www.u2.com/blogs/news/the-greatest-show-on-earth-set-for-north-america"
-        },
-        {
-          "label": "NFL.com",
-          "url": "https://www.nfl.com/news/u2-to-headline-halftime-of-nfl-s-first-ever-thanksgiving-eve-gameday-live-on-netflix"
-        },
-        {
-          "label": "USA Today, Nov 25, 2026",
-          "url": "https://www.usatoday.com/story/sports/nfl/2026/11/25/u2-rams-packers-thanksgiving-eve-halftime-show/92948308007/"
-        }
-      ],
-      "flags": []
-    },
-    {
       "id": "promo-news-youtube-warner-billion",
       "type": "Music news",
       "title": "YouTube accounted for more than a billion dollars of Warner's year",
@@ -254,43 +219,6 @@
       "flags": [
         "Uncertain phrasing: do not say \"YouTube paid Warner $1 billion\" as a direct company quote. It is MBW's reading of the 10-K (YouTube was 14% of $7.437 billion). Keep that hedge in the script.",
         "Do not mention AI licensing, Suno, or any AI-music angle."
-      ]
-    },
-    {
-      "id": "promo-news-sex-pistols-frank-carter-ends",
-      "type": "Music news",
-      "title": "Sex Pistols featuring Frank Carter say December is the end",
-      "hook": "The Sex Pistols just said they are done. Again.",
-      "target_length": "45 to 60 seconds",
-      "format": "Solo to camera",
-      "status": "idea",
-      "episode": "",
-      "episode_title": "",
-      "episode_subtitle": "",
-      "cta": "Point to the newest full episode when it fits. Set Related video to that episode.",
-      "happened": "2026-11-25",
-      "beats": [
-        "Be precise: this is Sex Pistols featuring Frank Carter, the current lineup, ending their run. It is not the original 1978 breakup happening a second time, and John Lydon is not in this lineup.",
-        "They confirmed the December 2026 UK and Ireland dates are the end. Eleven shows, Leeds on Dec 4 through a final date on Dec 20 at London's Eventim Apollo.",
-        "Announced around Nov 25, 2026, reported by Rolling Stone and Official Charts."
-      ],
-      "script": "The Sex Pistols just said they are done. Again.\n\nTo be fair, this is the current lineup, Sex Pistols featuring Frank Carter, not the original 1978 breakup happening twice. They've now said the December UK and Ireland dates are the end of the run. Eleven shows. Leeds on December 4th, last one in London on December 20th.\n\nA band famous for lasting about two years is wrapping another chapter, almost fifty years later.\n\nI'm Duck. If you want the older, weirder music stories, that's Defacing the Music.",
-      "sources": [
-        {
-          "label": "Rolling Stone",
-          "url": "https://www.rollingstone.com/music/music-news/sex-pistols-frank-carter-final-tour-dates-1235663381/"
-        },
-        {
-          "label": "Official Charts",
-          "url": "https://www.officialcharts.com/chart-news/sex-pistols-frank-carter-final-shows-dates-venues-tickets-december-2026/"
-        },
-        {
-          "label": "The Independent",
-          "url": "https://www.the-independent.com/arts-entertainment/music/news/sex-pistols-frank-carter-final-tour-dates-john-lydon-b3090628.html"
-        }
-      ],
-      "flags": [
-        "Keep the distinction: current lineup with Frank Carter, not a claim that the original Sex Pistols are breaking up again. John Lydon is not part of this lineup."
       ]
     }
   ]
