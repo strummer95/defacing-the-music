@@ -97,3 +97,4 @@ Duck: astrology is nonsense and he won't give it any credit. The Saturn return b
 
 ## Nov 30: astrology back as a two-line joke
 Duck: fine if very brief and laughed at. Saturn return ages 27 to 30 per Wikipedia (Saturn return); Saturn is roughly 750 million to 1 billion miles from Earth (NASA), so "nearly a billion miles".
+Saturn's orbital period is about 29.46 years (NASA Saturn fact sheet), so at 27 it's still about a tenth of an orbit short; astrologers widen the "return" window to roughly 27 to 30. Line rewritten so it doesn't say the return happens at 27.
