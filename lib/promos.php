@@ -7,7 +7,7 @@ require_once __DIR__ . '/auth.php';
 const DTM_PROMO_TYPES = ['Episode teaser', 'Music news'];
 const DTM_PROMO_STATUSES = ['idea' => 'Idea', 'recorded' => 'Recorded', 'posted' => 'Posted'];
 // Seed promos Duck said no to (Nov 30: "i dont want the U2 or Sex Pistols one"). Never shown, never re-added.
-const DTM_PROMO_RETIRED = ['promo-news-u2-tour-and-halftime', 'promo-news-sex-pistols-frank-carter-ends', 'promo-news-gta6-album-number-one', 'promo-news-gta6-number-one-v2']; // GTA one replaced by -v3 (Nov 30: a dare people can win, not a polite ask)
+const DTM_PROMO_RETIRED = ['promo-news-u2-tour-and-halftime', 'promo-news-sex-pistols-frank-carter-ends', 'promo-news-gta6-album-number-one', 'promo-news-gta6-number-one-v2', 'promo-news-gta6-number-one-v3']; // GTA one replaced by -v4 (Nov 30: curiosity hook + a dare people can win)
 
 function dtm_promo_blank(): array {
   return ['id' => '', 'type' => 'Episode teaser', 'title' => '', 'hook' => '', 'target_length' => '60 seconds or less',
