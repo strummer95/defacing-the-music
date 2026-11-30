@@ -24,6 +24,9 @@ const DTM_SEEDS = [
   'story-rammstein'             => ['', 'Due To Excessive Pyrotechnics', 'Who Let Rammstein Into Massachusetts?'],
   'story-napster'               => ['', 'Due To Unauthorized Downloading', 'Who Brought Lars Ulrich the Boxes?'],
   'story-studio-54'             => ['', 'Due To a Strict Door Policy', 'Who Kept Chic Out of Studio 54?'],
+  // Duck, Nov 30: "draft up both those episodes" (land as Drafts)
+  'story-klf-burn'              => ['', 'Due To a Small Fire', 'Who Gave the KLF a Million Pounds?'],
+  'story-27-club'               => ['', 'Due To a Statistical Anomaly', 'Who Started the 27 Club?'],
   'story-icp-gathering'         => ['', 'Due To Excessive Faygo', 'Who Booked Tila Tequila at the Gathering?'],
   // Off The Record ideas Duck picked (Nov 23): land in Side Stories as ideas, not scripts yet.
   'otr-brown-mms' => ['', "B-Side: Van Halen's Brown M&M's", "Did Van Halen really ban brown M&M's?"],
@@ -109,7 +112,7 @@ const DTM_SEED_KINDS = [
 const DTM_SEED_IDEA = []; // Nov 27: MJ, Rammstein, Napster, Studio 54 and ICP became full scripts
 const DTM_SEED_READY = ['otr-backstage-demands', 'otr-vol-1', 'otr-vol-2', 'otr-dave-matthews-bus', 'otr-sabbath-stonehenge', 'otr-hendrix-monkees', 'otr-fake-fleetwood-mac', 'otr-iggy-rider', 'otr-foo-fighters-rider', 'ft-gta6-content-id', 'ft-kiss-macys-parade']; // GTA 6 one is up first (Duck, Nov 24)
 // Fresh Tracks picks land as drafts (Duck, Nov 23: "just put them in fresh tracks and drafts").
-const DTM_SEED_DRAFT = ['ft-stubhub-phantom-concert', 'ft-slayer-forum-seats', 'ft-ye-band-room-opera', 'ft-gta-songs-expire'];
+const DTM_SEED_DRAFT = ['story-klf-burn', 'story-27-club', 'ft-stubhub-phantom-concert', 'ft-slayer-forum-seats', 'ft-ye-band-room-opera', 'ft-gta-songs-expire'];
 const DTM_SEED_DATES = ['ft-stubhub-phantom-concert' => '2026-11-15', 'ft-slayer-forum-seats' => '2026-11-14', 'ft-ye-band-room-opera' => '2026-11-11', 'ft-gta-songs-expire' => '2026-11-20', 'ft-gta6-content-id' => '2026-11-22', 'ft-kiss-macys-parade' => '2026-11-26']; // "happened on" for dated seeds
 
 // Earlier shipped titles. When an unedited seed is upgraded and its title is still one of these, it gets the new one.
@@ -210,7 +213,7 @@ function dtm_seed_scripts(): void {
       if ($body === '') continue;
       // New scripts land in the library (no episode number); Duck decides when they become episodes.
       $kind = DTM_SEED_KINDS[$key] ?? 'episode';
-      $list[] = ['id' => bin2hex(random_bytes(6)), 'seed' => $key, 'episode' => '', 'kind' => $kind, 'status' => in_array($key, DTM_SEED_IDEA, true) ? 'idea' : (($kind === 'episode' || in_array($key, DTM_SEED_READY, true)) ? 'ready' : (in_array($key, DTM_SEED_DRAFT, true) ? 'draft' : 'idea')), 'title' => $title, 'subtitle' => $subtitle, 'body' => $body, 'story_date' => DTM_SEED_DATES[$key] ?? '', 'updated' => date('c')];
+      $list[] = ['id' => bin2hex(random_bytes(6)), 'seed' => $key, 'episode' => '', 'kind' => $kind, 'status' => in_array($key, DTM_SEED_IDEA, true) ? 'idea' : (in_array($key, DTM_SEED_DRAFT, true) ? 'draft' : (($kind === 'episode' || in_array($key, DTM_SEED_READY, true)) ? 'ready' : 'idea')), 'title' => $title, 'subtitle' => $subtitle, 'body' => $body, 'story_date' => DTM_SEED_DATES[$key] ?? '', 'updated' => date('c')];
     }
     return $list;
   });

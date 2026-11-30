@@ -65,6 +65,8 @@ Not decided. Claude's first read on each, to talk through with Duck:
 
 Nov 27: MJ Beatles catalog, Rammstein (Worcester, June 5, 1999), Napster, Studio 54 and ICP are now full scripts in Episodes > Ready. Every Ready script was trimmed to about 20 minutes of reading.
 
+Nov 30 drafts (Duck: "draft up both those episodes"): **KLF burning a million pounds** (Due To a Small Fire; That Guy Bill Drummond) and **the 27 Club** as how-the-legend-got-built (Due To a Statistical Anomaly; modern names up front, deaths one respectful line each; That Guy the headline machine). Both in Episodes > Drafts. Kurt Cobain on his own: Claude advised against (the murder theory accuses living people; it would be a whole episode about a suicide). Suggested first Encore after the 27 Club: Jim Morrison faked his death.
+
 ## Darker list (careful tone: people died or were hurt; they are never the joke)
 | Story | Duck's rating | Notes |
 |---|---|---|
