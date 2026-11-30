@@ -234,6 +234,11 @@ function dtm_google_verify(string $idToken): ?array {
 
 // ---------- shared admin page chrome ----------
 function dtm_page_start(string $title, ?array $user = null, bool $pullButton = false): void {
+  // No reason the admin login/dashboard should ever be framed by another
+  // site, and without this an attacker page could iframe them for a
+  // clickjacking attack.
+  header('X-Frame-Options: SAMEORIGIN');
+  header('X-Content-Type-Options: nosniff');
   $csrf = $user ? dtm_csrf() : '';
   ?><!doctype html>
 <html lang="en">
