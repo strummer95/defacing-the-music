@@ -1,0 +1,25 @@
+# B-Side story: otr-janet-super-bowl (Janet Jackson, the Super Bowl and YouTube)
+
+Written Dec 1 2026 for the Live TV Disasters B-Side. Single story block: lib/seed/otr-janet-super-bowl.txt (448 spoken words).
+Guardrails: moment described plainly, nothing graphic; the blame debate is out (one plain line: her career took the bigger hit, then move on).
+
+## Facts used, with sources
+- Super Bowl XXXVIII halftime, Feb 1, 2004, Reliant Stadium, Houston, live on CBS, produced by MTV. Ended on "Rock Your Body"; lyric cited by the FCC: "gonna have you naked by the end of this song." Exposure lasted under a second; CBS cut to a wide shot, then an aerial view of the stadium. (Wikipedia, Super Bowl XXXVIII halftime show controversy; Wikipedia, Wardrobe malfunction: "about half a second".)
+- Timberlake's statement, Feb 2, 2004, exact as carried by AP (Fox News/AP "FCC Chief Blasts Jackson Halftime Show"; CNN "Apologetic Jackson says 'costume reveal' went awry", Feb 2, 2004): "I am sorry that anyone was offended by the wardrobe malfunction during the halftime performance of the Super Bowl. It was not intentional and is regrettable." Some outlets print "if anyone" and "at the Super Bowl"; script follows the AP/Fox/CNN wording. First recorded use of "wardrobe malfunction" (Wikipedia, Wardrobe malfunction, citing USA Today Feb 4, 2004). Added to Chambers (2008) and Merriam-Webster's Collegiate.
+- FCC: nearly 540,000 complaints; $27,500 maximum x 20 CBS-owned stations = $550,000 (Sept 22, 2004). Third Circuit voided it July 21, 2008; Supreme Court vacated and remanded May 4, 2009; Third Circuit voided it again Nov 2, 2011 (2-1); Supreme Court declined the FCC's appeal June 29, 2012 (USA Today; Ars Technica). "Eight years" = 2004 to 2012.
+- Delay: CBS put the Grammys (Feb 8, 2004) on an "enhanced" tape delay of up to five minutes (CNN, "CBS to use 'enhanced' tape-delay for Grammys", Feb 4, 2004); networks added delays of up to five minutes for awards shows and sports (BBC, Feb 11, 2004, via Wikipedia).
+- Her career took the bigger hit: CBS/Viacom outlets blacklisted her singles and videos; she was uninvited from the Grammys while Timberlake performed (Wikipedia; Rolling Stone "Janet Bags the Grammys"). Script says only one plain line.
+- TiVo: most replayed moment it had measured (TiVo release, Feb 2004; Time "180% spike"; MediaPost). TiVo spokesman quote, exact, from CNET "Jackson's Super Bowl flash grabs TiVo users" (Feb 4, 2004), as quoted on Wikipedia: "The audience measurement guys have never seen anything like it. The audience reaction charts looked like an electrocardiogram." (CNET page itself could not be fetched from here; confirm wording if possible.) Forbes (Monte Burke, Mar 1, 2004): about 35,000 new TiVo subscribers (not in script).
+- Jawed Karim: USA Today, Jim Hopkins, "Surprise! There's a third YouTube co-founder", Oct 11, 2006 (usatoday30.usatoday.com/tech/news/2006-10-11-youtube-karim_x.htm). Exact line used, as quoted by Business Insider (Nathan McAlone, Oct 2015, "Here's how Janet Jackson's infamous 'nipplegate' inspired the creation of YouTube"): "Karim recalled the difficulty involved in finding and watching videos online of Jackson accidentally baring her breast during the Super Bowl show." This is USA Today's sentence about Karim, not Karim speaking; the script attributes it to USA Today. The same piece ties it to the Dec 2004 Indian Ocean tsunami clips (cut from the script for length).
+- Karim was not at the famous dinner party and has denied it happened; Hurley and Chen say the original idea was a video dating site ("Tune In Hook Up") (Wikipedia, YouTube and History of YouTube; The Guardian, Mar 16, 2016).
+- Domain activated Feb 14, 2005; first video "Me at the zoo", Apr 23, 2005, San Diego Zoo, filmed by Yakov Lapitsky. Exact words: "Alright, so here we are in front of the, uh, elephants, and the cool thing about these guys is that, is that they have really, really, really long, um, trunks, and that's, that's cool. And that's pretty much all there is to say." (Wikipedia, Me at the zoo, citing CNET.)
+- Google bought YouTube for $1.65 billion in stock, announced Oct 9, 2006.
+
+## Prices (CPI-U: 2004 = 188.9, 2006 = 201.6, late 2026 taken as about 330, same as other notes; recheck with the BLS calculator before recording)
+- $550,000 in 2004 -> about $960,000. Script: "about nine hundred sixty thousand."
+- $1.65 billion in 2006 -> about $2.7 billion. Script: "about two point seven billion."
+
+## Not verified / left out
+- No verbatim first-person Karim quote about the clip was reachable (usatoday30 and the Wayback Machine are blocked from this session). Rolling Stone (Rob Sheffield, "How Nipplegate Created YouTube", Feb 11, 2020) quotes Karim from that USA Today interview as saying "I thought it would be a good idea," but the context is unclear, so it isn't used.
+- "Former PayPal engineer": all three founders were early PayPal employees; Karim's exact job status in Feb 2004 not checked, hence "former".
+- Wayne Scot Lukas's 2021 "planned" claim and the Access Hollywood remark left out (blame debate).
