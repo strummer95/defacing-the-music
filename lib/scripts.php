@@ -103,6 +103,7 @@ const DTM_SEED_OLD = [
   'otr-iggy-rider' => ['a86e479f0729790d4298701e2273326422576715'],
   'otr-sabbath-stonehenge' => ['96689764ead84cb875c8fce4eb7e85b35eb06f59'],
   'story-27-club' => ['eaf1e86db73b4224e8f12af373867dfc0e89b571', 'c8f1dab171f9ac88b2e96e04f8d516e79e9a7d3e', 'b2db641cc7bbd44ff51e4409dd8e9c4fa5991ba8', '5fc139fff7b4f6870c424dc94f3d51ce58d46188', '971240550a10a4bc9e8086b87b73628bb8178222', '1f55465f478be52db0955da50988cdb3f9eeeb68'],
+  'ft-goo-goo-dolls-halftime' => ['860591565ae6e61e4101dd0603c2297b1223a9ec'],
 ];
 
 // Seeds that aren't main-show scripts: their type and starting status (everything else: main episode, Ready).
