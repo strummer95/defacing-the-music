@@ -25,8 +25,8 @@ $episodes = [
    'blurb' => "Three in the morning. Elvis's front gate. Jerry Lee Lewis, a Lincoln, and a loaded derringer somebody handed him.",
    'meta' => 'Graceland, 1976', 'shadow' => ''],
   ['title' => 'Due To Excessive Faygo', 'who' => 'Who Booked Tila Tequila at the Gathering?',
-   'blurb' => "Insane Clown Posse's festival gets banned from town after town, lands on a biker campground in southern Illinois, and then books Tila Tequila anyway.",
-   'meta' => 'Cave-In-Rock, IL, 2010', 'shadow' => 'red'],
+   'blurb' => "Insane Clown Posse's festival gets kicked out of town after town and never stops moving. Wedding brawls, a lake nobody should swim in, and a jar of exactly $62.47.",
+   'meta' => 'The Gathering of the Juggalos', 'shadow' => 'red'],
 ];
 // Order (Duck, Nov 28): Jerry Lee is Ep 3, ICP Ep 4. Disco Demolition is Ready but unnumbered until Duck picks its slot
 // (it pairs with Studio 54). Keith Moon is Ready, not slotted.
