@@ -283,9 +283,9 @@ function dtm_an_refresh(bool $force = false): array {
   $lock = @fopen(dtm_data_dir() . '/analytics-fetch.lock', 'c');
   if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) return $st['errors'] ?? [];
   @set_time_limit(120);
-  $errors = []; $today = date('Y-m-d');
+  $errors = []; $today = date('Y-m-d'); $fetched = []; // platforms actually fetched this cycle (for the hourly catch-up label)
   if ($cfg['yt'] !== '') {
-    try { [$p, $f] = dtm_an_fetch_youtube($cfg['yt']); dtm_an_store($today, $p, $f); }
+    try { [$p, $f] = dtm_an_fetch_youtube($cfg['yt']); dtm_an_store($today, $p, $f); $fetched[] = 'youtube'; }
     catch (RuntimeException $e) { $errors['youtube'] = $e->getMessage(); }
   }
   if ($cfg['g_refresh'] !== '') {
@@ -294,18 +294,18 @@ function dtm_an_refresh(bool $force = false): array {
   }
   $metaDue = $force || time() - (int)($st['meta_at'] ?? 0) >= DTM_AN_META_EVERY;
   if ($cfg['meta'] !== '' && $metaDue) {
-    try { [$p, $f] = dtm_an_fetch_meta($cfg['meta'], $errors); dtm_an_store($today, $p, $f); }
+    try { [$p, $f] = dtm_an_fetch_meta($cfg['meta'], $errors); dtm_an_store($today, $p, $f); $fetched[] = 'facebook'; $fetched[] = 'instagram'; }
     catch (RuntimeException $e) { $errors['facebook'] = $errors['instagram'] = $e->getMessage(); }
   } elseif ($cfg['meta'] !== '') {
     foreach (['facebook', 'instagram'] as $pl) if (isset($st['errors'][$pl])) $errors[$pl] = $st['errors'][$pl];
   }
   if ($cfg['tt_refresh'] !== '') {
-    try { [$p, $f] = dtm_an_fetch_tiktok(); dtm_an_store($today, $p, $f); }
+    try { [$p, $f] = dtm_an_fetch_tiktok(); dtm_an_store($today, $p, $f); $fetched[] = 'tiktok'; }
     catch (RuntimeException $e) { $errors['tiktok'] = $e->getMessage(); }
   }
   if ($metaDue) { try { dtm_an_fetch_history(); } catch (Throwable $e) { /* the daily chart falls back to snapshots */ } }
   dtm_json_update('analytics-state.json', fn($s) => ['fetched' => time(), 'errors' => $errors] + ($metaDue ? ['meta_at' => time()] : []) + $s);
-  dtm_an_record_hour();
+  dtm_an_record_hour($fetched);
   flock($lock, LOCK_UN); fclose($lock);
   return $errors;
 }
@@ -487,20 +487,62 @@ function dtm_an_fetch_yta(): array {
 }
 
 // ---------- hourly history (the 48-hour chart) ----------
-// Every fetch adds one point: each post's lifetime views at that moment. Kept for 14 days.
-function dtm_an_record_hour(): void {
+// Every fetch adds one point: each post's lifetime views at that moment, plus which platforms were actually
+// fetched this cycle (Meta and TikTok don't run every hour; a point can be "mostly carried forward" with only
+// YouTube fresh). Kept for 14 days.
+function dtm_an_record_hour(array $fetched = []): void {
   $v = [];
   foreach (dtm_an_latest()['posts'] as $k => $p) if (isset($p['views']) && $p['views'] !== null) $v[$k] = (int)$p['views'];
   if (!$v) return;
   $now = time();
-  dtm_json_update('analytics-hourly.json', function ($h) use ($v, $now) {
+  dtm_json_update('analytics-hourly.json', function ($h) use ($v, $now, $fetched) {
     $h = array_values(array_filter($h, fn($x) => ($x['t'] ?? 0) > $now - DTM_AN_HOURLY_KEEP));
-    $h[] = ['t' => $now, 'v' => $v];
+    $h[] = ['t' => $now, 'v' => $v, 'f' => array_values(array_unique($fetched))];
     return $h;
   });
 }
-// Views gained per hour for the last $hours hours, for the posts $keep() accepts. Returns [hour start ts => views].
-// A gap between two fetches is spread evenly over the hours it covers.
+// Views gained per hour for the last $hours hours, for the posts $keep() accepts.
+// Returns [hour start ts => ['v' => views or null, 'catchup' => null or ['gap_hours' => float, 'since' => ts]]].
+//
+// Honest rule (DTM-ANALYTICS-2, Duck Nov 30: no fabricated flat plateau): every check's gained views (the diff
+// against the PREVIOUS check) land entirely on the hour the LATER check happened in. We never spread a delta
+// across the hours it covers. If the two checks are within about 90 minutes of each other, that's normal
+// hourly cadence and the hour just shows the real number. If the gap is longer (a missed hour, a stale ping,
+// Meta's 3-hour cadence catching up several platforms at once), the hour the check landed in is marked a
+// "catchup": it carries the whole delta, but tagged with how long the gap was, so it reads as "these views
+// arrived in one check after a gap" instead of a steady rate. Every hour strictly between the two checks that
+// got no check of its own stays null (a gap on the chart), never zero, never an invented average.
+function dtm_an_hourly(int $hours, callable $keep): array {
+  dtm_an_hourly_rebase();
+  $end = (int)(floor(time() / 3600) * 3600) + 3600; $start = $end - $hours * 3600;
+  $b = []; for ($t = $start; $t < $end; $t += 3600) $b[$t] = ['v' => null, 'catchup' => null];
+  $h = dtm_json_read('analytics-hourly.json');
+  usort($h, fn($a, $c) => $a['t'] <=> $c['t']);
+  for ($i = 1; $i < count($h); $i++) {
+    $a = $h[$i - 1]; $c = $h[$i];
+    if ($c['t'] <= $start) continue;
+    $g = 0;
+    foreach ($c['v'] as $k => $n) if (isset($a['v'][$k]) && $keep($k)) $g += max(0, $n - $a['v'][$k]);
+    $bucket = (int)(floor($c['t'] / 3600) * 3600);
+    if (!isset($b[$bucket])) continue;
+    $gapSec = $c['t'] - $a['t'];
+    // The whole delta lands on the later check's hour; never smeared across the hours in between.
+    $b[$bucket]['v'] = ($b[$bucket]['v'] ?? 0) + $g;
+    if ($gapSec > 5400) { // more than ~90 minutes since the previous check: this hour is a catch-up, not a normal rate
+      $b[$bucket]['catchup'] = ['gap_hours' => round($gapSec / 3600, 1), 'since' => (int)$a['t'], 'fetched' => $c['f'] ?? []];
+    }
+  }
+  // Hours after the last check aren't zero, they're unknown: leave them off the end.
+  // Same for the hours before the first check (Nov 26: the line sat on zero for the day and a half before tracking began).
+  $last = $h ? (int)end($h)['t'] : 0;
+  $first = $h ? (int)(floor((int)$h[0]['t'] / 3600) * 3600) : PHP_INT_MAX;
+  // Keep all 48 hours on the axis; unknown hours are null (drawn as a gap, not as zero or a smeared average).
+  foreach ($b as $t => $x) {
+    if ($t > $last || $t < $first) { $b[$t]['v'] = null; $b[$t]['catchup'] = null; }
+    elseif ($x['v'] !== null) { $b[$t]['v'] = (int)round($x['v']); }
+  }
+  return $b;
+}
 // Facebook views switched to the dashboard's own "Views" metric on Nov 26, which jumped every Facebook post at once
 // and showed up as a fake 2,000-view hour. Rebase: drop Facebook numbers from the hourly points taken before the switch.
 function dtm_an_hourly_rebase(): void {
@@ -513,32 +555,14 @@ function dtm_an_hourly_rebase(): void {
     dtm_json_update('analytics-state.json', fn($s) => ['fb_rebased' => time()] + $s);
   } catch (RuntimeException $e) {}
 }
-function dtm_an_hourly(int $hours, callable $keep): array {
-  dtm_an_hourly_rebase();
-  $end = (int)(floor(time() / 3600) * 3600) + 3600; $start = $end - $hours * 3600;
-  $b = []; for ($t = $start; $t < $end; $t += 3600) $b[$t] = 0;
+// Last successful check (from analytics-hourly.json, the same points the chart reads) and whether it's gone
+// stale (no check in about 90 minutes: the Stats page isn't open and the hourly ping isn't reliably running).
+function dtm_an_last_check(): array {
   $h = dtm_json_read('analytics-hourly.json');
+  if (!$h) return ['at' => 0, 'stale' => true];
   usort($h, fn($a, $c) => $a['t'] <=> $c['t']);
-  for ($i = 1; $i < count($h); $i++) {
-    $a = $h[$i - 1]; $c = $h[$i];
-    if ($c['t'] <= $start) continue;
-    $g = 0;
-    foreach ($c['v'] as $k => $n) if (isset($a['v'][$k]) && $keep($k)) $g += max(0, $n - $a['v'][$k]);
-    if (!$g) continue;
-    $from = max($a['t'], $start); $to = $c['t']; $span = max(1, $c['t'] - $a['t']);
-    for ($t = (int)(floor($from / 3600) * 3600); $t < $to; $t += 3600) {
-      if (!isset($b[$t])) continue;
-      $part = (min($to, $t + 3600) - max($a['t'], $t)) / $span;
-      if ($part > 0) $b[$t] += $g * $part;
-    }
-  }
-  // Hours after the last check aren't zero, they're unknown: leave them off the end.
-  // Same for the hours before the first check (Nov 26: the line sat on zero for the day and a half before tracking began).
-  $last = $h ? (int)end($h)['t'] : 0;
-  $first = $h ? (int)(floor((int)$h[0]['t'] / 3600) * 3600) : PHP_INT_MAX;
-  // Keep all 48 hours on the axis; unknown hours are null (drawn as a gap, not as zero).
-  foreach ($b as $t => $x) $b[$t] = ($t > $last || $t < $first) ? null : (int)round($x);
-  return $b;
+  $at = (int)end($h)['t'];
+  return ['at' => $at, 'stale' => $at < time() - 5400];
 }
 
 // ---------- daily history straight from the platforms (Nov 26, Duck: "why arent u tracking views right? youtube and

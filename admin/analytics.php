@@ -167,9 +167,14 @@ if ($fVideo === '' && $daily) {
 if ($fDays !== 'all' && $fDays !== '48h') $gain = array_filter($gain, fn($day) => $day > date('Y-m-d', strtotime('-' . $fDays . ' days')), ARRAY_FILTER_USE_KEY);
 $gainMax = max([1] + array_values($gain));
 $hourly = $fDays === '48h' ? dtm_an_hourly(48, fn($k) => isset($posts[$k]) && $keep($k, $posts[$k])) : [];
-$hourKnown = array_filter($hourly, fn($v) => $v !== null);
-$hourMax = max([1] + array_values($hourKnown));
-$hourHas = (bool)array_filter($hourKnown);
+$hourKnown = array_filter($hourly, fn($x) => $x['v'] !== null);
+$hourCheckedCount = count($hourKnown); // hours in the window that had a real check (not a gap)
+$hourSum = array_sum(array_map(fn($x) => $x['v'], $hourKnown));
+// "Most in an hour" ignores catch-up hours: a 15-hour gap landing as one 618-view hour isn't a real per-hour rate.
+$hourNormal = array_filter($hourKnown, fn($x) => !$x['catchup']);
+$hourMax = max([1] + array_map(fn($x) => $x['v'], $hourNormal));
+$hourHas = (bool)$hourKnown;
+$lastCheck = dtm_an_last_check();
 
 // Video rows (groups), with the per-platform posts inside.
 $rows = [];
@@ -201,9 +206,12 @@ $delta = function (string $m) use ($weekAgo, $series) {
 
 // Line graph (Duck, Nov 26: "i didnt want a bar chart, i wanted a line graph"): an SVG line + soft fill, with
 // invisible hover columns on top that show a dot and the exact number.
+// $pts: [label, value or null, mark] where mark is null, 'catchup' (this point's value is a delta that arrived
+// after a gap, not a real per-hour rate) or 'stale' (a trailing point after the last real check: not a gap in
+// the middle of the line, but the right edge trailing off with no fresh data yet).
 function dtm_an_line(array $pts, string $aria): string {
   $n = count($pts); if ($n < 1) return '';
-  $pts = array_values($pts);
+  $pts = array_values(array_map(fn($p) => $p + [2 => null], $pts));
   $vals = array_filter(array_column($pts, 1), fn($v) => $v !== null);
   $max = max(1, $vals ? max($vals) : 1);
   $x = fn($i) => $n === 1 ? 500 : round($i / ($n - 1) * 1000, 2);
@@ -219,17 +227,23 @@ function dtm_an_line(array $pts, string $aria): string {
   };
   foreach ($pts as $i => [$l, $v]) { if ($v === null) $flush(); else $run[] = [$i, $v]; }
   $flush();
-  // Shade the stretch before the first known point ("not tracked yet").
+  // Shade the stretch before the first known point ("not tracked yet") and, separately, a trailing stretch of
+  // "stale" marked points at the right edge (a stale collector: the chart's right side just hasn't checked in
+  // yet, which is different from "not tracked yet" and must not be drawn as if it were current).
   $firstKnown = null; foreach ($pts as $i => [$l, $v]) if ($v !== null) { $firstKnown = $i; break; }
   $pre = ($firstKnown !== null && $firstKnown > 0 && $n > 1) ? round($firstKnown / ($n - 1) * 100, 2) : 0;
+  $staleFrom = null; foreach ($pts as $i => $p) if (($p[2] ?? null) === 'stale') { $staleFrom = $i; break; }
+  $post = ($staleFrom !== null && $n > 1) ? round(100 - $staleFrom / ($n - 1) * 100, 2) : 0;
   $o = '<div class="an-line" role="img" aria-label="' . h($aria) . '"><span class="an-ymax">' . number_format($max) . '</span>'
      . ($pre > 0 ? '<div class="an-untracked" style="width:' . $pre . '%"><span>not tracked yet</span></div>' : '')
+     . ($post > 0 ? '<div class="an-stale" style="width:' . $post . '%"><span>no check yet, stale</span></div>' : '')
      . '<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">'
      . '<line x1="0" y1="8" x2="1000" y2="8" class="an-grid"/><line x1="0" y1="54" x2="1000" y2="54" class="an-grid"/>'
      . $paths . '</svg><div class="an-hits">';
-  foreach ($pts as $i => [$l, $v]) {
-    $o .= '<div class="an-hit" tabindex="0" style="--x:' . ($n === 1 ? 50 : round($i / ($n - 1) * 100, 3)) . '%;--y:' . ($v === null ? 0 : round($v / $max * 92, 2)) . '%">'
-        . ($v === null ? '' : '<b></b>') . '<span class="an-tip">' . h($l) . ': ' . ($v === null ? 'not tracked' : number_format($v) . ' views') . '</span></div>';
+  foreach ($pts as $i => [$l, $v, $mark]) {
+    $tip = $v === null ? 'not tracked' : (number_format($v) . ' views' . ($mark === 'catchup' ? ' (catch-up after a gap, not a real hourly rate)' : ''));
+    $o .= '<div class="an-hit' . ($mark ? ' an-hit-' . h($mark) : '') . '" tabindex="0" style="--x:' . ($n === 1 ? 50 : round($i / ($n - 1) * 100, 3)) . '%;--y:' . ($v === null ? 0 : round($v / $max * 92, 2)) . '%">'
+        . ($v === null ? '' : '<b></b>') . '<span class="an-tip">' . h($l) . ': ' . h($tip) . '</span></div>';
   }
   return $o . '</div></div>';
 }
@@ -295,13 +309,34 @@ dtm_page_start('Stats', $user, true);
   <?php endif; ?>
 
   <?php if ($fDays === '48h'): ?>
-  <h2 class="bang">Views, last 48 hours <span class="small an-hint">per hour</span></h2>
+  <h2 class="bang">Views, last 48 hours <span class="small an-hint">per hour, the site's own checks</span></h2>
   <?php if (!$hourHas): ?>
   <p class="small">The hourly chart fills in as the site checks your numbers each hour. Turn on the hourly ping (Connections) so it keeps going when this page isn't open.</p>
   <?php else: ?>
-  <?= dtm_an_line(array_map(fn($ts, $v) => [date('D g a', $ts), $v], array_keys($hourly), $hourly), 'Views per hour, last 48 hours') ?>
-  <div class="an-axis small"><span><?= h(date('D g a', array_key_first($hourly))) ?></span><span><?= number_format(array_sum($hourKnown)) ?> views<?= count($hourKnown) < 48 ? ' since hourly tracking started (' . count($hourKnown) . ' hours so far)' : ' in 48 hours' ?> · most in an hour: <?= number_format($hourMax) ?></span><span><?= h(date('D g a', array_key_last($hourly))) ?></span></div>
+  <?php
+    // Mark each point: 'catchup' if its value is a delta that arrived after a gap (not a real hourly rate),
+    // 'stale' if it's a trailing hour after the last real check (the right edge trailing off, not a mid-chart gap).
+    $hourPts = array_map(function ($ts, $x) use ($lastCheck) {
+      $mark = $x['catchup'] ? 'catchup' : (($x['v'] === null && $ts > $lastCheck['at']) ? 'stale' : null);
+      return [date('D g a', $ts), $x['v'], $mark];
+    }, array_keys($hourly), array_values($hourly));
+  ?>
+  <?= dtm_an_line($hourPts, 'Views per hour, last 48 hours') ?>
+  <div class="an-axis small">
+    <span><?= h(date('D g a', array_key_first($hourly))) ?></span>
+    <span><?= number_format($hourSum) ?> views in the <?= $hourCheckedCount ?> of 48 hours with a real check
+      · most in a normal hour: <?= number_format($hourMax) ?></span>
+    <span><?= h(date('D g a', array_key_last($hourly))) ?></span>
+  </div>
+  <p class="small an-hint-line">
+    <?= $lastCheck['at'] > 0 ? 'Last check ' . h(date('D g:ia', $lastCheck['at'])) . ($lastCheck['stale'] ? ', more than 90 minutes ago: collection may not be running.' : '.') : 'No check yet.' ?>
+    Gray hatching is a gap with no check (not zero); a flagged point is a catch-up after a gap, not a steady rate.
+  </p>
   <?php endif; ?>
+  <p class="small an-hint-line">This 48-hour line is the site's own hourly checks, not an official platform feed: nobody gives us a true hourly series.
+    Facebook and Instagram only refresh at most every 3 hours (Meta's rate limits) unless Refresh is pressed, so a Meta catch-up can land as one labeled hour.
+    YouTube and TikTok numbers are lifetime totals as of the last check. The 7/28/90/all-time charts below use each platform's own day-by-day history instead,
+    which is more accurate but can run 1-2 days behind for YouTube Analytics.<?= $fbUsePage ? ' The Views tile above includes Facebook\'s Page-wide daily total (reels, photos, links, stories); this hourly line only has per-video Facebook numbers, so the two can disagree.' : '' ?></p>
   <?php else: ?>
   <h2 class="bang">Views gained per day</h2>
   <?php if (count($gain) < 1): ?>
@@ -423,16 +458,18 @@ dtm_page_start('Stats', $user, true);
   <?php endif; ?>
 
   <h3 class="bang" id="tick">Hourly ping <?= $cfg['tick'] !== '' ? '<span class="an-ok">link made</span>' : '<span class="an-no">off</span>' ?></h3>
-  <p class="small">Keeps the 48-hour chart filling in when nobody has this page open. A free scheduler opens a secret link every hour; the link only fetches numbers.</p>
+  <p class="small">Keeps the 48-hour chart filling in when nobody has this page open. The repo's own GitHub Action pings this every hour (needs the <code>STATS_TICK_KEY</code> repo secret set to the key below); cron-job.org below is a backup.</p>
+  <p class="small"><?= $lastCheck['at'] > 0 ? 'Last successful check: ' . h(date('D g:ia', $lastCheck['at'])) . '.' : 'No check recorded yet.' ?>
+    <?= $lastCheck['stale'] ? '<strong class="an-stale-warn">Stale: more than 90 minutes since the last check.</strong> Confirm the GitHub Action has the STATS_TICK_KEY secret, or that the cron-job.org job below is still running.' : '' ?></p>
   <?php if ($cfg['tick'] !== ''): ?>
   <p class="small"><code class="an-secret">https://defacingthemusic.com/admin/stats-tick.php?key=<?= h($cfg['tick']) ?></code></p>
-  <details><summary class="small">Set it up on cron-job.org (about 3 minutes)</summary><ol class="small">
+  <details><summary class="small">Set it up on cron-job.org (about 3 minutes, backup only)</summary><ol class="small">
     <li>Make a free account at <a href="https://cron-job.org" target="_blank" rel="noopener">cron-job.org</a>.</li>
     <li><b>Create cronjob</b>: title "DTM stats", paste the link above as the URL, schedule <b>Every hour</b>, Save.</li>
     <li>Done. Its history page shows a green check each hour.</li>
   </ol></details>
   <?php endif; ?>
-  <form method="post"><?= dtm_csrf_field() ?><button name="action" value="tick_key" class="an-btn"<?= $cfg['tick'] !== '' ? ' onclick="return confirm(\'Make a new link? The old one stops working.\')"' : '' ?>><?= $cfg['tick'] !== '' ? 'Make a new link' : 'Make the hourly ping link' ?></button></form>
+  <form method="post"><?= dtm_csrf_field() ?><button name="action" value="tick_key" class="an-btn"<?= $cfg['tick'] !== '' ? ' onclick="return confirm(\'Make a new link? The old one stops working, including in GitHub Actions secrets.\')"' : '' ?>><?= $cfg['tick'] !== '' ? 'Make a new link' : 'Make the hourly ping link' ?></button></form>
 </details></section>
 
 <section class="admin-card an an-fold" id="import"><details<?= $newImportKey !== '' || $msg !== '' ? ' open' : '' ?>>
