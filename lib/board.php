@@ -71,6 +71,13 @@ function dtm_board_row(array $r): string {
   }
   $o .= '</span><span class="more">';
   if ($s) $o .= '<a href="scripts.php?edit=' . h(urlencode($s['id'])) . '">Edit script</a>';
+  // Side stories: one tap to mark it done (moves to Published, dated today) or undo it (Duck, Dec 1).
+  if ($s && !$e && $r['kind'] !== 'episode') {
+    $done = $r['status'] === 'published';
+    $o .= '<form method="post" action="side.php' . (isset($_GET['kind']) ? '?kind=' . h(urlencode((string)$_GET['kind'])) : '') . '" class="done-form">' . dtm_csrf_field()
+      . '<input type="hidden" name="action" value="' . ($done ? 'undone' : 'done') . '"><input type="hidden" name="id" value="' . h($s['id']) . '">'
+      . '<button type="submit" class="' . ($done ? 'undone-btn' : 'done-btn') . '">' . ($done ? 'Undo' : '✓ Done') . '</button></form>';
+  }
   if ($e) $o .= '<a href="episodes.php?edit=' . h(urlencode($e['id'])) . '">Details</a>';
   if ($r['youtube'] !== '') $o .= '<a href="' . h($r['youtube']) . '" target="_blank" rel="noopener">YouTube</a>';
   return $o . '</span></li>';
