@@ -410,3 +410,9 @@ body.admin .an-untracked span{font-size:11px;color:#8a8590;letter-spacing:.04em;
 @media (max-width:640px){.pr-list li{flex-wrap:wrap}.pr-main{flex-basis:100%}}
 .pr-x button{background:none;border:0;color:#8a8580;font-size:16px;cursor:pointer;padding:4px 6px}
 .pr-x button:hover{color:#E4251B}
+
+/* Side Stories: mark done (Dec 1) */
+.done-form{display:inline;margin:0}
+.done-btn,.undone-btn{background:none;border:1px solid #2f7d32;color:#2f7d32;font:700 12px/1 'Oswald',sans-serif;letter-spacing:.04em;padding:5px 8px;border-radius:3px;cursor:pointer}
+.done-btn:hover{background:#2f7d32;color:#fff}
+.undone-btn{border-color:#8a8580;color:#8a8580}
