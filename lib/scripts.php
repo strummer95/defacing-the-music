@@ -27,7 +27,7 @@ const DTM_SEEDS = [
   // Duck, Nov 30: "draft up both those episodes" (land as Drafts)
   'story-klf-burn'              => ['', 'Due To a Small Fire', 'Who Gave the KLF a Million Pounds?'],
   'story-27-club'               => ['', 'Due To a Statistical Anomaly', 'Who Started the 27 Club?'],
-  'story-icp-gathering'         => ['', 'Due To Excessive Faygo', 'Who Booked Tila Tequila at the Gathering?'],
+  'story-icp-gathering'         => ['', 'Due To an Excessive Gathering of Clowns', 'Who Let ICP Host a Festival?'], // Duck, Dec 1
   // Off The Record ideas Duck picked (Nov 23): land in Side Stories as ideas, not scripts yet.
   'otr-brown-mms' => ['', "B-Side: Van Halen's Brown M&M's", "Did Van Halen really ban brown M&M's?"],
   'otr-hendrix-parakeets' => ['', "B-Side: Hendrix and London's Parakeets", "Did Jimi Hendrix let loose London's wild parrots?"],
@@ -127,6 +127,7 @@ const DTM_SEED_DATES = ['ft-youtube-warner' => '2026-11-23', 'ft-coachella-walma
 
 // Earlier shipped titles. When an unedited seed is upgraded and its title is still one of these, it gets the new one.
 const DTM_SEED_OLD_TITLES = [
+  'story-icp-gathering' => ['Due To Excessive Faygo'],
   'otr-brown-mms' => ['Off The Record: Van Halen\'s Brown M&M\'s'],
   'otr-hendrix-parakeets' => ['Off The Record: Hendrix and London\'s Parakeets'],
   'otr-dark-side-rainbow' => ['Off The Record: Dark Side of the Rainbow'],
@@ -148,6 +149,7 @@ const DTM_SEED_OLD_TITLES = [
 
 // Earlier shipped subtitles. When an unedited seed is upgraded and its subtitle is still one of these, it gets the new one.
 const DTM_SEED_OLD_SUBTITLES = [
+  'story-icp-gathering' => ['Who Booked Tila Tequila at the Gathering?'],
   'story-jerry-lee-graceland' => ['Who Let Jerry Lee Drive to Graceland?'],
 ];
 
