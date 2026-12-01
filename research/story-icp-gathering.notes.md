@@ -177,3 +177,5 @@ Cold open and intro line untouched (Duck wrote them). Script now about 3,578 spo
 - Peoria 2002 riot cause per Violent J (Spin 2012): "The police were stopping titties, man. And that's what started the riot."
 - Not found anywhere: contestants showing buttholes on the pageant stage (only the 2026 advertised party contest).
 - Excluded: an off-stage 2012 item where the woman's age is unclear.
+
+Dec 1 Ron Jeremy line (Duck asked for it): host in the early pageant years (Village Voice 2010; WBEZ Rabin Q&A 2013); Psychopathic cut ties in 2013 "due to their blatant disrespect and misconduct at pageants past" (FaygoLuvers, Rachel Paul, July 2013). Not a formal "ban" in the sources, so the script says "cut him loose." Charges: Los Angeles County grand jury indictment (Aug 2021) on 30-plus sexual assault counts involving 21 women; he was later found mentally incompetent to stand trial (2023), so never convicted. Re-check wording before recording.
