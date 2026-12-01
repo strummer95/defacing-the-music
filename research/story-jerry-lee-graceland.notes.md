@@ -90,3 +90,5 @@ New facts and prices:
 
 ## Dec 1: no-spoiler opener (Duck: "the opener spoils everything")
 Cold open no longer reveals the gun, Elvis's "lock his butt up" line, the flipped Rolls or the bass player. It teases the 3 a.m. Lincoln, champagne he doesn't like, Elvis not coming down, and "he's already been here once today." The post-theme hook asks the subtitle question (who let him back?) and holds it.
+
+Dec 1 line edit (Duck): Bible school beat now ends "The dean expelled him the next morning." (the next-morning timing is how the story is usually told; the hedge was cut at Duck's request).
