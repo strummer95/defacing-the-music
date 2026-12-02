@@ -416,3 +416,29 @@ body.admin .an-untracked span{font-size:11px;color:#8a8590;letter-spacing:.04em;
 .done-btn,.undone-btn{background:none;border:1px solid #2f7d32;color:#2f7d32;font:700 12px/1 'Oswald',sans-serif;letter-spacing:.04em;padding:5px 8px;border-radius:3px;cursor:pointer}
 .done-btn:hover{background:#2f7d32;color:#fff}
 .undone-btn{border-color:#8a8580;color:#8a8580}
+
+/* Stats video grid and one-video page (Duck, Dec 2: thumbnails, newest first, total views without clicking) */
+body.admin .an-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px;margin:10px 0 4px}
+body.admin .an-card{display:flex;flex-direction:column;gap:3px;text-decoration:none;color:inherit;min-width:0}
+body.admin .an-card:hover .an-ctitle{text-decoration:underline}
+body.admin .an-thumb{display:block;position:relative;aspect-ratio:16/9;background:#161518;border-radius:6px;overflow:hidden}
+body.admin .an-card.short .an-thumb,body.admin .an-thumb.short{aspect-ratio:9/16}
+body.admin .an-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+body.admin .an-thumb i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;color:#F6F3EC;font:12px Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;font-style:normal}
+body.admin .an-views{font:600 18px Oswald,sans-serif;line-height:1.1}
+body.admin .an-views small{font-size:12px;font-weight:400;color:#5a5560;text-transform:uppercase;letter-spacing:.06em}
+body.admin .an-ctitle{font-size:13px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+body.admin .an-vtitle{font-size:clamp(22px,4vw,34px)}
+body.admin .an-vtop{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;margin:8px 0}
+body.admin .an-thumb-big{width:150px;flex:0 0 auto}
+body.admin .an-thumb-big:not(.short){width:260px}
+body.admin .an-vkpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;flex:1 1 300px}
+body.admin .an-kpi{background:#fff;border:1px solid #d9d3c6;border-radius:6px;padding:8px 10px;display:flex;flex-direction:column}
+body.admin .an-kpi b{font:600 24px Oswald,sans-serif;line-height:1.1}
+body.admin .an-kpi span{font:12px Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#5a5560}
+body.admin .an-src{list-style:none;padding:0;margin:6px 0;display:flex;flex-direction:column;gap:5px}
+body.admin .an-src li{display:grid;grid-template-columns:130px 1fr 110px;gap:10px;align-items:center;font-size:14px}
+body.admin .an-src i{display:block;height:12px;background:#E4251B;border-radius:3px}
+body.admin .an-src b{text-align:right;font-weight:600}
+body.admin .an-src small{color:#5a5560;font-weight:400}
+body.admin .an-fix{margin-top:16px}
