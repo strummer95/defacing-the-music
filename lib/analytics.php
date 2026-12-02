@@ -304,6 +304,7 @@ function dtm_an_refresh(bool $force = false): array {
     catch (RuntimeException $e) { $errors['tiktok'] = $e->getMessage(); }
   }
   if ($metaDue) { try { dtm_an_fetch_history(); } catch (Throwable $e) { /* the daily chart falls back to snapshots */ } }
+  if ($metaDue) { try { dtm_an_fetch_yt_deep(); } catch (Throwable $e) { /* detail for Claude only; Stats works without it */ } }
   dtm_json_update('analytics-state.json', fn($s) => ['fetched' => time(), 'errors' => $errors] + ($metaDue ? ['meta_at' => time()] : []) + $s);
   dtm_an_record_hour();
   flock($lock, LOCK_UN); fclose($lock);
@@ -554,6 +555,57 @@ function dtm_an_meta_page(string $token): array {
   } catch (RuntimeException $e) {}
   $me = dtm_an_meta('me', ['fields' => 'id,name,instagram_business_account{id}'], $token);
   return [$token, (string)($me['id'] ?? ''), (string)($me['instagram_business_account']['id'] ?? '')];
+}
+// ---------- YouTube detail for Claude (Duck, Dec 2: "is there a way we can get you to be able to pull all this info
+// yourself so i dont have to report it to u") ----------
+// Per video, from YouTube Analytics (the same Google sign-in): where the views came from (Shorts feed, ads, search,
+// channel page...), average % watched and engaged views. Saved in data/analytics-yt-deep.json, fetched with the
+// Facebook cycle (every 3 hours, or on Refresh). Analytics numbers run about a day behind Studio.
+// "Stayed to watch / swiped away" is Studio-only; YouTube doesn't give it to outside apps.
+const DTM_YT_SOURCES = ['SHORTS' => 'Shorts feed', 'ADVERTISING' => 'Ads', 'YT_SEARCH' => 'Search', 'YT_CHANNEL' => 'Channel page',
+  'SUBSCRIBER' => 'Subscriptions', 'NOTIFICATION' => 'Notifications', 'RELATED_VIDEO' => 'Suggested', 'BROWSE' => 'Home/browse',
+  'EXT_URL' => 'Outside links', 'NO_LINK_OTHER' => 'Direct/unknown', 'PLAYLIST' => 'Playlists', 'HASHTAGS' => 'Hashtag pages',
+  'END_SCREEN' => 'End screens', 'YT_OTHER_PAGE' => 'Other YouTube', 'SOUND_PAGE' => 'Sound pages'];
+function dtm_an_yt_deep(): array { return dtm_json_read('analytics-yt-deep.json'); }
+function dtm_an_fetch_yt_deep(): void {
+  $cfg = dtm_an_cfg();
+  if ($cfg['g_refresh'] === '') return;
+  $access = dtm_an_g_tokens(['grant_type' => 'refresh_token', 'refresh_token' => $cfg['g_refresh']]);
+  $base = ['ids' => 'channel==MINE', 'startDate' => '2026-01-01', 'endDate' => date('Y-m-d')];
+  $url = fn(array $q) => 'https://youtubeanalytics.googleapis.com/v2/reports?' . http_build_query($base + $q);
+  $out = []; $errs = [];
+  // Average % watched and engaged views (engagedViews is newer; if YouTube refuses it, ask without it).
+  foreach (['views,averageViewPercentage,engagedViews', 'views,averageViewPercentage'] as $m) {
+    try {
+      $j = dtm_an_tt_get($url(['metrics' => $m, 'dimensions' => 'video', 'sort' => '-views', 'maxResults' => 200]), $access);
+      foreach ($j['rows'] ?? [] as $r) $out[(string)$r[0]] = ['avg_pct' => round((float)$r[2], 1)] + (isset($r[3]) ? ['engaged' => (int)$r[3]] : []);
+      break;
+    } catch (RuntimeException $e) { $errs[] = 'watched %: ' . preg_replace('/^TikTok: /', '', $e->getMessage()); }
+  }
+  // Where the views came from, one request per video (newest 40).
+  $ids = [];
+  foreach (dtm_an_latest()['posts'] as $p) if (($p['platform'] ?? '') === 'youtube') $ids[(string)$p['id']] = (string)($p['published'] ?? '');
+  arsort($ids);
+  foreach (array_slice(array_keys($ids), 0, 40) as $id) {
+    try {
+      $j = dtm_an_tt_get($url(['metrics' => 'views', 'dimensions' => 'insightTrafficSourceType', 'filters' => 'video==' . $id, 'sort' => '-views']), $access);
+      $src = [];
+      foreach ($j['rows'] ?? [] as $r) if ((int)$r[1] > 0) $src[(string)$r[0]] = (int)$r[1];
+      $out[$id]['sources'] = $src;
+    } catch (RuntimeException $e) { $errs[] = 'sources: ' . preg_replace('/^TikTok: /', '', $e->getMessage()); break; }
+  }
+  dtm_json_update('analytics-yt-deep.json', fn($d) => ['at' => time(), 'videos' => $out ?: ($d['videos'] ?? []), 'errors' => array_values(array_unique($errs))]);
+}
+// Views a post had at a given time, from the hourly checks (null if the checks don't cover it).
+function dtm_an_views_at(string $key, int $t): ?int {
+  static $h = null; $h ??= dtm_json_read('analytics-hourly.json');
+  $best = null; $gap = PHP_INT_MAX;
+  foreach ($h as $pt) {
+    if (!isset($pt['v'][$key])) continue;
+    $g = abs((int)$pt['t'] - $t);
+    if ($g < $gap) { $gap = $g; $best = (int)$pt['v'][$key]; }
+  }
+  return $gap <= 2 * 3600 ? $best : null;
 }
 function dtm_an_daily(): array { return dtm_json_read('analytics-daily.json'); }
 function dtm_an_fetch_history(): void {
