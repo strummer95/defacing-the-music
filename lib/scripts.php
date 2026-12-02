@@ -68,7 +68,7 @@ const DTM_SEEDS = [
 // sha1 of earlier shipped versions of each seed. If a script on the server still matches one of these
 // exactly (Duck never edited it), it gets upgraded to the current seed text. Edited scripts are never touched.
 const DTM_SEED_OLD = [
-  'ft-ozzy-bathead-bourbon' => ['d42ce0b49f8a0f1b31ba25ade12932a36b0962b8', '498e4602a19b9cf613444e99a48989b4b3c91863'],
+  'ft-ozzy-bathead-bourbon' => ['d42ce0b49f8a0f1b31ba25ade12932a36b0962b8', '498e4602a19b9cf613444e99a48989b4b3c91863', 'f39be20ec5e1323d74defe5c624107bac36c54c1'],
   'ft-gta6-content-id' => ['7839d81d9983a48091173a17128d082ec6f8a150', 'de4f98538aae9ebc2d537eed71c5fad93661806a', '0f5ded23a47d1783ceb2a24f56b958bca4fabda2', '7fb8943abcd43173637eb5b7a0f572a70939503c'],
   'ft-gta-songs-expire' => ['8e847eaad29de18e75bf0b4068d0e1f8e4931229', '99556005b2fe693ae08195910d5550e6edfce321', '0cce8fe6562340c3e29f83d54a07c8641b9db5fa'],
   'ft-ye-band-room-opera' => ['a900870fe3f750e324f26a171827f3e8bbc300f1', 'cc81fb8c5e2763887c8c33753b750e9922e5c87f'],
