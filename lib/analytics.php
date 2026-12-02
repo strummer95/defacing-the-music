@@ -561,6 +561,9 @@ function dtm_an_meta_page(string $token): array {
 // Per video, from YouTube Analytics (the same Google sign-in): where the views came from (Shorts feed, ads, search,
 // channel page...), average % watched and engaged views. Saved in data/analytics-yt-deep.json, fetched with the
 // Facebook cycle (every 3 hours, or on Refresh). Analytics numbers run about a day behind Studio.
+// Also: retention curve and views per day (newest 15), and who watches (age/gender, country, device, subscribed,
+// channel traffic sources, last 28 days). This is YouTube's official Analytics API with Duck's own sign-in: read-only,
+// about 80 requests every 3 hours, far under the daily quota, and nothing touches the channel itself.
 // "Stayed to watch / swiped away" is Studio-only; YouTube doesn't give it to outside apps.
 const DTM_YT_SOURCES = ['SHORTS' => 'Shorts feed', 'ADVERTISING' => 'Ads', 'YT_SEARCH' => 'Search', 'YT_CHANNEL' => 'Channel page',
   'SUBSCRIBER' => 'Subscriptions', 'NOTIFICATION' => 'Notifications', 'RELATED_VIDEO' => 'Suggested', 'BROWSE' => 'Home/browse',
@@ -594,7 +597,40 @@ function dtm_an_fetch_yt_deep(): void {
       $out[$id]['sources'] = $src;
     } catch (RuntimeException $e) { $errs[] = 'sources: ' . preg_replace('/^TikTok: /', '', $e->getMessage()); break; }
   }
-  dtm_json_update('analytics-yt-deep.json', fn($d) => ['at' => time(), 'videos' => $out ?: ($d['videos'] ?? []), 'errors' => array_values(array_unique($errs))]);
+  // Retention curve (share of viewers still watching at each point; over 100% means rewatches) and views per day
+  // for the last 14 days, newest 15 videos.
+  $since = date('Y-m-d', strtotime('-14 days'));
+  foreach (array_slice(array_keys($ids), 0, 15) as $id) {
+    try {
+      $j = dtm_an_tt_get($url(['metrics' => 'audienceWatchRatio', 'dimensions' => 'elapsedVideoTimeRatio', 'filters' => 'video==' . $id]), $access);
+      $curve = [];
+      foreach ($j['rows'] ?? [] as $r) $curve[(string)round((float)$r[0] * 100)] = round((float)$r[1] * 100);
+      if ($curve) $out[$id]['retention'] = $curve;
+    } catch (RuntimeException $e) { $errs[] = 'retention: ' . preg_replace('/^TikTok: /', '', $e->getMessage()); }
+    try {
+      $j = dtm_an_tt_get($url(['startDate' => $since, 'metrics' => 'views', 'dimensions' => 'day', 'filters' => 'video==' . $id, 'sort' => 'day']), $access);
+      $days = [];
+      foreach ($j['rows'] ?? [] as $r) $days[(string)$r[0]] = (int)$r[1];
+      if ($days) $out[$id]['days'] = $days;
+    } catch (RuntimeException $e) { $errs[] = 'views by day: ' . preg_replace('/^TikTok: /', '', $e->getMessage()); }
+  }
+  // Who watches, whole channel, last 28 days.
+  $aud = [];
+  $q28 = ['startDate' => date('Y-m-d', strtotime('-28 days'))];
+  $chan = [
+    'age_gender' => ['metrics' => 'viewerPercentage', 'dimensions' => 'ageGroup,gender', 'sort' => '-viewerPercentage'],
+    'country' => ['metrics' => 'views', 'dimensions' => 'country', 'sort' => '-views', 'maxResults' => 10],
+    'device' => ['metrics' => 'views', 'dimensions' => 'deviceType', 'sort' => '-views'],
+    'subscribed' => ['metrics' => 'views', 'dimensions' => 'subscribedStatus'],
+    'sources' => ['metrics' => 'views', 'dimensions' => 'insightTrafficSourceType', 'sort' => '-views'],
+  ];
+  foreach ($chan as $name => $q) {
+    try {
+      $j = dtm_an_tt_get($url($q28 + $q), $access);
+      foreach ($j['rows'] ?? [] as $r) $aud[$name][implode(' ', array_slice($r, 0, count($r) - 1))] = is_float($r[count($r) - 1] + 0) ? round((float)end($r), 1) : (int)end($r);
+    } catch (RuntimeException $e) { $errs[] = $name . ': ' . preg_replace('/^TikTok: /', '', $e->getMessage()); }
+  }
+  dtm_json_update('analytics-yt-deep.json', fn($d) => ['at' => time(), 'videos' => $out ?: ($d['videos'] ?? []), 'audience' => $aud ?: ($d['audience'] ?? []), 'errors' => array_values(array_unique($errs))]);
 }
 // Views a post had at a given time, from the hourly checks (null if the checks don't cover it).
 function dtm_an_views_at(string $key, int $t): ?int {
