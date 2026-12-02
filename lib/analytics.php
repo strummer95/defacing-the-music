@@ -229,10 +229,16 @@ function dtm_an_fetch_meta(string $token, array &$errors): array {
   try {
     $seen = [];
     foreach (['videos', 'video_reels'] as $edge) {
-      $r = dtm_an_meta($pageId . '/' . $edge, ['fields' => 'id,title,description,created_time,permalink_url,post_id,length,picture,likes.summary(true).limit(0),comments.summary(true).limit(0)', 'limit' => 50], $token);
+      // Dec 2: Facebook also returns scheduled posts (the GTA Short showed up early with 0 views). Ask for each video's
+      // publishing status and skip anything not published yet; if Facebook refuses that field, ask without it.
+      $f = 'id,title,description,created_time,permalink_url,post_id,length,picture,likes.summary(true).limit(0),comments.summary(true).limit(0)';
+      try { $r = dtm_an_meta($pageId . '/' . $edge, ['fields' => $f . ',status', 'limit' => 50], $token); }
+      catch (RuntimeException $e) { $r = dtm_an_meta($pageId . '/' . $edge, ['fields' => $f, 'limit' => 50], $token); }
       foreach ($r['data'] ?? [] as $v) {
         $id = (string)$v['id'];
         if (isset($seen[$id])) continue;
+        $pub = strtolower((string)($v['status']['publishing_phase']['publish_status'] ?? $v['status']['publishing_phase']['status'] ?? ''));
+        if (in_array($pub, ['scheduled', 'draft', 'not_published', 'unpublished'], true)) continue;
         $seen[$id] = true;
         $title = trim((string)($v['title'] ?? '')) ?: trim((string)($v['description'] ?? ''));
         $url = (string)($v['permalink_url'] ?? '');
