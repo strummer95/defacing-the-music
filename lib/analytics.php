@@ -102,13 +102,19 @@ function dtm_an_state(): array { return dtm_json_read('analytics-state.json'); }
 // GET a JSON API. Errors never include the URL (it carries the key or token).
 function dtm_an_get(string $url): array {
   if (function_exists('curl_init')) {
-    $ch = curl_init($url);
-    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20, CURLOPT_CONNECTTIMEOUT => 8,
-      CURLOPT_USERAGENT => 'DefacingTheMusic/1.0 (analytics)', CURLOPT_HTTPHEADER => ['Accept: application/json']]);
-    $body = curl_exec($ch);
-    $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-    $cerr = curl_error($ch);
-    curl_close($ch);
+    // Dec 2: Instagram failed with "HTTP/2 stream was not closed cleanly". Use plain HTTP/1.1 and try twice.
+    for ($try = 0; $try < 2; $try++) {
+      $ch = curl_init($url);
+      curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 25, CURLOPT_CONNECTTIMEOUT => 8,
+        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+        CURLOPT_USERAGENT => 'DefacingTheMusic/1.0 (analytics)', CURLOPT_HTTPHEADER => ['Accept: application/json']]);
+      $body = curl_exec($ch);
+      $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+      $cerr = curl_error($ch);
+      curl_close($ch);
+      if ($body !== false) break;
+      usleep(700000);
+    }
     if ($body === false) throw new RuntimeException('Could not reach the API (' . ($cerr !== '' ? $cerr : 'network error') . ').');
   } else {
     $ctx = stream_context_create(['http' => ['timeout' => 20, 'ignore_errors' => true, 'header' => "Accept: application/json\r\nUser-Agent: DefacingTheMusic/1.0 (analytics)\r\n"]]);
@@ -261,12 +267,12 @@ function dtm_an_fetch_meta(string $token, array &$errors): array {
   else {
     $followers['instagram'] = isset($ig['followers_count']) ? (int)$ig['followers_count'] : null;
     try {
-      $r = dtm_an_meta($ig['id'] . '/media', ['fields' => 'id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count,thumbnail_url,media_url', 'limit' => 50], $token);
+      $r = dtm_an_meta($ig['id'] . '/media', ['fields' => 'id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count,thumbnail_url', 'limit' => 50], $token);
       foreach ($r['data'] ?? [] as $m) {
         $id = (string)$m['id'];
         $posts[] = ['platform' => 'instagram', 'id' => $id, 'title' => mb_substr(trim((string)($m['caption'] ?? '')), 0, 140), 'url' => (string)($m['permalink'] ?? ''),
           'published' => substr((string)($m['timestamp'] ?? ''), 0, 10), 'seen' => time(),
-          'thumb' => (string)($m['thumbnail_url'] ?? (($m['media_type'] ?? '') === 'IMAGE' ? ($m['media_url'] ?? '') : '')),
+          'thumb' => (string)($m['thumbnail_url'] ?? ''),
           'views' => dtm_an_meta_insight($id, ['views', 'plays', 'impressions'], $token),
           'likes' => isset($m['like_count']) ? (int)$m['like_count'] : null, 'comments' => isset($m['comments_count']) ? (int)$m['comments_count'] : null,
           'shares' => dtm_an_meta_insight($id, ['shares'], $token),
