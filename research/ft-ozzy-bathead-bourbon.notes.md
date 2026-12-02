@@ -10,3 +10,7 @@ Duck spotted it on Metal Injection's Facebook ("Is this in... bat taste?", poste
 - Ep 1 (Ozzy) went up on YouTube Nov 24, 2026; Bathead was announced Dec 1, one week later. Played as a joke ("Coincidence? Totally."), not a claim that one caused the other.
 - Teased lead-up details are from Episode 1 (lib/seed/episode-03.txt): Ozzy's slaughterhouse job ("promoted me to cow killer"), the stage catapult of raw meat, Rudy Sarzo's foot-and-a-half frog (Yahoo Entertainment).
 - "I'd bet this whole bottle the people who made it don't know half of it" is Duck's joke, not a claim about anyone.
+
+## Dec 2 hook change (Duck: bourbon/bat hook first, end the opening line on our episode tie-in; cut the dad line)
+- Earliest report found: Theprp, Nov 30, 2026 ("Official Ozzy Osbourne Bathead Bourbon Announced"); trade coverage Dec 1 to 2 (Total Licensing, Brands Untapped). Ep 1 went up Nov 24, so six days, not one week.
+- Announced by Global Merchandising Services (represents the Ozzy Osbourne Estate) with UBlendit, Inc. (Total Licensing, Dec 1, 2026).
