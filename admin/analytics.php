@@ -281,17 +281,39 @@ dtm_page_start('Stats', $user, true);
 
   <h2 class="bang" id="videos">Videos <span class="small an-hint">newest first · total views on every platform · click one for all its numbers</span></h2>
   <?php if (!$rows): ?><p class="small">No posts yet. Add the YouTube key below and hit Refresh.</p><?php else:
-    $cards = $rows; uasort($cards, fn($a, $b) => strcmp((string)$b['published'], (string)$a['published'])); ?>
+    // Dec 2 (Duck: "show the youtube thumbnail and name... and nest the companion video from each platform in it"):
+    // one card per YouTube video; the same clip on other platforms is folded into it. Posts that match no YouTube
+    // video go in one folded list below, where Duck picks which video they belong to.
+    $isYt = fn($g) => ($posts[$g]['platform'] ?? '') === 'youtube';
+    $cards = array_filter($rows, fn($r, $g) => $isYt($g), ARRAY_FILTER_USE_BOTH);
+    $loose = array_filter($rows, fn($r, $g) => !$isYt($g), ARRAY_FILTER_USE_BOTH);
+    uksort($cards, fn($a, $b) => strcmp((string)($posts[$b]['published'] ?? ''), (string)($posts[$a]['published'] ?? '')));
+    $ytChoices = array_filter($choices, fn($l, $cg) => $isYt($cg), ARRAY_FILTER_USE_BOTH); ?>
   <div class="an-cards">
     <?php foreach ($cards as $g => $r): $th = dtm_an_thumb($r['posts']); ?>
     <a class="an-card<?= $th['short'] ? ' short' : '' ?>" href="stats-video.php?g=<?= h(urlencode($g)) ?>">
       <span class="an-thumb"><?php if ($th['url']): ?><img src="<?= h($th['url']) ?>" alt="" loading="lazy" referrerpolicy="no-referrer"><?php else: ?><i><?= h(implode(' ', array_unique(array_map(fn($p) => DTM_AN_PLATFORMS[$p['platform']] ?? '', $r['posts'])))) ?></i><?php endif; ?></span>
       <b class="an-views"><?= $fmt($r['views']) ?> <small>views</small></b>
-      <span class="an-ctitle"><?= h($r['title'] !== '' ? mb_strimwidth($r['title'], 0, 60, '…') : '(no title)') ?></span>
-      <span class="small"><?= $r['published'] !== '' ? h(date('M j', strtotime($r['published']))) : '' ?></span>
+      <span class="an-ctitle"><?= h(mb_strimwidth((string)($posts[$g]['title'] ?? '') ?: '(no title)', 0, 60, '…')) ?></span>
+      <span class="small"><?php $pd = (string)($posts[$g]['published'] ?? ''); ?><?= $pd !== '' ? h(date('M j', strtotime($pd))) : '' ?><?php $also = array_unique(array_filter(array_map(fn($p) => $p['platform'] === 'youtube' ? '' : ['facebook' => 'FB', 'instagram' => 'IG', 'tiktok' => 'TT'][$p['platform']] ?? '', $r['posts']))); ?><?= $also ? ' · +' . h(implode(' ', $also)) : '' ?></span>
     </a>
     <?php endforeach; ?>
   </div>
+  <?php if ($loose): ?>
+  <details class="an-loose"><summary class="small">Not matched to a YouTube video (<?= count(array_merge(...array_values(array_map(fn($r) => array_keys($r['posts']), $loose)))) ?>) · pick which video each one is</summary>
+    <ul class="an-posts">
+    <?php foreach ($loose as $lr) foreach ($lr['posts'] as $k => $p): ?>
+      <li><span class="an-plats"><?= h(DTM_AN_PLATFORMS[$p['platform']]) ?>:</span>
+        <?php if (!empty($p['url'])): ?><a href="<?= h($p['url']) ?>" target="_blank" rel="noopener"><?= h(mb_strimwidth((string)($p['title'] ?: $p['id']), 0, 70, '…')) ?></a><?php else: ?><?= h(mb_strimwidth((string)($p['title'] ?: $p['id']), 0, 70, '…')) ?><?php endif; ?>
+        <span class="small"> · <?= $fmt($p['views'] ?? null) ?> views<?= !empty($p['published']) ? ' · ' . h(date('M j', strtotime((string)$p['published']))) : '' ?></span>
+        <form method="post" action="<?= h($q([])) ?>" class="an-link"><?= dtm_csrf_field() ?><input type="hidden" name="action" value="link"><input type="hidden" name="post" value="<?= h($k) ?>">
+          <select name="to" class="admin-select" onchange="this.form.submit()" aria-label="Which YouTube video">
+            <option value="">Which YouTube video is this?</option>
+            <?php foreach ($ytChoices as $cg => $cl): ?><option value="<?= h($cg) ?>"><?= h(preg_replace('/^YouTube: /', '', $cl)) ?></option><?php endforeach; ?>
+          </select></form></li>
+    <?php endforeach; ?>
+    </ul></details>
+  <?php endif; ?>
   <?php endif; ?>
 </section>
 

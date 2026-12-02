@@ -391,20 +391,24 @@ function dtm_an_groups(array $posts): array {
   foreach ($posts as $k => $p) {
     if (isset($links[$k]) && $links[$k] !== '') { $g[$k] = $links[$k] === 'self' ? $k : $links[$k]; continue; }
     if (($p['platform'] ?? '') === 'youtube') { $g[$k] = $k; continue; }
-    $best = null; $bestScore = 0;
+    $best = null; $bestScore = -INF;
     $w = dtm_an_words((string)($p['title'] ?? ''));
     foreach ($yt as $yk => $y) {
       $pd = strtotime((string)($p['published'] ?? '')); $yd = strtotime((string)($y['published'] ?? ''));
       if ($pd && $yd && abs($pd - $yd) > 4 * 86400) continue;
       $yw = dtm_an_words((string)($y['title'] ?? ''));
-      if (!$w || !$yw) continue;
+      if (!$yw) continue;
       // Dec 2 (Duck: "this shit is a useless mess"): one shared word like "how" pulled unrelated clips together.
       // Now the lengths must match when both are known, and it takes 2 shared real words (1 if the lengths match to the second).
       $ps = (int)($p['seconds'] ?? 0); $ys = (int)($y['seconds'] ?? 0);
       $lenKnown = $ps > 0 && $ys > 0;
       if ($lenKnown && abs($ps - $ys) > 3) continue;
       $shared = count(array_intersect($w, $yw));
-      if ($shared < 2 && !($shared >= 1 && (($lenKnown && abs($ps - $ys) <= 1) || $shared === count($yw)))) continue;
+      $sameLen = $lenKnown && abs($ps - $ys) <= 1;
+      $close = $pd && $yd && abs($pd - $yd) <= 2 * 86400;
+      // Captions often share no words with the YouTube title ("57,000 vinyl copies..."), so the same length to the
+      // second, posted within 2 days, is enough on its own.
+      if ($shared < 2 && !($shared >= 1 && ($sameLen || $shared === count($yw))) && !($sameLen && $close)) continue;
       $score = $shared + $shared / max(count($w), count($yw)) - ($lenKnown ? abs($ps - $ys) * 0.01 : 0.5);
       if ($score > $bestScore) { $bestScore = $score; $best = $yk; }
     }
