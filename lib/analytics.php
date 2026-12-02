@@ -362,11 +362,14 @@ function dtm_an_import(string $raw, string $defaultPlatform = 'tiktok'): array {
 // ---------- grouping: the same clip on several platforms is one "video" ----------
 function dtm_an_words(string $t): array {
   $t = strtolower(preg_replace('/#\w+|https?:\S+|[^a-z0-9 ]+/i', ' ', $t));
-  $stop = array_flip(['the', 'a', 'an', 'and', 'of', 'to', 'in', 'on', 'is', 'it', 'for', 'this', 'that', 'with', 'you', 'your', 'defacing', 'music', 'ep', 'shorts', 'short']);
+  $stop = array_flip(['the', 'a', 'an', 'and', 'of', 'to', 'in', 'on', 'is', 'it', 'for', 'this', 'that', 'with', 'you', 'your', 'defacing', 'music', 'ep', 'shorts', 'short',
+    'how', 'what', 'why', 'who', 'did', 'does', 'just', 'got', 'get', 'can', 'could', 'was', 'were', 'are', 'from', 'here', 'only', 'gets', 'have', 'has', 'had', 'they', 'their', 'his', 'her', 'not', 'but', 'all', 'out', 'up', 'watch', 'll', 'youll', 'its', 'so']);
   return array_values(array_unique(array_filter(preg_split('/\s+/', $t), fn($w) => strlen($w) > 2 && !isset($stop[$w]))));
 }
 // Returns post key => group key. Manual links (data/analytics-links.json) win; otherwise a best guess: a non-YouTube
-// post joins the YouTube video whose title shares the most words, posted within 4 days.
+// post joins the YouTube video posted within 4 days with the same length (within 3 seconds, when known) whose title
+// shares the most real words (at least 2, or 1 if the lengths match to the second or it's every real word of the
+// YouTube title).
 function dtm_an_groups(array $posts): array {
   $links = dtm_json_read('analytics-links.json');
   $g = [];
@@ -381,10 +384,17 @@ function dtm_an_groups(array $posts): array {
       if ($pd && $yd && abs($pd - $yd) > 4 * 86400) continue;
       $yw = dtm_an_words((string)($y['title'] ?? ''));
       if (!$w || !$yw) continue;
-      $score = count(array_intersect($w, $yw)) / min(count($w), count($yw));
+      // Dec 2 (Duck: "this shit is a useless mess"): one shared word like "how" pulled unrelated clips together.
+      // Now the lengths must match when both are known, and it takes 2 shared real words (1 if the lengths match to the second).
+      $ps = (int)($p['seconds'] ?? 0); $ys = (int)($y['seconds'] ?? 0);
+      $lenKnown = $ps > 0 && $ys > 0;
+      if ($lenKnown && abs($ps - $ys) > 3) continue;
+      $shared = count(array_intersect($w, $yw));
+      if ($shared < 2 && !($shared >= 1 && (($lenKnown && abs($ps - $ys) <= 1) || $shared === count($yw)))) continue;
+      $score = $shared + $shared / max(count($w), count($yw)) - ($lenKnown ? abs($ps - $ys) * 0.01 : 0.5);
       if ($score > $bestScore) { $bestScore = $score; $best = $yk; }
     }
-    $g[$k] = ($best !== null && $bestScore >= 0.5) ? $best : $k;
+    $g[$k] = $best ?? $k;
   }
   foreach ($g as $k => $to) if (!isset($posts[$to])) $g[$k] = $k; // a link to a post we no longer have
   return $g;
@@ -681,4 +691,50 @@ function dtm_an_fetch_history(): void {
     } catch (RuntimeException $e) {}
   }
   if ($got) dtm_json_update('analytics-daily.json', function ($d) use ($got) { foreach ($got as $pl => $rows) $d[$pl] = $rows + ($d[$pl] ?? []); foreach ($d as &$r) ksort($r); return $d; });
+}
+
+// Line graph (Duck, Nov 26: "i didnt want a bar chart, i wanted a line graph"): an SVG line + soft fill, with
+// invisible hover columns on top that show a dot and the exact number.
+function dtm_an_line(array $pts, string $aria): string {
+  $n = count($pts); if ($n < 1) return '';
+  $pts = array_values($pts);
+  $vals = array_filter(array_column($pts, 1), fn($v) => $v !== null);
+  $max = max(1, $vals ? max($vals) : 1);
+  $x = fn($i) => $n === 1 ? 500 : round($i / ($n - 1) * 1000, 2);
+  $y = fn($v) => round(100 - $v / $max * 92, 2);
+  // One line + fill per run of known values; unknown (null) points are gaps.
+  $paths = ''; $run = [];
+  $flush = function () use (&$run, &$paths, $x, $y) {
+    if (!$run) return;
+    $d = ''; foreach ($run as $k => [$i, $v]) $d .= ($k ? ' L' : 'M') . $x($i) . ' ' . $y($v);
+    if (count($run) === 1) $d .= ' L' . ($x($run[0][0]) + 0.01) . ' ' . $y($run[0][1]);
+    $paths .= '<path d="' . $d . ' L' . $x(end($run)[0]) . ' 100 L' . $x($run[0][0]) . ' 100 Z" class="an-area"/><path d="' . $d . '" class="an-stroke"/>';
+    $run = [];
+  };
+  foreach ($pts as $i => [$l, $v]) { if ($v === null) $flush(); else $run[] = [$i, $v]; }
+  $flush();
+  // Shade the stretch before the first known point ("not tracked yet").
+  $firstKnown = null; foreach ($pts as $i => [$l, $v]) if ($v !== null) { $firstKnown = $i; break; }
+  $pre = ($firstKnown !== null && $firstKnown > 0 && $n > 1) ? round($firstKnown / ($n - 1) * 100, 2) : 0;
+  $o = '<div class="an-line" role="img" aria-label="' . h($aria) . '"><span class="an-ymax">' . number_format($max) . '</span>'
+     . ($pre > 0 ? '<div class="an-untracked" style="width:' . $pre . '%"><span>not tracked yet</span></div>' : '')
+     . '<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">'
+     . '<line x1="0" y1="8" x2="1000" y2="8" class="an-grid"/><line x1="0" y1="54" x2="1000" y2="54" class="an-grid"/>'
+     . $paths . '</svg><div class="an-hits">';
+  foreach ($pts as $i => [$l, $v]) {
+    $o .= '<div class="an-hit" tabindex="0" style="--x:' . ($n === 1 ? 50 : round($i / ($n - 1) * 100, 3)) . '%;--y:' . ($v === null ? 0 : round($v / $max * 92, 2)) . '%">'
+        . ($v === null ? '' : '<b></b>') . '<span class="an-tip">' . h($l) . ': ' . ($v === null ? 'not tracked' : number_format($v) . ' views') . '</span></div>';
+  }
+  return $o . '</div></div>';
+}
+
+// Thumbnail for a video group (Duck, Dec 2: "a little thumbnail of each video... newest first"). YouTube gives a
+// public picture for every video; Shorts use the 4:3 one cropped to the vertical frame in the middle.
+function dtm_an_thumb(array $groupPosts): array {
+  foreach ($groupPosts as $p) if (($p['platform'] ?? '') === 'youtube' && preg_match('/^[\w-]{11}$/', (string)($p['id'] ?? ''))) {
+    $short = (int)($p['seconds'] ?? 999) <= 180;
+    return ['url' => 'https://i.ytimg.com/vi/' . $p['id'] . ($short ? '/hqdefault.jpg' : '/mqdefault.jpg'), 'short' => $short];
+  }
+  $sec = 0; foreach ($groupPosts as $p) $sec = max($sec, (int)($p['seconds'] ?? 0));
+  return ['url' => '', 'short' => $sec > 0 && $sec <= 180];
 }
