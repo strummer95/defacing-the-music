@@ -61,7 +61,7 @@ const DTM_SEEDS = [
   'ft-goo-goo-dolls-halftime' => ['', "Fresh Tracks: The Goo Goo Dolls' One-Minute Halftime Show", ''],
   'ft-coachella-walmart' => ['', "Fresh Tracks: Coachella Sues Walmart", ''],
   'ft-youtube-warner' => ['', "Fresh Tracks: YouTube's Billion-Dollar Label Year", ''],
-  'ft-ozzy-bathead-bourbon' => ['', "Fresh Tracks: Ozzy's Bat Bourbon", '', '031fa74a3d1576c3664d10d08cdfe1444ae0193c'], // Duck, Dec 1
+  'ft-ozzy-bathead-bourbon' => ['', "Fresh Tracks: Ozzy's Bat Bourbon", '', '031fa74a3d1576c3664d10d08cdfe1444ae0193c', 'c6838f6ccae38cc49399e4a4a7c40ccf671eef2e'], // Duck, Dec 1
   'ft-kiss-macys-parade' => ['', "Fresh Tracks: KISS Got a U-Haul", ''],
 ];
 
