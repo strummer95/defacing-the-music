@@ -88,6 +88,12 @@ function dtm_an_latest(): array {
     foreach ($d['posts'] as $k => $p) $posts[$k] = array_merge($posts[$k] ?? [], $p, ['_day' => $day]);
     foreach ($d['followers'] as $pl => $n) $followers[$pl] = $n;
   }
+  // Deleted posts (Dec 2: the deleted Goo Goo Dolls upload kept showing with a blank thumbnail). Every fetch stamps
+  // each post it finds with 'seen'; once a platform's fetch has run, a post it didn't find in the last 36 hours of
+  // that platform's fetches is gone. Imports (no 'seen' at all on the platform) are never dropped.
+  $newest = [];
+  foreach ($posts as $p) if (isset($p['seen'])) $newest[$p['platform']] = max($newest[$p['platform']] ?? 0, (int)$p['seen']);
+  foreach ($posts as $k => $p) if (isset($newest[$p['platform'] ?? '']) && (int)($p['seen'] ?? 0) < $newest[$p['platform']] - 36 * 3600) unset($posts[$k]);
   return ['posts' => $posts, 'followers' => $followers];
 }
 function dtm_an_state(): array { return dtm_json_read('analytics-state.json'); }
@@ -150,7 +156,8 @@ function dtm_an_fetch_youtube(string $key): array {
         'url' => ($sec > 0 && $sec <= 180 ? 'https://youtube.com/shorts/' : 'https://youtu.be/') . $it['id'],
         'published' => substr((string)($it['snippet']['publishedAt'] ?? ''), 0, 10), 'seconds' => $sec,
         'views' => isset($st['viewCount']) ? (int)$st['viewCount'] : null, 'likes' => isset($st['likeCount']) ? (int)$st['likeCount'] : null,
-        'comments' => isset($st['commentCount']) ? (int)$st['commentCount'] : null, 'shares' => null];
+        'comments' => isset($st['commentCount']) ? (int)$st['commentCount'] : null, 'shares' => null, 'seen' => time(),
+        'thumb' => (string)($it['snippet']['thumbnails']['high']['url'] ?? $it['snippet']['thumbnails']['medium']['url'] ?? '')];
     }
   }
   return [$posts, ['youtube' => $subs]];
@@ -222,7 +229,7 @@ function dtm_an_fetch_meta(string $token, array &$errors): array {
   try {
     $seen = [];
     foreach (['videos', 'video_reels'] as $edge) {
-      $r = dtm_an_meta($pageId . '/' . $edge, ['fields' => 'id,title,description,created_time,permalink_url,post_id,length,likes.summary(true).limit(0),comments.summary(true).limit(0)', 'limit' => 50], $token);
+      $r = dtm_an_meta($pageId . '/' . $edge, ['fields' => 'id,title,description,created_time,permalink_url,post_id,length,picture,likes.summary(true).limit(0),comments.summary(true).limit(0)', 'limit' => 50], $token);
       foreach ($r['data'] ?? [] as $v) {
         $id = (string)$v['id'];
         if (isset($seen[$id])) continue;
@@ -236,7 +243,7 @@ function dtm_an_fetch_meta(string $token, array &$errors): array {
           'likes' => isset($v['likes']['summary']['total_count']) ? (int)$v['likes']['summary']['total_count'] : null,
           'comments' => isset($v['comments']['summary']['total_count']) ? (int)$v['comments']['summary']['total_count'] : null,
           'shares' => dtm_an_fb_shares($pageId, (string)($v['post_id'] ?? ''), $id, $token),
-          'seconds' => isset($v['length']) ? (int)round((float)$v['length']) : null,
+          'seconds' => isset($v['length']) ? (int)round((float)$v['length']) : null, 'seen' => time(), 'thumb' => (string)($v['picture'] ?? ''),
           'watch_minutes' => ($ms = dtm_an_meta_insight($id, ['post_video_view_time', 'fb_reels_total_view_time'], $token, ['video_insights', 'insights'])) !== null ? (int)round($ms / 60000) : null,
           'avg_seconds' => ($ms = dtm_an_meta_insight($id, ['post_video_avg_time_watched', 'fb_reels_avg_time_watched'], $token, ['video_insights', 'insights'])) !== null ? (int)round($ms / 1000) : null];
       }
@@ -248,11 +255,12 @@ function dtm_an_fetch_meta(string $token, array &$errors): array {
   else {
     $followers['instagram'] = isset($ig['followers_count']) ? (int)$ig['followers_count'] : null;
     try {
-      $r = dtm_an_meta($ig['id'] . '/media', ['fields' => 'id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count', 'limit' => 50], $token);
+      $r = dtm_an_meta($ig['id'] . '/media', ['fields' => 'id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count,thumbnail_url,media_url', 'limit' => 50], $token);
       foreach ($r['data'] ?? [] as $m) {
         $id = (string)$m['id'];
         $posts[] = ['platform' => 'instagram', 'id' => $id, 'title' => mb_substr(trim((string)($m['caption'] ?? '')), 0, 140), 'url' => (string)($m['permalink'] ?? ''),
-          'published' => substr((string)($m['timestamp'] ?? ''), 0, 10),
+          'published' => substr((string)($m['timestamp'] ?? ''), 0, 10), 'seen' => time(),
+          'thumb' => (string)($m['thumbnail_url'] ?? (($m['media_type'] ?? '') === 'IMAGE' ? ($m['media_url'] ?? '') : '')),
           'views' => dtm_an_meta_insight($id, ['views', 'plays', 'impressions'], $token),
           'likes' => isset($m['like_count']) ? (int)$m['like_count'] : null, 'comments' => isset($m['comments_count']) ? (int)$m['comments_count'] : null,
           'shares' => dtm_an_meta_insight($id, ['shares'], $token),
@@ -452,14 +460,15 @@ function dtm_an_fetch_tiktok(): array {
   $followers = ['tiktok' => isset($u['data']['user']['follower_count']) ? (int)$u['data']['user']['follower_count'] : null];
   $posts = []; $cursor = null;
   for ($i = 0; $i < 10; $i++) {
-    $j = dtm_an_post('https://open.tiktokapis.com/v2/video/list/?fields=id,title,video_description,create_time,share_url,duration,view_count,like_count,comment_count,share_count',
+    $j = dtm_an_post('https://open.tiktokapis.com/v2/video/list/?fields=id,title,video_description,create_time,share_url,cover_image_url,duration,view_count,like_count,comment_count,share_count',
       [], ['max_count' => 20] + ($cursor !== null ? ['cursor' => $cursor] : []), ['Authorization: Bearer ' . $access]);
     foreach ($j['data']['videos'] ?? [] as $v) {
       $title = trim((string)($v['title'] ?? '')) ?: trim((string)($v['video_description'] ?? ''));
       $posts[] = ['platform' => 'tiktok', 'id' => (string)$v['id'], 'title' => mb_substr($title, 0, 140), 'url' => (string)($v['share_url'] ?? ''),
         'published' => !empty($v['create_time']) ? date('Y-m-d', (int)$v['create_time']) : null, 'seconds' => isset($v['duration']) ? (int)$v['duration'] : null,
         'views' => isset($v['view_count']) ? (int)$v['view_count'] : null, 'likes' => isset($v['like_count']) ? (int)$v['like_count'] : null,
-        'comments' => isset($v['comment_count']) ? (int)$v['comment_count'] : null, 'shares' => isset($v['share_count']) ? (int)$v['share_count'] : null];
+        'comments' => isset($v['comment_count']) ? (int)$v['comment_count'] : null, 'shares' => isset($v['share_count']) ? (int)$v['share_count'] : null,
+        'seen' => time(), 'thumb' => (string)($v['cover_image_url'] ?? '')];
     }
     if (empty($j['data']['has_more'])) break;
     $cursor = $j['data']['cursor'] ?? null;
@@ -731,6 +740,14 @@ function dtm_an_line(array $pts, string $aria): string {
 // Thumbnail for a video group (Duck, Dec 2: "a little thumbnail of each video... newest first"). YouTube gives a
 // public picture for every video; Shorts use the 4:3 one cropped to the vertical frame in the middle.
 function dtm_an_thumb(array $groupPosts): array {
+  $sec = 0; foreach ($groupPosts as $p) $sec = max($sec, (int)($p['seconds'] ?? 0));
+  $short = $sec === 0 || $sec <= 180;
+  foreach (['youtube', 'instagram', 'tiktok', 'facebook'] as $pl) foreach ($groupPosts as $p)
+    if (($p['platform'] ?? '') === $pl && !empty($p['thumb']) && str_starts_with((string)$p['thumb'], 'https://')) {
+      $u = (string)$p['thumb'];
+      if ($pl === 'youtube' && $short) $u = preg_replace('#/(mq|sd|maxres)default\.jpg#', '/hqdefault.jpg', $u);
+      return ['url' => $u, 'short' => $short];
+    }
   foreach ($groupPosts as $p) if (($p['platform'] ?? '') === 'youtube' && preg_match('/^[\w-]{11}$/', (string)($p['id'] ?? ''))) {
     $short = (int)($p['seconds'] ?? 999) <= 180;
     return ['url' => 'https://i.ytimg.com/vi/' . $p['id'] . ($short ? '/hqdefault.jpg' : '/mqdefault.jpg'), 'short' => $short];

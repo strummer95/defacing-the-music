@@ -285,7 +285,7 @@ dtm_page_start('Stats', $user, true);
   <div class="an-cards">
     <?php foreach ($cards as $g => $r): $th = dtm_an_thumb($r['posts']); ?>
     <a class="an-card<?= $th['short'] ? ' short' : '' ?>" href="stats-video.php?g=<?= h(urlencode($g)) ?>">
-      <span class="an-thumb"><?php if ($th['url']): ?><img src="<?= h($th['url']) ?>" alt="" loading="lazy"><?php else: ?><i><?= h(implode(' ', array_unique(array_map(fn($p) => DTM_AN_PLATFORMS[$p['platform']] ?? '', $r['posts'])))) ?></i><?php endif; ?></span>
+      <span class="an-thumb"><?php if ($th['url']): ?><img src="<?= h($th['url']) ?>" alt="" loading="lazy" referrerpolicy="no-referrer"><?php else: ?><i><?= h(implode(' ', array_unique(array_map(fn($p) => DTM_AN_PLATFORMS[$p['platform']] ?? '', $r['posts'])))) ?></i><?php endif; ?></span>
       <b class="an-views"><?= $fmt($r['views']) ?> <small>views</small></b>
       <span class="an-ctitle"><?= h($r['title'] !== '' ? mb_strimwidth($r['title'], 0, 60, '…') : '(no title)') ?></span>
       <span class="small"><?= $r['published'] !== '' ? h(date('M j', strtotime($r['published']))) : '' ?></span>

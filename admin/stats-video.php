@@ -49,7 +49,7 @@ dtm_page_start('Stats: ' . mb_strimwidth($title, 0, 40, '…'), $user, true);
   <div class="an-head"><h1 class="metal an-vtitle"><?= h(mb_strimwidth($title, 0, 90, '…')) ?></h1>
     <a href="analytics.php#videos" class="an-btn an-back">‹ Stats</a></div>
   <div class="an-vtop">
-    <?php if ($th['url']): ?><span class="an-thumb an-thumb-big<?= $th['short'] ? ' short' : '' ?>"><img src="<?= h($th['url']) ?>" alt=""></span><?php endif; ?>
+    <?php if ($th['url']): ?><span class="an-thumb an-thumb-big<?= $th['short'] ? ' short' : '' ?>"><img src="<?= h($th['url']) ?>" alt="" referrerpolicy="no-referrer"></span><?php endif; ?>
     <div class="an-kpis an-vkpis">
       <div class="an-kpi"><b><?= $fmt($tot['views']) ?></b><span>total views</span></div>
       <?php if ($first24 !== null): ?><div class="an-kpi"><b><?= $fmt($first24) ?></b><span>first 24 hours</span></div><?php endif; ?>
