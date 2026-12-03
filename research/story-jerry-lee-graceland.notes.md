@@ -87,3 +87,9 @@ New facts and prices:
 - Springsteen split out: Elvis's state stays before the big night as "Meanwhile, at Graceland"; the Springsteen wall climb moved to right after the arrest, with a lead-in ("Jerry Lee wasn't even the first rock star to show up at that gate at three in the morning that year").
 - The night now runs straight: First Visit, Vapors, Gate, Champagne, Cops.
 - Legend or Fact cut (the monitor joke was already in The Gate; the burning piano legend wasn't part of this story).
+
+## Dec 1: no-spoiler opener (Duck: "the opener spoils everything")
+Cold open no longer reveals the gun, Elvis's "lock his butt up" line, the flipped Rolls or the bass player. It teases the 3 a.m. Lincoln, champagne he doesn't like, Elvis not coming down, and "he's already been here once today." The post-theme hook asks the subtitle question (who let him back?) and holds it.
+
+Dec 1 line edit (Duck): Bible school beat now ends "The dean expelled him the next morning." (the next-morning timing is how the story is usually told; the hedge was cut at Duck's request).
+Dec 1 (Duck's line): Carl Perkins wrote and first recorded "Blue Suede Shoes" (Sun, released Jan 1, 1956); Elvis's cover came out on RCA in 1956. Perkins is most often called "the King of Rockabilly"; "father of rockabilly" is Duck's wording.

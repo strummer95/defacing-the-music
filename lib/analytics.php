@@ -88,6 +88,12 @@ function dtm_an_latest(): array {
     foreach ($d['posts'] as $k => $p) $posts[$k] = array_merge($posts[$k] ?? [], $p, ['_day' => $day]);
     foreach ($d['followers'] as $pl => $n) $followers[$pl] = $n;
   }
+  // Deleted posts (Dec 2: the deleted Goo Goo Dolls upload kept showing with a blank thumbnail). Every fetch stamps
+  // each post it finds with 'seen'; once a platform's fetch has run, a post it didn't find in the last 36 hours of
+  // that platform's fetches is gone. Imports (no 'seen' at all on the platform) are never dropped.
+  $newest = [];
+  foreach ($posts as $p) if (isset($p['seen'])) $newest[$p['platform']] = max($newest[$p['platform']] ?? 0, (int)$p['seen']);
+  foreach ($posts as $k => $p) if (isset($newest[$p['platform'] ?? '']) && (int)($p['seen'] ?? 0) < $newest[$p['platform']] - 36 * 3600) unset($posts[$k]);
   return ['posts' => $posts, 'followers' => $followers];
 }
 function dtm_an_state(): array { return dtm_json_read('analytics-state.json'); }
@@ -96,13 +102,19 @@ function dtm_an_state(): array { return dtm_json_read('analytics-state.json'); }
 // GET a JSON API. Errors never include the URL (it carries the key or token).
 function dtm_an_get(string $url): array {
   if (function_exists('curl_init')) {
-    $ch = curl_init($url);
-    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20, CURLOPT_CONNECTTIMEOUT => 8,
-      CURLOPT_USERAGENT => 'DefacingTheMusic/1.0 (analytics)', CURLOPT_HTTPHEADER => ['Accept: application/json']]);
-    $body = curl_exec($ch);
-    $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-    $cerr = curl_error($ch);
-    curl_close($ch);
+    // Dec 2: Instagram failed with "HTTP/2 stream was not closed cleanly". Use plain HTTP/1.1 and try twice.
+    for ($try = 0; $try < 2; $try++) {
+      $ch = curl_init($url);
+      curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 25, CURLOPT_CONNECTTIMEOUT => 8,
+        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+        CURLOPT_USERAGENT => 'DefacingTheMusic/1.0 (analytics)', CURLOPT_HTTPHEADER => ['Accept: application/json']]);
+      $body = curl_exec($ch);
+      $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+      $cerr = curl_error($ch);
+      curl_close($ch);
+      if ($body !== false) break;
+      usleep(700000);
+    }
     if ($body === false) throw new RuntimeException('Could not reach the API (' . ($cerr !== '' ? $cerr : 'network error') . ').');
   } else {
     $ctx = stream_context_create(['http' => ['timeout' => 20, 'ignore_errors' => true, 'header' => "Accept: application/json\r\nUser-Agent: DefacingTheMusic/1.0 (analytics)\r\n"]]);
@@ -150,7 +162,8 @@ function dtm_an_fetch_youtube(string $key): array {
         'url' => ($sec > 0 && $sec <= 180 ? 'https://youtube.com/shorts/' : 'https://youtu.be/') . $it['id'],
         'published' => substr((string)($it['snippet']['publishedAt'] ?? ''), 0, 10), 'seconds' => $sec,
         'views' => isset($st['viewCount']) ? (int)$st['viewCount'] : null, 'likes' => isset($st['likeCount']) ? (int)$st['likeCount'] : null,
-        'comments' => isset($st['commentCount']) ? (int)$st['commentCount'] : null, 'shares' => null];
+        'comments' => isset($st['commentCount']) ? (int)$st['commentCount'] : null, 'shares' => null, 'seen' => time(),
+        'thumb' => (string)($it['snippet']['thumbnails']['high']['url'] ?? $it['snippet']['thumbnails']['medium']['url'] ?? '')];
     }
   }
   return [$posts, ['youtube' => $subs]];
@@ -222,10 +235,16 @@ function dtm_an_fetch_meta(string $token, array &$errors): array {
   try {
     $seen = [];
     foreach (['videos', 'video_reels'] as $edge) {
-      $r = dtm_an_meta($pageId . '/' . $edge, ['fields' => 'id,title,description,created_time,permalink_url,post_id,length,likes.summary(true).limit(0),comments.summary(true).limit(0)', 'limit' => 50], $token);
+      // Dec 2: Facebook also returns scheduled posts (the GTA Short showed up early with 0 views). Ask for each video's
+      // publishing status and skip anything not published yet; if Facebook refuses that field, ask without it.
+      $f = 'id,title,description,created_time,permalink_url,post_id,length,picture,likes.summary(true).limit(0),comments.summary(true).limit(0)';
+      try { $r = dtm_an_meta($pageId . '/' . $edge, ['fields' => $f . ',status', 'limit' => 50], $token); }
+      catch (RuntimeException $e) { $r = dtm_an_meta($pageId . '/' . $edge, ['fields' => $f, 'limit' => 50], $token); }
       foreach ($r['data'] ?? [] as $v) {
         $id = (string)$v['id'];
         if (isset($seen[$id])) continue;
+        $pub = strtolower((string)($v['status']['publishing_phase']['publish_status'] ?? $v['status']['publishing_phase']['status'] ?? ''));
+        if (in_array($pub, ['scheduled', 'draft', 'not_published', 'unpublished'], true)) continue;
         $seen[$id] = true;
         $title = trim((string)($v['title'] ?? '')) ?: trim((string)($v['description'] ?? ''));
         $url = (string)($v['permalink_url'] ?? '');
@@ -236,7 +255,7 @@ function dtm_an_fetch_meta(string $token, array &$errors): array {
           'likes' => isset($v['likes']['summary']['total_count']) ? (int)$v['likes']['summary']['total_count'] : null,
           'comments' => isset($v['comments']['summary']['total_count']) ? (int)$v['comments']['summary']['total_count'] : null,
           'shares' => dtm_an_fb_shares($pageId, (string)($v['post_id'] ?? ''), $id, $token),
-          'seconds' => isset($v['length']) ? (int)round((float)$v['length']) : null,
+          'seconds' => isset($v['length']) ? (int)round((float)$v['length']) : null, 'seen' => time(), 'thumb' => (string)($v['picture'] ?? ''),
           'watch_minutes' => ($ms = dtm_an_meta_insight($id, ['post_video_view_time', 'fb_reels_total_view_time'], $token, ['video_insights', 'insights'])) !== null ? (int)round($ms / 60000) : null,
           'avg_seconds' => ($ms = dtm_an_meta_insight($id, ['post_video_avg_time_watched', 'fb_reels_avg_time_watched'], $token, ['video_insights', 'insights'])) !== null ? (int)round($ms / 1000) : null];
       }
@@ -248,11 +267,12 @@ function dtm_an_fetch_meta(string $token, array &$errors): array {
   else {
     $followers['instagram'] = isset($ig['followers_count']) ? (int)$ig['followers_count'] : null;
     try {
-      $r = dtm_an_meta($ig['id'] . '/media', ['fields' => 'id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count', 'limit' => 50], $token);
+      $r = dtm_an_meta($ig['id'] . '/media', ['fields' => 'id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count,thumbnail_url', 'limit' => 50], $token);
       foreach ($r['data'] ?? [] as $m) {
         $id = (string)$m['id'];
         $posts[] = ['platform' => 'instagram', 'id' => $id, 'title' => mb_substr(trim((string)($m['caption'] ?? '')), 0, 140), 'url' => (string)($m['permalink'] ?? ''),
-          'published' => substr((string)($m['timestamp'] ?? ''), 0, 10),
+          'published' => substr((string)($m['timestamp'] ?? ''), 0, 10), 'seen' => time(),
+          'thumb' => (string)($m['thumbnail_url'] ?? ''),
           'views' => dtm_an_meta_insight($id, ['views', 'plays', 'impressions'], $token),
           'likes' => isset($m['like_count']) ? (int)$m['like_count'] : null, 'comments' => isset($m['comments_count']) ? (int)$m['comments_count'] : null,
           'shares' => dtm_an_meta_insight($id, ['shares'], $token),
@@ -304,6 +324,7 @@ function dtm_an_refresh(bool $force = false): array {
     catch (RuntimeException $e) { $errors['tiktok'] = $e->getMessage(); }
   }
   if ($metaDue) { try { dtm_an_fetch_history(); } catch (Throwable $e) { /* the daily chart falls back to snapshots */ } }
+  if ($metaDue) { try { dtm_an_fetch_yt_deep(); } catch (Throwable $e) { /* detail for Claude only; Stats works without it */ } }
   dtm_json_update('analytics-state.json', fn($s) => ['fetched' => time(), 'errors' => $errors] + ($metaDue ? ['meta_at' => time()] : []) + $s);
   dtm_an_record_hour($fetched);
   flock($lock, LOCK_UN); fclose($lock);
@@ -361,11 +382,14 @@ function dtm_an_import(string $raw, string $defaultPlatform = 'tiktok'): array {
 // ---------- grouping: the same clip on several platforms is one "video" ----------
 function dtm_an_words(string $t): array {
   $t = strtolower(preg_replace('/#\w+|https?:\S+|[^a-z0-9 ]+/i', ' ', $t));
-  $stop = array_flip(['the', 'a', 'an', 'and', 'of', 'to', 'in', 'on', 'is', 'it', 'for', 'this', 'that', 'with', 'you', 'your', 'defacing', 'music', 'ep', 'shorts', 'short']);
+  $stop = array_flip(['the', 'a', 'an', 'and', 'of', 'to', 'in', 'on', 'is', 'it', 'for', 'this', 'that', 'with', 'you', 'your', 'defacing', 'music', 'ep', 'shorts', 'short',
+    'how', 'what', 'why', 'who', 'did', 'does', 'just', 'got', 'get', 'can', 'could', 'was', 'were', 'are', 'from', 'here', 'only', 'gets', 'have', 'has', 'had', 'they', 'their', 'his', 'her', 'not', 'but', 'all', 'out', 'up', 'watch', 'll', 'youll', 'its', 'so']);
   return array_values(array_unique(array_filter(preg_split('/\s+/', $t), fn($w) => strlen($w) > 2 && !isset($stop[$w]))));
 }
 // Returns post key => group key. Manual links (data/analytics-links.json) win; otherwise a best guess: a non-YouTube
-// post joins the YouTube video whose title shares the most words, posted within 4 days.
+// post joins the YouTube video posted within 4 days with the same length (within 3 seconds, when known) whose title
+// shares the most real words (at least 2, or 1 if the lengths match to the second or it's every real word of the
+// YouTube title).
 function dtm_an_groups(array $posts): array {
   $links = dtm_json_read('analytics-links.json');
   $g = [];
@@ -373,17 +397,28 @@ function dtm_an_groups(array $posts): array {
   foreach ($posts as $k => $p) {
     if (isset($links[$k]) && $links[$k] !== '') { $g[$k] = $links[$k] === 'self' ? $k : $links[$k]; continue; }
     if (($p['platform'] ?? '') === 'youtube') { $g[$k] = $k; continue; }
-    $best = null; $bestScore = 0;
+    $best = null; $bestScore = -INF;
     $w = dtm_an_words((string)($p['title'] ?? ''));
     foreach ($yt as $yk => $y) {
       $pd = strtotime((string)($p['published'] ?? '')); $yd = strtotime((string)($y['published'] ?? ''));
       if ($pd && $yd && abs($pd - $yd) > 4 * 86400) continue;
       $yw = dtm_an_words((string)($y['title'] ?? ''));
-      if (!$w || !$yw) continue;
-      $score = count(array_intersect($w, $yw)) / min(count($w), count($yw));
+      if (!$yw) continue;
+      // Dec 2 (Duck: "this shit is a useless mess"): one shared word like "how" pulled unrelated clips together.
+      // Now the lengths must match when both are known, and it takes 2 shared real words (1 if the lengths match to the second).
+      $ps = (int)($p['seconds'] ?? 0); $ys = (int)($y['seconds'] ?? 0);
+      $lenKnown = $ps > 0 && $ys > 0;
+      if ($lenKnown && abs($ps - $ys) > 3) continue;
+      $shared = count(array_intersect($w, $yw));
+      $sameLen = $lenKnown && abs($ps - $ys) <= 1;
+      $close = $pd && $yd && abs($pd - $yd) <= 2 * 86400;
+      // Captions often share no words with the YouTube title ("57,000 vinyl copies..."), so the same length to the
+      // second, posted within 2 days, is enough on its own.
+      if ($shared < 2 && !($shared >= 1 && ($sameLen || $shared === count($yw))) && !($sameLen && $close)) continue;
+      $score = $shared + $shared / max(count($w), count($yw)) - ($lenKnown ? abs($ps - $ys) * 0.01 : 0.5);
       if ($score > $bestScore) { $bestScore = $score; $best = $yk; }
     }
-    $g[$k] = ($best !== null && $bestScore >= 0.5) ? $best : $k;
+    $g[$k] = $best ?? $k;
   }
   foreach ($g as $k => $to) if (!isset($posts[$to])) $g[$k] = $k; // a link to a post we no longer have
   return $g;
@@ -441,14 +476,15 @@ function dtm_an_fetch_tiktok(): array {
   $followers = ['tiktok' => isset($u['data']['user']['follower_count']) ? (int)$u['data']['user']['follower_count'] : null];
   $posts = []; $cursor = null;
   for ($i = 0; $i < 10; $i++) {
-    $j = dtm_an_post('https://open.tiktokapis.com/v2/video/list/?fields=id,title,video_description,create_time,share_url,duration,view_count,like_count,comment_count,share_count',
+    $j = dtm_an_post('https://open.tiktokapis.com/v2/video/list/?fields=id,title,video_description,create_time,share_url,cover_image_url,duration,view_count,like_count,comment_count,share_count',
       [], ['max_count' => 20] + ($cursor !== null ? ['cursor' => $cursor] : []), ['Authorization: Bearer ' . $access]);
     foreach ($j['data']['videos'] ?? [] as $v) {
       $title = trim((string)($v['title'] ?? '')) ?: trim((string)($v['video_description'] ?? ''));
       $posts[] = ['platform' => 'tiktok', 'id' => (string)$v['id'], 'title' => mb_substr($title, 0, 140), 'url' => (string)($v['share_url'] ?? ''),
         'published' => !empty($v['create_time']) ? date('Y-m-d', (int)$v['create_time']) : null, 'seconds' => isset($v['duration']) ? (int)$v['duration'] : null,
         'views' => isset($v['view_count']) ? (int)$v['view_count'] : null, 'likes' => isset($v['like_count']) ? (int)$v['like_count'] : null,
-        'comments' => isset($v['comment_count']) ? (int)$v['comment_count'] : null, 'shares' => isset($v['share_count']) ? (int)$v['share_count'] : null];
+        'comments' => isset($v['comment_count']) ? (int)$v['comment_count'] : null, 'shares' => isset($v['share_count']) ? (int)$v['share_count'] : null,
+        'seen' => time(), 'thumb' => (string)($v['cover_image_url'] ?? '')];
     }
     if (empty($j['data']['has_more'])) break;
     $cursor = $j['data']['cursor'] ?? null;
@@ -579,6 +615,93 @@ function dtm_an_meta_page(string $token): array {
   $me = dtm_an_meta('me', ['fields' => 'id,name,instagram_business_account{id}'], $token);
   return [$token, (string)($me['id'] ?? ''), (string)($me['instagram_business_account']['id'] ?? '')];
 }
+// ---------- YouTube detail for Claude (Duck, Dec 2: "is there a way we can get you to be able to pull all this info
+// yourself so i dont have to report it to u") ----------
+// Per video, from YouTube Analytics (the same Google sign-in): where the views came from (Shorts feed, ads, search,
+// channel page...), average % watched and engaged views. Saved in data/analytics-yt-deep.json, fetched with the
+// Facebook cycle (every 3 hours, or on Refresh). Analytics numbers run about a day behind Studio.
+// Also: retention curve and views per day (newest 15), and who watches (age/gender, country, device, subscribed,
+// channel traffic sources, last 28 days). This is YouTube's official Analytics API with Duck's own sign-in: read-only,
+// about 80 requests every 3 hours, far under the daily quota, and nothing touches the channel itself.
+// "Stayed to watch / swiped away" is Studio-only; YouTube doesn't give it to outside apps.
+const DTM_YT_SOURCES = ['SHORTS' => 'Shorts feed', 'ADVERTISING' => 'Ads', 'YT_SEARCH' => 'Search', 'YT_CHANNEL' => 'Channel page',
+  'SUBSCRIBER' => 'Subscriptions', 'NOTIFICATION' => 'Notifications', 'RELATED_VIDEO' => 'Suggested', 'BROWSE' => 'Home/browse',
+  'EXT_URL' => 'Outside links', 'NO_LINK_OTHER' => 'Direct/unknown', 'PLAYLIST' => 'Playlists', 'HASHTAGS' => 'Hashtag pages',
+  'END_SCREEN' => 'End screens', 'YT_OTHER_PAGE' => 'Other YouTube', 'SOUND_PAGE' => 'Sound pages'];
+function dtm_an_yt_deep(): array { return dtm_json_read('analytics-yt-deep.json'); }
+function dtm_an_fetch_yt_deep(): void {
+  $cfg = dtm_an_cfg();
+  if ($cfg['g_refresh'] === '') return;
+  $access = dtm_an_g_tokens(['grant_type' => 'refresh_token', 'refresh_token' => $cfg['g_refresh']]);
+  $base = ['ids' => 'channel==MINE', 'startDate' => '2026-01-01', 'endDate' => date('Y-m-d')];
+  $url = fn(array $q) => 'https://youtubeanalytics.googleapis.com/v2/reports?' . http_build_query($base + $q);
+  $out = []; $errs = [];
+  // Average % watched and engaged views (engagedViews is newer; if YouTube refuses it, ask without it).
+  foreach (['views,averageViewPercentage,engagedViews', 'views,averageViewPercentage'] as $m) {
+    try {
+      $j = dtm_an_tt_get($url(['metrics' => $m, 'dimensions' => 'video', 'sort' => '-views', 'maxResults' => 200]), $access);
+      foreach ($j['rows'] ?? [] as $r) $out[(string)$r[0]] = ['avg_pct' => round((float)$r[2], 1)] + (isset($r[3]) ? ['engaged' => (int)$r[3]] : []);
+      break;
+    } catch (RuntimeException $e) { $errs[] = 'watched %: ' . preg_replace('/^TikTok: /', '', $e->getMessage()); }
+  }
+  // Where the views came from, one request per video (newest 40).
+  $ids = [];
+  foreach (dtm_an_latest()['posts'] as $p) if (($p['platform'] ?? '') === 'youtube') $ids[(string)$p['id']] = (string)($p['published'] ?? '');
+  arsort($ids);
+  foreach (array_slice(array_keys($ids), 0, 40) as $id) {
+    try {
+      $j = dtm_an_tt_get($url(['metrics' => 'views', 'dimensions' => 'insightTrafficSourceType', 'filters' => 'video==' . $id, 'sort' => '-views']), $access);
+      $src = [];
+      foreach ($j['rows'] ?? [] as $r) if ((int)$r[1] > 0) $src[(string)$r[0]] = (int)$r[1];
+      $out[$id]['sources'] = $src;
+    } catch (RuntimeException $e) { $errs[] = 'sources: ' . preg_replace('/^TikTok: /', '', $e->getMessage()); break; }
+  }
+  // Retention curve (share of viewers still watching at each point; over 100% means rewatches) and views per day
+  // for the last 14 days, newest 15 videos.
+  $since = date('Y-m-d', strtotime('-14 days'));
+  foreach (array_slice(array_keys($ids), 0, 15) as $id) {
+    try {
+      $j = dtm_an_tt_get($url(['metrics' => 'audienceWatchRatio', 'dimensions' => 'elapsedVideoTimeRatio', 'filters' => 'video==' . $id]), $access);
+      $curve = [];
+      foreach ($j['rows'] ?? [] as $r) $curve[(string)round((float)$r[0] * 100)] = round((float)$r[1] * 100);
+      if ($curve) $out[$id]['retention'] = $curve;
+    } catch (RuntimeException $e) { $errs[] = 'retention: ' . preg_replace('/^TikTok: /', '', $e->getMessage()); }
+    try {
+      $j = dtm_an_tt_get($url(['startDate' => $since, 'metrics' => 'views', 'dimensions' => 'day', 'filters' => 'video==' . $id, 'sort' => 'day']), $access);
+      $days = [];
+      foreach ($j['rows'] ?? [] as $r) $days[(string)$r[0]] = (int)$r[1];
+      if ($days) $out[$id]['days'] = $days;
+    } catch (RuntimeException $e) { $errs[] = 'views by day: ' . preg_replace('/^TikTok: /', '', $e->getMessage()); }
+  }
+  // Who watches, whole channel, last 28 days.
+  $aud = [];
+  $q28 = ['startDate' => date('Y-m-d', strtotime('-28 days'))];
+  $chan = [
+    'age_gender' => ['metrics' => 'viewerPercentage', 'dimensions' => 'ageGroup,gender', 'sort' => '-viewerPercentage'],
+    'country' => ['metrics' => 'views', 'dimensions' => 'country', 'sort' => '-views', 'maxResults' => 10],
+    'device' => ['metrics' => 'views', 'dimensions' => 'deviceType', 'sort' => '-views'],
+    'subscribed' => ['metrics' => 'views', 'dimensions' => 'subscribedStatus'],
+    'sources' => ['metrics' => 'views', 'dimensions' => 'insightTrafficSourceType', 'sort' => '-views'],
+  ];
+  foreach ($chan as $name => $q) {
+    try {
+      $j = dtm_an_tt_get($url($q28 + $q), $access);
+      foreach ($j['rows'] ?? [] as $r) $aud[$name][implode(' ', array_slice($r, 0, count($r) - 1))] = is_float($r[count($r) - 1] + 0) ? round((float)end($r), 1) : (int)end($r);
+    } catch (RuntimeException $e) { $errs[] = $name . ': ' . preg_replace('/^TikTok: /', '', $e->getMessage()); }
+  }
+  dtm_json_update('analytics-yt-deep.json', fn($d) => ['at' => time(), 'videos' => $out ?: ($d['videos'] ?? []), 'audience' => $aud ?: ($d['audience'] ?? []), 'errors' => array_values(array_unique($errs))]);
+}
+// Views a post had at a given time, from the hourly checks (null if the checks don't cover it).
+function dtm_an_views_at(string $key, int $t): ?int {
+  static $h = null; $h ??= dtm_json_read('analytics-hourly.json');
+  $best = null; $gap = PHP_INT_MAX;
+  foreach ($h as $pt) {
+    if (!isset($pt['v'][$key])) continue;
+    $g = abs((int)$pt['t'] - $t);
+    if ($g < $gap) { $gap = $g; $best = (int)$pt['v'][$key]; }
+  }
+  return $gap <= 2 * 3600 ? $best : null;
+}
 function dtm_an_daily(): array { return dtm_json_read('analytics-daily.json'); }
 function dtm_an_fetch_history(): void {
   $cfg = dtm_an_cfg(); $got = [];
@@ -617,4 +740,67 @@ function dtm_an_fetch_history(): void {
     } catch (RuntimeException $e) {}
   }
   if ($got) dtm_json_update('analytics-daily.json', function ($d) use ($got) { foreach ($got as $pl => $rows) $d[$pl] = $rows + ($d[$pl] ?? []); foreach ($d as &$r) ksort($r); return $d; });
+}
+
+// Line graph (Duck, Nov 26: "i didnt want a bar chart, i wanted a line graph"): an SVG line + soft fill, with
+// invisible hover columns on top that show a dot and the exact number.
+// $pts: [label, value or null, mark] where mark is null, 'catchup' (this point's value is a delta that arrived
+// after a gap, not a real per-hour rate) or 'stale' (a trailing point after the last real check: not a gap in
+// the middle of the line, but the right edge trailing off with no fresh data yet).
+function dtm_an_line(array $pts, string $aria): string {
+  $n = count($pts); if ($n < 1) return '';
+  $pts = array_values(array_map(fn($p) => $p + [2 => null], $pts));
+  $vals = array_filter(array_column($pts, 1), fn($v) => $v !== null);
+  $max = max(1, $vals ? max($vals) : 1);
+  $x = fn($i) => $n === 1 ? 500 : round($i / ($n - 1) * 1000, 2);
+  $y = fn($v) => round(100 - $v / $max * 92, 2);
+  // One line + fill per run of known values; unknown (null) points are gaps.
+  $paths = ''; $run = [];
+  $flush = function () use (&$run, &$paths, $x, $y) {
+    if (!$run) return;
+    $d = ''; foreach ($run as $k => [$i, $v]) $d .= ($k ? ' L' : 'M') . $x($i) . ' ' . $y($v);
+    if (count($run) === 1) $d .= ' L' . ($x($run[0][0]) + 0.01) . ' ' . $y($run[0][1]);
+    $paths .= '<path d="' . $d . ' L' . $x(end($run)[0]) . ' 100 L' . $x($run[0][0]) . ' 100 Z" class="an-area"/><path d="' . $d . '" class="an-stroke"/>';
+    $run = [];
+  };
+  foreach ($pts as $i => [$l, $v]) { if ($v === null) $flush(); else $run[] = [$i, $v]; }
+  $flush();
+  // Shade the stretch before the first known point ("not tracked yet") and, separately, a trailing stretch of
+  // "stale" marked points at the right edge (a stale collector: the chart's right side just hasn't checked in
+  // yet, which is different from "not tracked yet" and must not be drawn as if it were current).
+  $firstKnown = null; foreach ($pts as $i => [$l, $v]) if ($v !== null) { $firstKnown = $i; break; }
+  $pre = ($firstKnown !== null && $firstKnown > 0 && $n > 1) ? round($firstKnown / ($n - 1) * 100, 2) : 0;
+  $staleFrom = null; foreach ($pts as $i => $p) if (($p[2] ?? null) === 'stale') { $staleFrom = $i; break; }
+  $post = ($staleFrom !== null && $n > 1) ? round(100 - $staleFrom / ($n - 1) * 100, 2) : 0;
+  $o = '<div class="an-line" role="img" aria-label="' . h($aria) . '"><span class="an-ymax">' . number_format($max) . '</span>'
+     . ($pre > 0 ? '<div class="an-untracked" style="width:' . $pre . '%"><span>not tracked yet</span></div>' : '')
+     . ($post > 0 ? '<div class="an-stale" style="width:' . $post . '%"><span>no check yet, stale</span></div>' : '')
+     . '<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">'
+     . '<line x1="0" y1="8" x2="1000" y2="8" class="an-grid"/><line x1="0" y1="54" x2="1000" y2="54" class="an-grid"/>'
+     . $paths . '</svg><div class="an-hits">';
+  foreach ($pts as $i => [$l, $v, $mark]) {
+    $tip = $v === null ? 'not tracked' : (number_format($v) . ' views' . ($mark === 'catchup' ? ' (catch-up after a gap, not a real hourly rate)' : ''));
+    $o .= '<div class="an-hit' . ($mark ? ' an-hit-' . h($mark) : '') . '" tabindex="0" style="--x:' . ($n === 1 ? 50 : round($i / ($n - 1) * 100, 3)) . '%;--y:' . ($v === null ? 0 : round($v / $max * 92, 2)) . '%">'
+        . ($v === null ? '' : '<b></b>') . '<span class="an-tip">' . h($l) . ': ' . h($tip) . '</span></div>';
+  }
+  return $o . '</div></div>';
+}
+
+// Thumbnail for a video group (Duck, Dec 2: "a little thumbnail of each video... newest first"). YouTube gives a
+// public picture for every video; Shorts use the 4:3 one cropped to the vertical frame in the middle.
+function dtm_an_thumb(array $groupPosts): array {
+  $sec = 0; foreach ($groupPosts as $p) $sec = max($sec, (int)($p['seconds'] ?? 0));
+  $short = $sec === 0 || $sec <= 180;
+  foreach (['youtube', 'instagram', 'tiktok', 'facebook'] as $pl) foreach ($groupPosts as $p)
+    if (($p['platform'] ?? '') === $pl && !empty($p['thumb']) && str_starts_with((string)$p['thumb'], 'https://')) {
+      $u = (string)$p['thumb'];
+      if ($pl === 'youtube' && $short) $u = preg_replace('#/(mq|sd|maxres)default\.jpg#', '/hqdefault.jpg', $u);
+      return ['url' => $u, 'short' => $short];
+    }
+  foreach ($groupPosts as $p) if (($p['platform'] ?? '') === 'youtube' && preg_match('/^[\w-]{11}$/', (string)($p['id'] ?? ''))) {
+    $short = (int)($p['seconds'] ?? 999) <= 180;
+    return ['url' => 'https://i.ytimg.com/vi/' . $p['id'] . ($short ? '/hqdefault.jpg' : '/mqdefault.jpg'), 'short' => $short];
+  }
+  $sec = 0; foreach ($groupPosts as $p) $sec = max($sec, (int)($p['seconds'] ?? 0));
+  return ['url' => '', 'short' => $sec > 0 && $sec <= 180];
 }

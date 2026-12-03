@@ -6,6 +6,20 @@ require_once __DIR__ . '/../lib/bsides.php';
 $user = dtm_require_admin();
 $want = (string)($_GET['kind'] ?? '');
 $bsideErr = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($_POST['action'] ?? '', ['done', 'undone'], true)) {
+  dtm_check_csrf();
+  $sid = (string)($_POST['id'] ?? ''); $done = $_POST['action'] === 'done';
+  dtm_json_update('scripts.json', function ($l) use ($sid, $done) {
+    foreach ($l as &$s) if (($s['id'] ?? '') === $sid && ($s['kind'] ?? 'episode') !== 'episode') {
+      $s['status'] = $done ? 'published' : 'ready';
+      if ($done && empty($s['date'])) $s['date'] = date('Y-m-d');
+      if (!$done) $s['date'] = '';
+      $s['updated'] = date('c');
+    }
+    return $l;
+  });
+  header('Location: side.php' . (isset($_GET['kind']) ? '?kind=' . urlencode((string)$_GET['kind']) : '') . ($done ? (isset($_GET['kind']) ? '&' : '?') . 'marked=1' : '')); exit;
+}
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'bside') {
   dtm_check_csrf();
   $new = dtm_bside_build((array)($_POST['ids'] ?? []), (string)($_POST['title'] ?? ''));
@@ -23,6 +37,7 @@ dtm_page_start('Side Stories', $user, true);
 <section class="admin-card">
   <h1 class="metal">Side Stories</h1>
   <p class="small">Everything outside the numbered episodes. Same buttons: Prompter, Images, Transcript.</p>
+  <?php if (isset($_GET['marked'])): ?><p class="notice ok bang" role="status">Marked done. It's under Published now (Undo is right there if you need it).</p><?php endif; ?>
   <p class="kind-tabs small">
     <a href="side.php"<?= $want === '' ? ' class="on"' : '' ?>>All</a>
     <?php foreach (DTM_SIDE_KINDS as $k): ?><a href="side.php?kind=<?= h($k) ?>"<?= $want === $k ? ' class="on"' : '' ?>><?= h(DTM_SCRIPT_KINDS[$k]) ?></a><?php endforeach; ?>

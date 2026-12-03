@@ -90,7 +90,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($a === 'link') {
       $post = (string)($_POST['post'] ?? ''); $to = (string)($_POST['to'] ?? '');
       dtm_json_update('analytics-links.json', function ($l) use ($post, $to) { if ($to === '') unset($l[$post]); else $l[$post] = $to; return $l; });
-      header('Location: ' . $back . '#videos'); exit;
+      $ret = (string)($_POST['return'] ?? '');
+      header('Location: ' . (preg_match('/^stats-video\.php\?g=[^\s]*$/', $ret) ? $ret : $back . '#videos')); exit;
     }
   } catch (RuntimeException $e) { $err = $e->getMessage(); }
 }
@@ -204,49 +205,7 @@ $delta = function (string $m) use ($weekAgo, $series) {
   return '<span class="an-delta">' . ($d >= 0 ? '+' : '−') . number_format(abs($d)) . ' this week</span>';
 };
 
-// Line graph (Duck, Nov 26: "i didnt want a bar chart, i wanted a line graph"): an SVG line + soft fill, with
-// invisible hover columns on top that show a dot and the exact number.
-// $pts: [label, value or null, mark] where mark is null, 'catchup' (this point's value is a delta that arrived
-// after a gap, not a real per-hour rate) or 'stale' (a trailing point after the last real check: not a gap in
-// the middle of the line, but the right edge trailing off with no fresh data yet).
-function dtm_an_line(array $pts, string $aria): string {
-  $n = count($pts); if ($n < 1) return '';
-  $pts = array_values(array_map(fn($p) => $p + [2 => null], $pts));
-  $vals = array_filter(array_column($pts, 1), fn($v) => $v !== null);
-  $max = max(1, $vals ? max($vals) : 1);
-  $x = fn($i) => $n === 1 ? 500 : round($i / ($n - 1) * 1000, 2);
-  $y = fn($v) => round(100 - $v / $max * 92, 2);
-  // One line + fill per run of known values; unknown (null) points are gaps.
-  $paths = ''; $run = [];
-  $flush = function () use (&$run, &$paths, $x, $y) {
-    if (!$run) return;
-    $d = ''; foreach ($run as $k => [$i, $v]) $d .= ($k ? ' L' : 'M') . $x($i) . ' ' . $y($v);
-    if (count($run) === 1) $d .= ' L' . ($x($run[0][0]) + 0.01) . ' ' . $y($run[0][1]);
-    $paths .= '<path d="' . $d . ' L' . $x(end($run)[0]) . ' 100 L' . $x($run[0][0]) . ' 100 Z" class="an-area"/><path d="' . $d . '" class="an-stroke"/>';
-    $run = [];
-  };
-  foreach ($pts as $i => [$l, $v]) { if ($v === null) $flush(); else $run[] = [$i, $v]; }
-  $flush();
-  // Shade the stretch before the first known point ("not tracked yet") and, separately, a trailing stretch of
-  // "stale" marked points at the right edge (a stale collector: the chart's right side just hasn't checked in
-  // yet, which is different from "not tracked yet" and must not be drawn as if it were current).
-  $firstKnown = null; foreach ($pts as $i => [$l, $v]) if ($v !== null) { $firstKnown = $i; break; }
-  $pre = ($firstKnown !== null && $firstKnown > 0 && $n > 1) ? round($firstKnown / ($n - 1) * 100, 2) : 0;
-  $staleFrom = null; foreach ($pts as $i => $p) if (($p[2] ?? null) === 'stale') { $staleFrom = $i; break; }
-  $post = ($staleFrom !== null && $n > 1) ? round(100 - $staleFrom / ($n - 1) * 100, 2) : 0;
-  $o = '<div class="an-line" role="img" aria-label="' . h($aria) . '"><span class="an-ymax">' . number_format($max) . '</span>'
-     . ($pre > 0 ? '<div class="an-untracked" style="width:' . $pre . '%"><span>not tracked yet</span></div>' : '')
-     . ($post > 0 ? '<div class="an-stale" style="width:' . $post . '%"><span>no check yet, stale</span></div>' : '')
-     . '<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">'
-     . '<line x1="0" y1="8" x2="1000" y2="8" class="an-grid"/><line x1="0" y1="54" x2="1000" y2="54" class="an-grid"/>'
-     . $paths . '</svg><div class="an-hits">';
-  foreach ($pts as $i => [$l, $v, $mark]) {
-    $tip = $v === null ? 'not tracked' : (number_format($v) . ' views' . ($mark === 'catchup' ? ' (catch-up after a gap, not a real hourly rate)' : ''));
-    $o .= '<div class="an-hit' . ($mark ? ' an-hit-' . h($mark) : '') . '" tabindex="0" style="--x:' . ($n === 1 ? 50 : round($i / ($n - 1) * 100, 3)) . '%;--y:' . ($v === null ? 0 : round($v / $max * 92, 2)) . '%">'
-        . ($v === null ? '' : '<b></b>') . '<span class="an-tip">' . h($l) . ': ' . h($tip) . '</span></div>';
-  }
-  return $o . '</div></div>';
-}
+// dtm_an_line() now lives in lib/analytics.php (shared with admin/stats-video.php's per-video charts).
 
 dtm_page_start('Stats', $user, true);
 ?>
@@ -347,36 +306,41 @@ dtm_page_start('Stats', $user, true);
   <?php endif; ?>
   <?php endif; ?>
 
-  <h2 class="bang" id="videos">By video <span class="small an-hint">same clip on every platform = one row; open a row to fix a match; click a column to sort</span></h2>
-  <?php if (!$rows): ?><p class="small">No posts yet. Add the YouTube key below and hit Refresh.</p><?php else: ?>
-  <div class="an-scroll"><table class="an-table an-sort">
-    <thead><tr><th data-k="t">Video</th><th data-k="d">Posted</th><?php foreach (DTM_AN_METRICS as $l): ?><th class="num" data-k="n"><?= h($l) ?></th><?php endforeach; ?></tr></thead>
-    <tbody>
-    <?php foreach ($rows as $g => $r): ?>
-    <tr>
-      <td data-v="<?= h(strtolower($r['title'])) ?>"><details><summary><b><?= h($r['title'] !== '' ? mb_strimwidth($r['title'], 0, 80, '…') : '(no title)') ?></b>
-        <?php $cnt = array_count_values(array_column($r['posts'], 'platform')); $ab = ['youtube' => 'YT', 'facebook' => 'FB', 'instagram' => 'IG', 'tiktok' => 'TT']; ?>
-        <span class="an-plats"><?= h(implode(' · ', array_map(fn($pl) => $ab[$pl] . ($cnt[$pl] > 1 ? '×' . $cnt[$pl] : ''), array_keys(array_intersect_key(array_flip(array_keys($ab)), $cnt))))) ?></span></summary>
-        <ul class="an-posts">
-          <?php foreach ($r['posts'] as $k => $p): ?>
-          <li><span class="an-plats"><?= h(DTM_AN_PLATFORMS[$p['platform']]) ?>:</span>
-            <?php if (!empty($p['url'])): ?><a href="<?= h($p['url']) ?>" target="_blank" rel="noopener"><?= h(mb_strimwidth((string)($p['title'] ?: $p['id']), 0, 70, '…')) ?></a><?php else: ?><?= h(mb_strimwidth((string)($p['title'] ?: $p['id']), 0, 70, '…')) ?><?php endif; ?>
-            <span class="small"><?php foreach (DTM_AN_METRICS as $m => $l): if (($p[$m] ?? null) === null) continue; ?> · <?= $fmt($p[$m]) ?> <?= h(strtolower($l)) ?><?php endforeach; ?><?= !empty($p['seconds']) ? ' · ' . gmdate($p['seconds'] >= 3600 ? 'G:i:s' : 'i:s', (int)$p['seconds']) : '' ?></span>
-            <form method="post" action="<?= h($q([])) ?>" class="an-link"><?= dtm_csrf_field() ?><input type="hidden" name="action" value="link"><input type="hidden" name="post" value="<?= h($k) ?>">
-              <select name="to" class="admin-select" onchange="this.form.submit()" aria-label="Same video as">
-                <option value="">Same video as: best guess</option>
-                <option value="self">Its own video</option>
-                <?php foreach ($choices as $cg => $cl): if ($cg === $k) continue; ?><option value="<?= h($cg) ?>"><?= h($cl) ?></option><?php endforeach; ?>
-              </select></form>
-          </li>
-          <?php endforeach; ?>
-        </ul></details></td>
-      <td data-v="<?= h($r['published']) ?>"><?= $r['published'] !== '' ? h(date('M j', strtotime($r['published']))) : '' ?></td>
-      <?php foreach (DTM_AN_METRICS as $m => $_): ?><td class="num" data-v="<?= (int)$r[$m] ?>"><?= $fmt($r[$m]) ?></td><?php endforeach; ?>
-    </tr>
+  <h2 class="bang" id="videos">Videos <span class="small an-hint">newest first · total views on every platform · click one for all its numbers</span></h2>
+  <?php if (!$rows): ?><p class="small">No posts yet. Add the YouTube key below and hit Refresh.</p><?php else:
+    // Dec 2 (Duck: "show the youtube thumbnail and name... and nest the companion video from each platform in it"):
+    // one card per YouTube video; the same clip on other platforms is folded into it. Posts that match no YouTube
+    // video go in one folded list below, where Duck picks which video they belong to.
+    $isYt = fn($g) => ($posts[$g]['platform'] ?? '') === 'youtube';
+    $cards = array_filter($rows, fn($r, $g) => $isYt($g), ARRAY_FILTER_USE_BOTH);
+    $loose = array_filter($rows, fn($r, $g) => !$isYt($g), ARRAY_FILTER_USE_BOTH);
+    uksort($cards, fn($a, $b) => strcmp((string)($posts[$b]['published'] ?? ''), (string)($posts[$a]['published'] ?? '')));
+    $ytChoices = array_filter($choices, fn($l, $cg) => $isYt($cg), ARRAY_FILTER_USE_BOTH); ?>
+  <div class="an-cards">
+    <?php foreach ($cards as $g => $r): $th = dtm_an_thumb($r['posts']); ?>
+    <a class="an-card<?= $th['short'] ? ' short' : '' ?>" href="stats-video.php?g=<?= h(urlencode($g)) ?>">
+      <span class="an-thumb"><?php if ($th['url']): ?><img src="<?= h($th['url']) ?>" alt="" loading="lazy" referrerpolicy="no-referrer"><?php else: ?><i><?= h(implode(' ', array_unique(array_map(fn($p) => DTM_AN_PLATFORMS[$p['platform']] ?? '', $r['posts'])))) ?></i><?php endif; ?></span>
+      <b class="an-views"><?= $fmt($r['views']) ?> <small>views</small></b>
+      <span class="an-ctitle"><?= h(mb_strimwidth((string)($posts[$g]['title'] ?? '') ?: '(no title)', 0, 60, '…')) ?></span>
+      <span class="small"><?php $pd = (string)($posts[$g]['published'] ?? ''); ?><?= $pd !== '' ? h(date('M j', strtotime($pd))) : '' ?><?php $also = array_unique(array_filter(array_map(fn($p) => $p['platform'] === 'youtube' ? '' : ['facebook' => 'FB', 'instagram' => 'IG', 'tiktok' => 'TT'][$p['platform']] ?? '', $r['posts']))); ?><?= $also ? ' · +' . h(implode(' ', $also)) : '' ?></span>
+    </a>
     <?php endforeach; ?>
-    </tbody>
-  </table></div>
+  </div>
+  <?php if ($loose): ?>
+  <details class="an-loose"><summary class="small">Not matched to a YouTube video (<?= count(array_merge(...array_values(array_map(fn($r) => array_keys($r['posts']), $loose)))) ?>) · pick which video each one is</summary>
+    <ul class="an-posts">
+    <?php foreach ($loose as $lr) foreach ($lr['posts'] as $k => $p): ?>
+      <li><span class="an-plats"><?= h(DTM_AN_PLATFORMS[$p['platform']]) ?>:</span>
+        <?php if (!empty($p['url'])): ?><a href="<?= h($p['url']) ?>" target="_blank" rel="noopener"><?= h(mb_strimwidth((string)($p['title'] ?: $p['id']), 0, 70, '…')) ?></a><?php else: ?><?= h(mb_strimwidth((string)($p['title'] ?: $p['id']), 0, 70, '…')) ?><?php endif; ?>
+        <span class="small"> · <?= $fmt($p['views'] ?? null) ?> views<?= !empty($p['published']) ? ' · ' . h(date('M j', strtotime((string)$p['published']))) : '' ?></span>
+        <form method="post" action="<?= h($q([])) ?>" class="an-link"><?= dtm_csrf_field() ?><input type="hidden" name="action" value="link"><input type="hidden" name="post" value="<?= h($k) ?>">
+          <select name="to" class="admin-select" onchange="this.form.submit()" aria-label="Which YouTube video">
+            <option value="">Which YouTube video is this?</option>
+            <?php foreach ($ytChoices as $cg => $cl): ?><option value="<?= h($cg) ?>"><?= h(preg_replace('/^YouTube: /', '', $cl)) ?></option><?php endforeach; ?>
+          </select></form></li>
+    <?php endforeach; ?>
+    </ul></details>
+  <?php endif; ?>
   <?php endif; ?>
 </section>
 

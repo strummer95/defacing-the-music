@@ -27,7 +27,7 @@ const DTM_SEEDS = [
   // Duck, Nov 30: "draft up both those episodes" (land as Drafts)
   'story-klf-burn'              => ['', 'Due To a Small Fire', 'Who Gave the KLF a Million Pounds?'],
   'story-27-club'               => ['', 'Due To a Statistical Anomaly', 'Who Started the 27 Club?'],
-  'story-icp-gathering'         => ['', 'Due To Excessive Faygo', 'Who Booked Tila Tequila at the Gathering?'],
+  'story-icp-gathering'         => ['', 'Due To an Excessive Gathering of Clowns', 'Who Let ICP Host a Festival?'], // Duck, Dec 1
   // Off The Record ideas Duck picked (Nov 23): land in Side Stories as ideas, not scripts yet.
   'otr-brown-mms' => ['', "B-Side: Van Halen's Brown M&M's", "Did Van Halen really ban brown M&M's?"],
   'otr-hendrix-parakeets' => ['', "B-Side: Hendrix and London's Parakeets", "Did Jimi Hendrix let loose London's wild parrots?"],
@@ -46,6 +46,10 @@ const DTM_SEEDS = [
   // Full Off The Record episodes (Duck, Nov 23: 3 quick, direct stories per episode).
   'otr-vol-1' => ['', "B-Side: Candy, Blood and a Cow Tongue", "Brown M&M's, the KISS blood comic, Gene's tongue"],
   'otr-vol-2' => ['', "B-Side: Oz, Phil and the Parakeets", "Dark Side of the Rainbow, In the Air Tonight, Hendrix's parakeets"],
+  'otr-ashlee-simpson-snl' => ['', "B-Side: Ashlee Simpson's Hoedown", "Was Ashlee Simpson really lip-syncing on SNL?"],
+  'otr-madonna-cape' => ['', "B-Side: Madonna's Cape", "Did Madonna's own cape pull her down the stairs?"],
+  'otr-janet-super-bowl' => ['', "B-Side: The Wardrobe Malfunction", "Did the Super Bowl halftime show really help create YouTube?"],
+  'otr-live-tv-disasters' => ['', "B-Side: Live TV Disasters", "Ashlee Simpson's hoedown, Madonna's cape, Janet Jackson's halftime show"], // Duck, Dec 1
   'otr-backstage-demands' => ['', "B-Side: Backstage Demands", "Van Halen's brown M&M's, Iggy Pop's rider, the Foo Fighters' coloring book"], // Duck, Nov 29: recording tonight
   // Fresh Tracks Duck picked (Nov 23): one story per solo video.
   'ft-stubhub-phantom-concert' => ['', "Fresh Tracks: StubHub's Phantom Concert", ''],
@@ -53,12 +57,18 @@ const DTM_SEEDS = [
   'ft-ye-band-room-opera' => ['', "Fresh Tracks: Kanye's Band Room Opera", ''],
   'ft-gta-songs-expire' => ['', "Fresh Tracks: GTA's Songs Have an Expiration Date", ''],
   'ft-gta6-content-id' => ['', "Fresh Tracks: The Guy Who Claimed GTA 6", ''],
+  'ft-gta6-number-one' => ['', "Fresh Tracks: 57,000 Bought a Video Game Soundtrack on Vinyl", ''],
+  'ft-goo-goo-dolls-halftime' => ['', "Fresh Tracks: The Goo Goo Dolls' One-Minute Halftime Show", ''],
+  'ft-coachella-walmart' => ['', "Fresh Tracks: Coachella Sues Walmart", ''],
+  'ft-youtube-warner' => ['', "Fresh Tracks: YouTube's Billion-Dollar Label Year", ''],
+  'ft-ozzy-bathead-bourbon' => ['', "Fresh Tracks: Ozzy's Bat Bourbon", '', '031fa74a3d1576c3664d10d08cdfe1444ae0193c', 'c6838f6ccae38cc49399e4a4a7c40ccf671eef2e'], // Duck, Dec 1
   'ft-kiss-macys-parade' => ['', "Fresh Tracks: KISS Got a U-Haul", ''],
 ];
 
 // sha1 of earlier shipped versions of each seed. If a script on the server still matches one of these
 // exactly (Duck never edited it), it gets upgraded to the current seed text. Edited scripts are never touched.
 const DTM_SEED_OLD = [
+  'ft-ozzy-bathead-bourbon' => ['d42ce0b49f8a0f1b31ba25ade12932a36b0962b8', '498e4602a19b9cf613444e99a48989b4b3c91863', 'f39be20ec5e1323d74defe5c624107bac36c54c1'],
   'ft-gta6-content-id' => ['7839d81d9983a48091173a17128d082ec6f8a150', 'de4f98538aae9ebc2d537eed71c5fad93661806a', '0f5ded23a47d1783ceb2a24f56b958bca4fabda2', '7fb8943abcd43173637eb5b7a0f572a70939503c'],
   'ft-gta-songs-expire' => ['8e847eaad29de18e75bf0b4068d0e1f8e4931229', '99556005b2fe693ae08195910d5550e6edfce321', '0cce8fe6562340c3e29f83d54a07c8641b9db5fa'],
   'ft-ye-band-room-opera' => ['a900870fe3f750e324f26a171827f3e8bbc300f1', 'cc81fb8c5e2763887c8c33753b750e9922e5c87f'],
@@ -81,7 +91,7 @@ const DTM_SEED_OLD = [
   'story-dmb-bus' => ['b688ec518f0b47630373d1373f73ec663a3fa1b1', '95b8bed82284c7992a91680dcf1bf22d935e3f79', '0772952fa1b1ea245a6f60c6cf36eec9a92110ce', 'cf8600e2cffa7d404e995fffc47a189d2bd5e7e3', 'c4a2183f56aa6d0b0db2a01a084fdf8de2363ea8', '7258a48e5121338d3c86fb7ffeabeaeca05fced2', '57c2ab10ad12c55b56401c63d451ae258eba9c66'],
   'story-fyre-festival' => ['d75c5097a7aedb7786f171f9ca04065bfc6eed89', 'ac7c484afa666ba42f140cd16141148af893ab6b', '2a104530ee95bc40c824b8fa646b6d07fd332ce6', 'd6d84255abf2bdd50c7419c2e7681c05d5cd4f12', '2adb1165cbd085e79ab9b68439466f342cfafd24', 'd38c4d727776020cccfe682ead2417fe2dbbf362', '853ad6c0697c984ea19564ef56820958c8a8e65f', '1e08c0b30eb12bbc9e03b146d77f2d23b1f21515', '25736a94d928144fd969c0bfad3cf437af8095ba'],
   'story-gg-allin' => ['4c037d575f180c786c9ba74e76abd5b7a9cf82ff', '08d68fc6e643fa0a31d7204e9853d0e31a1daa14', 'c6d78629c027f7367de686490b60db2c3ba8622c', '90265d8390cf7486ab2454cfafec27842d547765', 'dae2b46ffaaf361f62adedeafa027e47d7066d75', 'f8248e9d86d5406a13cb3efca5127e7ca8ec602a', '7dcc920002b2cacb2fd09f8c9e2f42767a306af4'],
-  'story-jerry-lee-graceland' => ['b5dd54bfe182db306d128eafb9615fa76e03c8fc', 'c529afbd373824cb730f0ad76505b7cd6851bf9a', 'c882b610870cd66067ab08db6e193e8f3b2a4bc0', 'ecad2fd6ef45f1e1192b76897e08f72104d8154a', '1b2c151a998f05b7e7efbbfbee64bf7c1b659415', 'f6de35ccd95827299cbbcee7387c994cadb9bb50', '67d141233f8c3c81a206ed40f2bcd2c8296b0b27', 'c71b36299acfa31be85fc2ecfc791e2006a08da2', 'e3a526074e76bcb15121512c3e1b0a5d82d4cc0f', '4c3f31da400aa96e8730c535268d15ff88f672f0', '53a5c8da8df0cfbadf759d4ac16ace82fa555f82', 'f1ed7b825429757ea431360ccb5cb6a1d4171250', '12b1272cdee5c8356b139e005e171dd17cd23def', '30cf2719817ae9f89687df5eddd1e4ae26a19755', '96938adc2dbf4d482e671b2a9fcc4e9b9819b404'],
+  'story-jerry-lee-graceland' => ['b5dd54bfe182db306d128eafb9615fa76e03c8fc', 'c529afbd373824cb730f0ad76505b7cd6851bf9a', 'c882b610870cd66067ab08db6e193e8f3b2a4bc0', 'ecad2fd6ef45f1e1192b76897e08f72104d8154a', '1b2c151a998f05b7e7efbbfbee64bf7c1b659415', 'f6de35ccd95827299cbbcee7387c994cadb9bb50', '67d141233f8c3c81a206ed40f2bcd2c8296b0b27', 'c71b36299acfa31be85fc2ecfc791e2006a08da2', 'e3a526074e76bcb15121512c3e1b0a5d82d4cc0f', '4c3f31da400aa96e8730c535268d15ff88f672f0', '53a5c8da8df0cfbadf759d4ac16ace82fa555f82', 'f1ed7b825429757ea431360ccb5cb6a1d4171250', '12b1272cdee5c8356b139e005e171dd17cd23def', '30cf2719817ae9f89687df5eddd1e4ae26a19755', '96938adc2dbf4d482e671b2a9fcc4e9b9819b404', '44d295c9d4f5907b81d9b7c6bde97aa764144c92', '060d83489b4f15474bc18e9ddf8a49cff78df46d', '71cf951ffe7e42c572049a4c3ded5270321d1b3c', 'fdf244593d14884a00b6c8e0cc3d2ece6548d020', 'c942f9b299078172ebcc9176c05b4bdeb5c1afdb', '7ff278a88736fd61ae875cbec633e7f0acbe64ed', 'cf5c1d78873a4863462ed38ee056e16dbd5f5097', '5724e45d5d6690bd6d6c29a5e042a0c9c7168130', 'c4e9480da47b22ea2cea5d89d02b6ac94fe5e8d3'],
   'story-metallica-gnr-montreal' => ['3ca77605ef5cc95a6b854130d6efa2422797e165', 'a7dad0ed695be61f20b2973d8288e7ec8c86cf48', '618a52da21fb82d6f1880b2443a24b90466e65ed', 'df2bf8d04a5effe13d6528ac68fcb6aef09dd107', '92a90ea060a22dcd0805efd7d0303bbbf64a75a7', 'd1756a056445e2250452f5486af696805bc4db18', '1a47e0c7ca5e9d3df650126754f86fdda55d153b'],
   'story-milli-vanilli' => ['40e13115fb21719ba6100eca5ee905ff4ba62384', '3c2e6640338309ad8ba074c89d160eb2bf08144b', '80426cefcd98d892351591172fdacd4a23d26a78', '3456c1323858db2d7e76d640f2bad87b30e4b92e', '68c61451cda82ebddbfa744dda4dbd26099b1ff9', '54ae6761a8a6b1f5425238a673b18c095646538a'],
   'story-montreux-fire' => ['3ecd7d9bb90b0af422de2124a6d5ca2cc49b850d', 'c62fdfe5d6ed1657c193119b181fce1da736c60e', '5795a5ca24f88ae52027cb4cb2579ca6ebf50faa', '78f9ce091756b4cc9e7696706ca53b389d320439', '71bf05cb3d1b659c0261af7e7ed05642421432bd', 'ff58b6e50727ed12ec11b233df789e6c0c4cc65b', 'df4d853d7c4bfbdcb753e833e58fafe789334ccc', 'b50abd046b73246f2e2862d69558508786e40e80'],
@@ -91,7 +101,7 @@ const DTM_SEED_OLD = [
   'story-mj-beatles-catalog' => ['a75288e127776e839c4512fea03c01d26533513e', '158fd5b8531e05ce099c3c18584376ecc8646c65', '0c7549b00a831a453ec98a82cac03da6070f80d1', 'f1804162055faba72671989d2194e6744669e124'],
   'story-rammstein' => ['d92c31fb3e853cf3bd975741e3f1de261f1b4c76'],
   'story-napster' => ['3990efce7bcdbbabd4ff6b3277314e45c18f5759', '00e946d3ddfb802fcde1a1131e824d8a83341529'],
-  'story-icp-gathering' => ['74894bf9bbf5a699e1b2228abb6b05a44d3a8ee6', '07e51ebe8488cffd87024da77b80eade15a73f54', '4bd6c6d307d53b23e1ddf6e62266bcd9dccb09c2', '31b3871724f3192f58ac58b442e8b538daf0e2d9'],
+  'story-icp-gathering' => ['74894bf9bbf5a699e1b2228abb6b05a44d3a8ee6', '07e51ebe8488cffd87024da77b80eade15a73f54', '4bd6c6d307d53b23e1ddf6e62266bcd9dccb09c2', '31b3871724f3192f58ac58b442e8b538daf0e2d9', 'd38049417f4876f66adaf58a869f68604096bc14', '00ce16e6ea4b2a2d8a764ef9afb105df9271b58d', '88b278cf53c79589c648504b4d92b339e603a31f', 'e960a6834a98c1f022a29e1c556fe62d34a3d40b', '73310bb0e54642039cef221239dc1c63724977a0', 'ed3086aa863609f9b001d2d44dfeeda826defa2c', '4531f0971e8f07a4b4697d856f4c291a15faf043', '50644590e5be6f1da1ced6fe9d0e3c1cc08e1312', '38f73f81b6978a71af8d68c528b48864d9671650', 'f24dd84cc078570e9dc22593b08a89ba8e5b5ae8', '542df9c70e01cf6de435e9842ab3f7ddacaf5b96', '11f38e1393a82f436d2a1d7dac444f421f5e1db9', '2a695e8f822bedbf806186a5650141679f1ff51a', '56fec58255b44bf0427287c507c175667e7ed446', '5dfe1c63e5bd86f0e560c03193ee2e99d8a3b51c', '677aec2cc97a4de831832a58d9b596a05eff9736', 'fff9aeae44bb5f4a6edeac5f7ff565c5a55e3e7c', '17537730be381b65299b1eae564d226ddde8e91a', '62cecd60fcb90fd6fd8c83230ede43ad7ea6874b', 'd0739d17869c68fda9da37bf642162a0da2ada57', '2d61ecbea849d384e50f602fb433e476f1d32ef8', '3541d6ce666a64bb43739a40ba72d9a49987d1a5'],
   'otr-dave-matthews-bus' => ['3da6bb8383e8f0eeb8d671a4a63ba361d1b5e4c5'],
   'otr-fake-fleetwood-mac' => ['be1f1d34db6ade15928d6e786e09c6f77ebe393f'],
   'otr-foo-fighters-rider' => ['56119cb05d65213dd460de05989a5ecb2edfc897'],
@@ -99,25 +109,27 @@ const DTM_SEED_OLD = [
   'otr-iggy-rider' => ['a86e479f0729790d4298701e2273326422576715'],
   'otr-sabbath-stonehenge' => ['96689764ead84cb875c8fce4eb7e85b35eb06f59'],
   'story-27-club' => ['eaf1e86db73b4224e8f12af373867dfc0e89b571', 'c8f1dab171f9ac88b2e96e04f8d516e79e9a7d3e', 'b2db641cc7bbd44ff51e4409dd8e9c4fa5991ba8', '5fc139fff7b4f6870c424dc94f3d51ce58d46188', '971240550a10a4bc9e8086b87b73628bb8178222', '1f55465f478be52db0955da50988cdb3f9eeeb68'],
+  'ft-goo-goo-dolls-halftime' => ['860591565ae6e61e4101dd0603c2297b1223a9ec'],
 ];
 
 // Seeds that aren't main-show scripts: their type and starting status (everything else: main episode, Ready).
 const DTM_SEED_KINDS = [
   'otr-brown-mms' => 'otr', 'otr-hendrix-parakeets' => 'otr', 'otr-dark-side-rainbow' => 'otr', 'otr-kiss-blood-comic' => 'otr',
   'otr-phil-collins-drowning' => 'otr', 'otr-gene-simmons-tongue' => 'otr', 'otr-ozzy-ants' => 'otr', 'otr-dave-matthews-bus' => 'otr', 'otr-sabbath-stonehenge' => 'otr', 'otr-hendrix-monkees' => 'otr', 'otr-fake-fleetwood-mac' => 'otr', 'otr-iggy-rider' => 'otr', 'otr-foo-fighters-rider' => 'otr',
-  'otr-vol-1' => 'otr', 'otr-vol-2' => 'otr', 'otr-backstage-demands' => 'otr',
-  'ft-stubhub-phantom-concert' => 'week', 'ft-slayer-forum-seats' => 'week', 'ft-ye-band-room-opera' => 'week', 'ft-gta-songs-expire' => 'week', 'ft-gta6-content-id' => 'week', 'ft-kiss-macys-parade' => 'week',
+  'otr-vol-1' => 'otr', 'otr-vol-2' => 'otr', 'otr-backstage-demands' => 'otr', 'otr-ashlee-simpson-snl' => 'otr', 'otr-madonna-cape' => 'otr', 'otr-janet-super-bowl' => 'otr', 'otr-live-tv-disasters' => 'otr',
+  'ft-stubhub-phantom-concert' => 'week', 'ft-slayer-forum-seats' => 'week', 'ft-ye-band-room-opera' => 'week', 'ft-gta-songs-expire' => 'week', 'ft-gta6-content-id' => 'week', 'ft-kiss-macys-parade' => 'week', 'ft-ozzy-bathead-bourbon' => 'week', 'ft-youtube-warner' => 'week', 'ft-coachella-walmart' => 'week', 'ft-goo-goo-dolls-halftime' => 'week', 'ft-gta6-number-one' => 'week',
 ];
 // side-story seeds that arrive as finished scripts, not ideas
 // Main-episode seeds that start as ideas (notes, not scripts).
 const DTM_SEED_IDEA = []; // Nov 27: MJ, Rammstein, Napster, Studio 54 and ICP became full scripts
-const DTM_SEED_READY = ['otr-backstage-demands', 'otr-vol-1', 'otr-vol-2', 'otr-dave-matthews-bus', 'otr-sabbath-stonehenge', 'otr-hendrix-monkees', 'otr-fake-fleetwood-mac', 'otr-iggy-rider', 'otr-foo-fighters-rider', 'ft-gta6-content-id', 'ft-kiss-macys-parade']; // GTA 6 one is up first (Duck, Nov 24)
+const DTM_SEED_READY = ['ft-ozzy-bathead-bourbon', 'otr-live-tv-disasters', 'otr-ashlee-simpson-snl', 'otr-madonna-cape', 'otr-janet-super-bowl', 'otr-backstage-demands', 'otr-vol-1', 'otr-vol-2', 'otr-dave-matthews-bus', 'otr-sabbath-stonehenge', 'otr-hendrix-monkees', 'otr-fake-fleetwood-mac', 'otr-iggy-rider', 'otr-foo-fighters-rider', 'ft-gta6-content-id', 'ft-kiss-macys-parade']; // GTA 6 one is up first (Duck, Nov 24)
 // Fresh Tracks picks land as drafts (Duck, Nov 23: "just put them in fresh tracks and drafts").
-const DTM_SEED_DRAFT = ['story-klf-burn', 'story-27-club', 'ft-stubhub-phantom-concert', 'ft-slayer-forum-seats', 'ft-ye-band-room-opera', 'ft-gta-songs-expire'];
-const DTM_SEED_DATES = ['ft-stubhub-phantom-concert' => '2026-11-15', 'ft-slayer-forum-seats' => '2026-11-14', 'ft-ye-band-room-opera' => '2026-11-11', 'ft-gta-songs-expire' => '2026-11-20', 'ft-gta6-content-id' => '2026-11-22', 'ft-kiss-macys-parade' => '2026-11-26']; // "happened on" for dated seeds
+const DTM_SEED_DRAFT = ['ft-youtube-warner', 'ft-coachella-walmart', 'ft-goo-goo-dolls-halftime', 'ft-gta6-number-one', 'story-klf-burn', 'story-27-club', 'ft-stubhub-phantom-concert', 'ft-slayer-forum-seats', 'ft-ye-band-room-opera', 'ft-gta-songs-expire'];
+const DTM_SEED_DATES = ['ft-ozzy-bathead-bourbon' => '2026-12-01', 'ft-youtube-warner' => '2026-11-23', 'ft-coachella-walmart' => '2026-11-24', 'ft-goo-goo-dolls-halftime' => '2026-11-26', 'ft-gta6-number-one' => '2026-11-29', 'ft-stubhub-phantom-concert' => '2026-11-15', 'ft-slayer-forum-seats' => '2026-11-14', 'ft-ye-band-room-opera' => '2026-11-11', 'ft-gta-songs-expire' => '2026-11-20', 'ft-gta6-content-id' => '2026-11-22', 'ft-kiss-macys-parade' => '2026-11-26']; // "happened on" for dated seeds
 
 // Earlier shipped titles. When an unedited seed is upgraded and its title is still one of these, it gets the new one.
 const DTM_SEED_OLD_TITLES = [
+  'story-icp-gathering' => ['Due To Excessive Faygo'],
   'otr-brown-mms' => ['Off The Record: Van Halen\'s Brown M&M\'s'],
   'otr-hendrix-parakeets' => ['Off The Record: Hendrix and London\'s Parakeets'],
   'otr-dark-side-rainbow' => ['Off The Record: Dark Side of the Rainbow'],
@@ -139,6 +151,7 @@ const DTM_SEED_OLD_TITLES = [
 
 // Earlier shipped subtitles. When an unedited seed is upgraded and its subtitle is still one of these, it gets the new one.
 const DTM_SEED_OLD_SUBTITLES = [
+  'story-icp-gathering' => ['Who Booked Tila Tequila at the Gathering?'],
   'story-jerry-lee-graceland' => ['Who Let Jerry Lee Drive to Graceland?'],
 ];
 
