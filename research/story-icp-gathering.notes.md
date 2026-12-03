@@ -200,3 +200,8 @@ Script now 3,746 spoken words, 5 TALK, 7 CLIP. Cold open: Duck's lines kept, one
 Sharon Osbourne / Howard Stern bet, Disney line trimmed, pizza-suit firing, Rob Bruce/Jumpsteady aside, "no idea what we were doing", "the first Jugga-dad" CLIP marker (moved to the pageant), "Cleveland" aside trimmed, Cave-In-Rock restaurants/shopkeeper, Ice Cube and the SNL infomercial parody, Vanilla Ice "Ninja Rap" at 4:30 a.m., Neden Game trimmed, Miracles setup trimmed, Rabin's "linebacker physiques", Tom Green, Method Man, "Charlie Sheen survived... Tila didn't", Biz Markie, CryBaby phone calls/boycott, 2017 to 2025 venue years compressed to one line, OUT recap trimmed.
 
 Dec 1: Duck cut the overdose/deaths beat ("not needed"). Also fixed "a town you need a ferry to leave" (Cave-In-Rock has road access; the ferry crosses to Kentucky) to "a town of a few hundred people at the bottom of Illinois."
+
+## Dec 3 trim (Duck approved cuts 1-7 and 9; kept the "Convention centers, no..." recap)
+- Cut: the 53-hour bus fan, Disney pulling the 1997 album, "planned for Chicago", the act-contract line after Vanilla Ice, Cave-In-Rock map/river-pirates aside, the chicken-foot recap line, the cave/Hogrock line in Where Are They Now.
+- SNL line is Duck's wording: "partly because of the exposure they just got due to a viral SNL skit." Facts: "Miracles" video April 6, 2010, went viral; SNL parodied it April 17, 2010 (Wikipedia, Insane Clown Posse). "Partly" because no source says reporters came because of SNL.
+- Now about 3,120 words; Duck still to pick A (shorten 2006 mud pit + Shaggy's golf cart) or B (cut the Jugga-dad).
