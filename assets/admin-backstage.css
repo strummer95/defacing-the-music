@@ -442,3 +442,7 @@ body.admin .an-src i{display:block;height:12px;background:#E4251B;border-radius:
 body.admin .an-src b{text-align:right;font-weight:600}
 body.admin .an-src small{color:#5a5560;font-weight:400}
 body.admin .an-fix{margin-top:16px}
+body.admin form.an-pod{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-start;margin:8px 0 0}
+body.admin form.an-pod>*{margin:0;width:auto}
+body.admin form.an-pod input{max-width:110px}
+body.admin form.an-pod select[name=ep]{max-width:min(360px,100%)}
