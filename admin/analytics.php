@@ -10,6 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $a = (string)($_POST['action'] ?? '');
   $back = 'analytics.php?' . http_build_query(array_intersect_key($_GET, array_flip(['platform', 'video', 'days'])));
   try {
+    if ($a === 'app_key') { $k = 'dtm_app_' . bin2hex(random_bytes(24)); dtm_json_update('app-feed.json', fn($x) => ['hash' => hash('sha256', $k), 'made' => date('c')]); dtm_session(); $_SESSION['app_key'] = $k; header('Location: analytics.php?app=1#app'); exit; }
     if ($a === 'share_new') { $t = bin2hex(random_bytes(20)); dtm_json_update('stats-share.json', fn($x) => ['token' => $t, 'made' => date('c')]); header('Location: analytics.php?share=1#share'); exit; }
     if ($a === 'refresh') { session_write_close(); $e = dtm_an_refresh(true); header('Location: ' . $back . '&refreshed=' . ($e ? 'some' : '1')); exit; }
     if ($a === 'save_yt') {
@@ -352,6 +353,16 @@ dtm_page_start('Stats', $user, true);
     <input name="followers" inputmode="numeric" placeholder="Followers" aria-label="Show followers" size="8">
     <button class="btn bang">Save</button>
   </form>
+</details></section>
+<?php dtm_session(); $appKeyNew = (string)($_SESSION['app_key'] ?? ''); unset($_SESSION['app_key']); $appKeySet = (string)(dtm_json_read('app-feed.json')['hash'] ?? '') !== ''; ?>
+<section class="admin-card an an-fold" id="app"><details<?= isset($_GET['app']) ? ' open' : '' ?>><summary class="bang">Duck and Rabbit app <span class="small"><?= $appKeySet ? 'connected' : 'show Stats in the D&amp;R phone app' ?></span></summary>
+  <?php if ($appKeyNew !== ''): ?>
+  <p class="small">Copy this key now, it only shows once. In the Duck and Rabbit app: Home, Defacing the Music, paste, Save.</p>
+  <p class="btn-row"><input type="text" readonly value="<?= h($appKeyNew) ?>" class="bside-title" style="max-width:none" onclick="this.select()"> <button type="button" class="pull-btn bang" onclick="navigator.clipboard.writeText(<?= h(json_encode($appKeyNew)) ?>);this.textContent='Copied'">Copy</button></p>
+  <?php else: ?>
+  <p class="small">Shows these stats inside the Duck and Rabbit app. Read-only: it can see the numbers, never change anything.</p>
+  <form method="post" class="btn-row"<?= $appKeySet ? ' onsubmit="return confirm(\'Make a new key? The old one stops working.\')"' : '' ?>><?= dtm_csrf_field() ?><input type="hidden" name="action" value="app_key"><button type="submit" class="pull-btn bang"><?= $appKeySet ? 'Make a new key' : 'Make a key' ?></button></form>
+  <?php endif; ?>
 </details></section>
 <section class="admin-card an an-fold" id="share"><details<?= isset($_GET['share']) ? ' open' : '' ?>><summary class="bang">Share with Claude <span class="small">(read-only link)</span></summary>
   <p class="small">A secret link that shows these numbers as plain text, no login, nothing can be changed. Paste it into a Claude chat so it can read your stats.</p>
