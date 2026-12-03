@@ -1,5 +1,6 @@
 <?php
 // The Episodes and Side Stories lists (Duck, Nov 23): published first, then ready, then drafts.
+// Side Stories show Published last (Duck, Dec 3).
 // Every row carries what the row buttons need (script id, episode id, transcript project).
 require_once __DIR__ . '/cutaways.php';
 require_once __DIR__ . '/edits.php';
@@ -85,7 +86,10 @@ function dtm_board_row(array $r): string {
 
 function dtm_board_html(array $groups, array $empty): string {
   $o = '';
-  foreach (DTM_BOARD_GROUPS as $k => $label) {
+  $order = DTM_BOARD_GROUPS;
+  // Side Stories (Dec 3, Duck): "ones that are done are out of the way", so Ready, Drafts, then Published at the bottom.
+  if (!isset($empty['planned'])) $order = ['ready' => $order['ready'], 'draft' => $order['draft'], 'published' => $order['published']];
+  foreach ($order as $k => $label) {
     if (!isset($empty[$k])) continue; // Side Stories have no Planned section
     $o .= '<h2 class="bang saved-h board-h">' . h($label) . ' <span class="small">(' . count($groups[$k]) . ')</span></h2>';
     if (!$groups[$k]) { $o .= '<p class="small">' . h($empty[$k]) . '</p>'; continue; }
