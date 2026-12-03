@@ -1,6 +1,6 @@
 <?php
 // The Episodes and Side Stories lists (Duck, Nov 23): published first, then ready, then drafts.
-// Side Stories show Published last (Duck, Dec 3).
+// Both now show Published last, and Episodes in number order (Duck, Dec 3).
 // Every row carries what the row buttons need (script id, episode id, transcript project).
 require_once __DIR__ . '/cutaways.php';
 require_once __DIR__ . '/edits.php';
@@ -29,7 +29,8 @@ function dtm_board(string $which): array {
       if ($s['kind'] !== 'episode' || (string)$s['episode'] !== '') continue;
       $out[in_array($s['status'], ['ready', 'recorded', 'published'], true) ? 'ready' : 'draft'][] = $row($s, null);
     }
-    usort($out['published'], fn($a, $b) => strnatcmp((string)$b['episode']['number'], (string)$a['episode']['number'])); // newest first
+    // Dec 3 (Duck): in order, Ep 0 first, then 1, then 2.
+    foreach (['published', 'planned'] as $g) usort($out[$g], fn($a, $b) => strnatcmp((string)$a['episode']['number'], (string)$b['episode']['number']));
   } else {
     foreach ($scripts as $s) {
       if (!in_array($s['kind'], DTM_SIDE_KINDS, true)) continue;
@@ -87,8 +88,9 @@ function dtm_board_row(array $r): string {
 function dtm_board_html(array $groups, array $empty): string {
   $o = '';
   $order = DTM_BOARD_GROUPS;
-  // Side Stories (Dec 3, Duck): "ones that are done are out of the way", so Ready, Drafts, then Published at the bottom.
-  if (!isset($empty['planned'])) $order = ['ready' => $order['ready'], 'draft' => $order['draft'], 'published' => $order['published']];
+  // Dec 3 (Duck): "ones that are done are out of the way", so Published goes at the bottom on both pages:
+  // Episodes: Planned, Ready, Drafts, Published. Side Stories: Ready, Drafts, Published.
+  $order = ['planned' => $order['planned'], 'ready' => $order['ready'], 'draft' => $order['draft'], 'published' => $order['published']];
   foreach ($order as $k => $label) {
     if (!isset($empty[$k])) continue; // Side Stories have no Planned section
     $o .= '<h2 class="bang saved-h board-h">' . h($label) . ' <span class="small">(' . count($groups[$k]) . ')</span></h2>';
