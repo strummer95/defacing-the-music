@@ -96,3 +96,4 @@ Dec 1 (Duck's line): Carl Perkins wrote and first recorded "Blue Suede Shoes" (S
 
 ## Dec 3: the "Great Balls of Fire" session argument (replaces "that's Jerry Lee his whole life")
 - Oct 8, 1957, Sun: Lewis stopped the session, argued with Sam Phillips for close to an hour that the song was sinful; the tape was rolling and has been released on Sun collections. "How can the devil save souls?" is the line every telling agrees on; other wording varies by source, so only that line is quoted. https://www.history.com/this-day-in-history/october-8/jerry-lee-lewis-records-great-balls-of-fire-in-memphis-tennessee ; https://americansongwriter.com/on-this-day-in-1958-jerry-lee-lewis-was-at-no-1-with-a-legendary-song-he-almost-refused-to-record ; https://www.rollingstone.com/music/music-news/the-devil-and-jerry-lee-lewis-79638/4/
+- Dec 3, Duck: he didn't play with his shoe on Steve Allen; that line is now 'Jerry Lee just keeps playing.'
