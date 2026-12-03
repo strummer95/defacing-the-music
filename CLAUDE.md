@@ -68,6 +68,7 @@ Duck: "That's the key thing for me that's going to make me want to do this and m
 - The show is NOT about things merely going wrong. Duck: "It's about crazy things or really funny parts of crazy stories." A story that's just "something went badly" (e.g. Dylan going electric) doesn't qualify unless there's something crazy or funny in it.
 
 ### Honesty and legends
+- **HARD RULE (Duck, Dec 3: "MAKING STUFF UP IS A BIG BIG BIG BIG PROBLEM"):** every specific detail in a script (what someone did, said, held, wore, how something looked, a number, a date) must trace to a source in `research/<seed>.notes.md`. Jokes and opinions are fine, but a joke line can't sneak in a new fact (Dec 3: "He's playing with his shoe" on Steve Allen was invented and Duck caught it). Never add color details to make a moment sound better. If it can't be sourced, cut it or frame it as "the story goes." When unsure, say so to Duck instead of writing it in.
 - Every story is pitched as "so wild it sounds fake, but it's real", so never invent facts in scripts or site copy. Unverified details get framed as "the story goes" / "the legend goes".
 - Legends are fine IF they're called legends and the episode plays up how wild the retellings got. Duck: "the legends do work, as long as it's treated like that and we highlight how crazy the stories about it got." A "how the legend grew" episode is a valid format (e.g. Keith Moon's car in the pool).
 - People who got hurt or died are never the joke; the joke is the guy who decided it was fine.
