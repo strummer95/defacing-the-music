@@ -206,3 +206,4 @@ Dec 1: Duck cut the overdose/deaths beat ("not needed"). Also fixed "a town you 
 - SNL line is Duck's wording: "partly because of the exposure they just got due to a viral SNL skit." Facts: "Miracles" video April 6, 2010, went viral; SNL parodied it April 17, 2010 (Wikipedia, Insane Clown Posse). "Partly" because no source says reporters came because of SNL.
 - Now about 3,120 words; Duck still to pick A (shorten 2006 mud pit + Shaggy's golf cart) or B (cut the Jugga-dad).
 - Dec 3: Duck picked Option A: 2006 mud pit and Shaggy's golf cart shortened (Jugga-dad stays).
+- Dec 3: also cut (Duck picked 3, 5, 6): sheriff quote on Hogrock ending, the 69-cent inflation line, the 'pulled their programs' line.
