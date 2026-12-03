@@ -13,7 +13,10 @@ require_once __DIR__ . '/auth.php';
 
 const DTM_YT_CHANNEL = 'UCRXnCbaJExnAwNbeb1d5mZg';
 const DTM_META_API = 'https://graph.facebook.com/v27.0/';
-const DTM_AN_PLATFORMS = ['youtube' => 'YouTube', 'facebook' => 'Facebook', 'instagram' => 'Instagram', 'tiktok' => 'TikTok'];
+// Spotify and Apple Podcasts (Dec 3, Duck): neither gives outside sites a stats API, so their numbers are typed in on
+// Stats ("Spotify + Apple Podcasts") per episode, and fold into that episode's YouTube card.
+const DTM_AN_PLATFORMS = ['youtube' => 'YouTube', 'facebook' => 'Facebook', 'instagram' => 'Instagram', 'tiktok' => 'TikTok', 'spotify' => 'Spotify', 'apple' => 'Apple Podcasts'];
+const DTM_AN_PODCAST = ['spotify', 'apple'];
 const DTM_AN_METRICS = ['views' => 'Views', 'likes' => 'Likes', 'comments' => 'Comments', 'shares' => 'Shares'];
 const DTM_AN_REFRESH_EVERY = 3600; // fetch at most hourly (on view, or from the hourly ping, admin/stats-tick.php)
 const DTM_AN_META_EVERY = 3 * 3600; // Meta has tight rate limits: Facebook/Instagram at most every 3 hours unless Refresh is pressed

@@ -87,6 +87,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $msg = "Imported $n row" . ($n === 1 ? '' : 's') . '.';
       if ($errs) $err = implode(' ', array_slice($errs, 0, 5)) . (count($errs) > 5 ? ' (and ' . (count($errs) - 5) . ' more)' : '');
     }
+    if ($a === 'podcast') {
+      // Spotify / Apple Podcasts numbers typed in for one episode (no API from either).
+      $pl = (string)($_POST['pl'] ?? ''); $yt = (string)($_POST['ep'] ?? '');
+      $num = fn($k) => ($v = trim(str_replace([',', ' '], '', (string)($_POST[$k] ?? '')))) === '' ? null : (ctype_digit($v) ? (int)$v : false);
+      $plays = $num('plays'); $fol = $num('followers');
+      $all = dtm_an_latest()['posts'];
+      if (!in_array($pl, DTM_AN_PODCAST, true)) $err = 'Pick Spotify or Apple Podcasts.';
+      elseif ($plays === false || $fol === false) $err = 'Numbers only, please.';
+      elseif ($plays === null && $fol === null) $err = 'Type plays, followers, or both.';
+      elseif ($plays !== null && !isset($all[$yt])) $err = 'Pick which episode those plays are for.';
+      else {
+        $posts_ = [];
+        if ($plays !== null) {
+          $y = $all[$yt]; $pid = 'ep-' . $y['id']; $key = $pl . ':' . $pid;
+          $posts_[] = ['platform' => $pl, 'id' => $pid, 'title' => (string)($y['title'] ?? ''), 'published' => $y['published'] ?? null, 'views' => $plays];
+          dtm_json_update('analytics-links.json', function ($l) use ($key, $yt) { $l[$key] = $yt; return $l; });
+        }
+        dtm_an_store(date('Y-m-d'), $posts_, $fol !== null ? [$pl => $fol] : []);
+        header('Location: analytics.php?saved=podcast#podcast'); exit;
+      }
+    }
     if ($a === 'link') {
       $post = (string)($_POST['post'] ?? ''); $to = (string)($_POST['to'] ?? '');
       dtm_json_update('analytics-links.json', function ($l) use ($post, $to) { if ($to === '') unset($l[$post]); else $l[$post] = $to; return $l; });
@@ -210,6 +231,7 @@ dtm_page_start('Stats', $user, true);
   </div>
   <?php if (isset($_GET['saved'])): ?><p class="notice ok bang" role="status"><?= $_GET['saved'] === 'yt' ? 'YouTube key saved. Hit Refresh.' : 'Meta token saved' . (($_GET['page'] ?? '') !== '' ? ' (Page: ' . h((string)$_GET['page']) . ')' : '') . '. Hit Refresh.' ?></p><?php endif; ?>
   <?php if (($_GET['saved'] ?? '') === 'meta' && (int)($_GET['expires'] ?? 0) > 0): ?><p class="notice err bang" role="alert">Heads up: that token stops working <?= h(date('M j, g:ia', (int)$_GET['expires'])) ?>. To make a permanent one: open Meta's Access Token Debugger, paste your token from Graph API Explorer, click Debug, then "Extend Access Token" at the bottom, and paste that new one here.</p><?php endif; ?>
+  <?php if (($_GET['saved'] ?? '') === 'podcast'): ?><p class="notice ok bang" role="status">Saved. Add the other one too if you have it.</p><?php endif; ?>
   <?php if (($_GET['saved'] ?? '') === 'tt'): ?><p class="notice ok bang" role="status">TikTok connected. Hit Refresh.</p><?php endif; ?>
   <?php if (($_GET['saved'] ?? '') === 'ttkeys'): ?><p class="notice ok bang" role="status">TikTok keys saved. Now click Connect TikTok.</p><?php endif; ?>
   <?php if (($_GET['saved'] ?? '') === 'g'): ?><p class="notice ok bang" role="status">YouTube Analytics connected. Hit Refresh (YouTube's own numbers run about 2 days behind).</p><?php endif; ?>
@@ -295,7 +317,7 @@ dtm_page_start('Stats', $user, true);
       <span class="an-thumb"><?php if ($th['url']): ?><img src="<?= h($th['url']) ?>" alt="" loading="lazy" referrerpolicy="no-referrer"><?php else: ?><i><?= h(implode(' ', array_unique(array_map(fn($p) => DTM_AN_PLATFORMS[$p['platform']] ?? '', $r['posts'])))) ?></i><?php endif; ?></span>
       <b class="an-views"><?= $fmt($r['views']) ?> <small>views</small></b>
       <span class="an-ctitle"><?= h(mb_strimwidth((string)($posts[$g]['title'] ?? '') ?: '(no title)', 0, 60, '…')) ?></span>
-      <span class="small"><?php $pd = (string)($posts[$g]['published'] ?? ''); ?><?= $pd !== '' ? h(date('M j', strtotime($pd))) : '' ?><?php $also = array_unique(array_filter(array_map(fn($p) => $p['platform'] === 'youtube' ? '' : ['facebook' => 'FB', 'instagram' => 'IG', 'tiktok' => 'TT'][$p['platform']] ?? '', $r['posts']))); ?><?= $also ? ' · +' . h(implode(' ', $also)) : '' ?></span>
+      <span class="small"><?php $pd = (string)($posts[$g]['published'] ?? ''); ?><?= $pd !== '' ? h(date('M j', strtotime($pd))) : '' ?><?php $also = array_unique(array_filter(array_map(fn($p) => $p['platform'] === 'youtube' ? '' : ['facebook' => 'FB', 'instagram' => 'IG', 'tiktok' => 'TT', 'spotify' => 'Spotify', 'apple' => 'Apple'][$p['platform']] ?? '', $r['posts']))); ?><?= $also ? ' · +' . h(implode(' ', $also)) : '' ?></span>
     </a>
     <?php endforeach; ?>
   </div>
@@ -318,6 +340,19 @@ dtm_page_start('Stats', $user, true);
 </section>
 
 <?php $shareTok = (string)(dtm_json_read('stats-share.json')['token'] ?? ''); ?>
+<?php $epChoices = array_filter($posts, fn($p) => ($p['platform'] ?? '') === 'youtube' && (int)($p['seconds'] ?? 0) > 180);
+  uasort($epChoices, fn($a, $b) => strcmp((string)($b['published'] ?? ''), (string)($a['published'] ?? '')));
+  $podLast = []; foreach ($posts as $p) if (in_array($p['platform'] ?? '', DTM_AN_PODCAST, true)) $podLast[] = $p['_day'] ?? ''; ?>
+<section class="admin-card an an-fold" id="podcast"><details<?= isset($_GET['saved']) && $_GET['saved'] === 'podcast' ? ' open' : '' ?>><summary class="bang">Spotify + Apple Podcasts <span class="small">type in their numbers<?= $podLast ? ' · last added ' . h(date('M j', strtotime(max($podLast)))) : '' ?></span></summary>
+  <p class="small">Neither one shares stats with outside sites. Once a week, copy the all-time totals from Spotify for Creators or Apple Podcasts Connect &gt; Analytics.</p>
+  <form method="post" class="admin-form an-pod"><?= dtm_csrf_field() ?><input type="hidden" name="action" value="podcast">
+    <select name="pl" class="admin-select" aria-label="Where"><option value="spotify">Spotify</option><option value="apple">Apple Podcasts</option></select>
+    <select name="ep" class="admin-select" aria-label="Episode"><option value="">Episode…</option><?php foreach ($epChoices as $k => $p): ?><option value="<?= h($k) ?>"><?= h(mb_strimwidth((string)$p['title'], 0, 60, '…')) ?></option><?php endforeach; ?></select>
+    <input name="plays" inputmode="numeric" placeholder="Plays" aria-label="Plays" size="7">
+    <input name="followers" inputmode="numeric" placeholder="Followers" aria-label="Show followers" size="8">
+    <button class="btn bang">Save</button>
+  </form>
+</details></section>
 <section class="admin-card an an-fold" id="share"><details<?= isset($_GET['share']) ? ' open' : '' ?>><summary class="bang">Share with Claude <span class="small">(read-only link)</span></summary>
   <p class="small">A secret link that shows these numbers as plain text, no login, nothing can be changed. Paste it into a Claude chat so it can read your stats.</p>
   <?php if ($shareTok !== ''): $shareUrl = 'https://defacingthemusic.com/admin/stats-share.php?t=' . $shareTok; ?>
