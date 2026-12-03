@@ -93,3 +93,6 @@ Cold open no longer reveals the gun, Elvis's "lock his butt up" line, the flippe
 
 Dec 1 line edit (Duck): Bible school beat now ends "The dean expelled him the next morning." (the next-morning timing is how the story is usually told; the hedge was cut at Duck's request).
 Dec 1 (Duck's line): Carl Perkins wrote and first recorded "Blue Suede Shoes" (Sun, released Jan 1, 1956); Elvis's cover came out on RCA in 1956. Perkins is most often called "the King of Rockabilly"; "father of rockabilly" is Duck's wording.
+
+## Dec 3: the "Great Balls of Fire" session argument (replaces "that's Jerry Lee his whole life")
+- Oct 8, 1957, Sun: Lewis stopped the session, argued with Sam Phillips for close to an hour that the song was sinful; the tape was rolling and has been released on Sun collections. "How can the devil save souls?" is the line every telling agrees on; other wording varies by source, so only that line is quoted. https://www.history.com/this-day-in-history/october-8/jerry-lee-lewis-records-great-balls-of-fire-in-memphis-tennessee ; https://americansongwriter.com/on-this-day-in-1958-jerry-lee-lewis-was-at-no-1-with-a-legendary-song-he-almost-refused-to-record ; https://www.rollingstone.com/music/music-news/the-devil-and-jerry-lee-lewis-79638/4/
