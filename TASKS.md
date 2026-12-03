@@ -2,6 +2,9 @@
 
 One task per run, top to bottom. Mark done `[x]` with a one-line note and PR link.
 
+## [x] DTM-APP-1: Stats inside the Duck and Rabbit phone app (Duck, Dec 3)
+Done: `admin/app-feed.php` gives the Stats numbers (followers, totals, 48-hour line, videos newest first) as read-only JSON to the D&R app with a key made on Stats > "Duck and Rabbit app".
+
 ## [x] DTM-ADMIN-1: Admin area with a "Pull latest" button that works over plain HTTP
 Done: `/admin/` with first-run setup (deploy key as proof), password login with per-IP throttle, forgot-password email,
 Google sign-in that turns on by itself under https, account page with sign-out, and a CSRF-protected Pull latest button
