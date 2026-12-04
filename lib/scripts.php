@@ -166,23 +166,42 @@ function dtm_row_is_seed(array $s, string $key): bool {
 }
 
 // A script still counts as unedited if only trailing whitespace changed (saving the admin form can drop the final newline).
-function dtm_body_matches(string $body, array $old): bool {
-  return in_array(sha1($body), $old, true) || in_array(sha1(rtrim($body) . "\n"), $old, true);
+// Dec 4 (Duck: "why do i have to update to latest after pulling latest, thats annoying"): also compare a normalized copy
+// (Windows line endings, trailing spaces and blank lines ignored, since the browser form adds \r\n) against every older
+// version in git (lib/seed/old-versions.json, made by tools/seed-hashes.py). So a copy Duck hasn't touched since
+// Claude's last version updates by itself on Pull latest; only real edits of his are kept and need the button.
+function dtm_body_norm(string $t): string {
+  $t = str_replace(["\r\n", "\r"], "\n", $t);
+  return implode("\n", array_filter(array_map('rtrim', explode("\n", $t)), fn($l) => trim($l) !== ''));
+}
+function dtm_seed_old_norm(string $key): array {
+  static $all = null;
+  $all ??= json_decode((string)@file_get_contents(__DIR__ . '/seed/old-versions.json'), true) ?: [];
+  return $all[$key] ?? [];
+}
+function dtm_seed_old_all(): array { // every seed with known older versions (exact hashes, normalized ones, or both)
+  $all = DTM_SEED_OLD;
+  foreach (array_keys(json_decode((string)@file_get_contents(__DIR__ . '/seed/old-versions.json'), true) ?: []) as $k) $all[$k] ??= [];
+  return $all;
+}
+function dtm_body_matches(string $body, array $old, string $key = ''): bool {
+  if (in_array(sha1($body), $old, true) || in_array(sha1(rtrim($body) . "\n"), $old, true)) return true;
+  return $key !== '' && in_array(sha1(dtm_body_norm($body)), dtm_seed_old_norm($key), true);
 }
 
 function dtm_upgrade_seeds(): void {
   $list = dtm_json_read('scripts.json');
   $need = false;
   foreach ($list as $s) {
-    foreach (DTM_SEED_OLD as $key => $old) {
-      if (dtm_row_is_seed($s, $key) && dtm_body_matches((string)$s['body'], $old)) { $need = true; break 2; }
+    foreach (dtm_seed_old_all() as $key => $old) {
+      if (dtm_row_is_seed($s, $key) && dtm_body_matches((string)$s['body'], $old, $key)) { $need = true; break 2; }
     }
   }
   if (!$need) return;
   dtm_json_update('scripts.json', function ($list) {
     foreach ($list as &$s) {
-      foreach (DTM_SEED_OLD as $key => $old) {
-        if (!dtm_row_is_seed($s, $key) || !dtm_body_matches((string)$s['body'], $old)) continue;
+      foreach (dtm_seed_old_all() as $key => $old) {
+        if (!dtm_row_is_seed($s, $key) || !dtm_body_matches((string)$s['body'], $old, $key)) continue;
         $body = (string)@file_get_contents(__DIR__ . "/seed/$key.txt");
         if ($body !== '') { $s['body'] = $body; $s['updated'] = date('c'); }
         if (in_array((string)($s['subtitle'] ?? ''), DTM_SEED_OLD_SUBTITLES[$key] ?? [], true)) $s['subtitle'] = DTM_SEEDS[$key][2];
