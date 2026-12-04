@@ -163,7 +163,7 @@ function dtm_an_fetch_youtube(string $key): array {
       $st = $it['statistics'] ?? [];
       $posts[] = ['platform' => 'youtube', 'id' => (string)$it['id'], 'title' => (string)($it['snippet']['title'] ?? ''),
         'url' => ($sec > 0 && $sec <= 180 ? 'https://youtube.com/shorts/' : 'https://youtu.be/') . $it['id'],
-        'published' => substr((string)($it['snippet']['publishedAt'] ?? ''), 0, 10), 'seconds' => $sec,
+        'published' => (string)($it['snippet']['publishedAt'] ?? ''), 'seconds' => $sec,
         'views' => isset($st['viewCount']) ? (int)$st['viewCount'] : null, 'likes' => isset($st['likeCount']) ? (int)$st['likeCount'] : null,
         'comments' => isset($st['commentCount']) ? (int)$st['commentCount'] : null, 'shares' => null, 'seen' => time(),
         'thumb' => (string)($it['snippet']['thumbnails']['high']['url'] ?? $it['snippet']['thumbnails']['medium']['url'] ?? '')];
@@ -253,7 +253,7 @@ function dtm_an_fetch_meta(string $token, array &$errors): array {
         $url = (string)($v['permalink_url'] ?? '');
         if ($url !== '' && $url[0] === '/') $url = 'https://www.facebook.com' . $url;
         $posts[] = ['platform' => 'facebook', 'id' => $id, 'title' => mb_substr($title, 0, 140), 'url' => $url,
-          'published' => substr((string)($v['created_time'] ?? ''), 0, 10),
+          'published' => (string)($v['created_time'] ?? ''),
           'views' => dtm_an_fb_views($pageId, (string)($v['post_id'] ?? ''), $id, $token),
           'likes' => isset($v['likes']['summary']['total_count']) ? (int)$v['likes']['summary']['total_count'] : null,
           'comments' => isset($v['comments']['summary']['total_count']) ? (int)$v['comments']['summary']['total_count'] : null,
@@ -274,7 +274,7 @@ function dtm_an_fetch_meta(string $token, array &$errors): array {
       foreach ($r['data'] ?? [] as $m) {
         $id = (string)$m['id'];
         $posts[] = ['platform' => 'instagram', 'id' => $id, 'title' => mb_substr(trim((string)($m['caption'] ?? '')), 0, 140), 'url' => (string)($m['permalink'] ?? ''),
-          'published' => substr((string)($m['timestamp'] ?? ''), 0, 10), 'seen' => time(),
+          'published' => (string)($m['timestamp'] ?? ''), 'seen' => time(),
           'thumb' => (string)($m['thumbnail_url'] ?? ''),
           'views' => dtm_an_meta_insight($id, ['views', 'plays', 'impressions'], $token),
           'likes' => isset($m['like_count']) ? (int)$m['like_count'] : null, 'comments' => isset($m['comments_count']) ? (int)$m['comments_count'] : null,
@@ -773,4 +773,25 @@ function dtm_an_thumb(array $groupPosts): array {
   }
   $sec = 0; foreach ($groupPosts as $p) $sec = max($sec, (int)($p['seconds'] ?? 0));
   return ['url' => '', 'short' => $sec > 0 && $sec <= 180];
+}
+
+// When each post actually went live (Dec 4, Duck: the GTA #1 Short showed 3rd, under older videos). YouTube's
+// publishedAt for a scheduled video is when it was uploaded, not when it went public, so a Short scheduled on Dec 1
+// that went public later sorted as Dec 1. A public-only API can't see a video until it goes live, so the first
+// hourly check that has a post is when it went live (to the hour). Only trusted when the post is missing from the
+// oldest hourly check (otherwise it was already up before tracking began). Returns post key => timestamp.
+function dtm_an_live_times(array $posts): array {
+  static $h = null; $h ??= dtm_json_read('analytics-hourly.json');
+  $pts = $h; usort($pts, fn($a, $b) => ($a['t'] ?? 0) <=> ($b['t'] ?? 0));
+  $first = [];
+  foreach ($pts as $pt) foreach (array_keys($pt['v'] ?? []) as $k) if (!isset($first[$k])) $first[$k] = (int)$pt['t'];
+  $oldest = $pts ? array_keys($pts[0]['v'] ?? []) : [];
+  $oldest = array_flip($oldest);
+  $out = [];
+  foreach ($posts as $k => $p) {
+    $pub = !empty($p['published']) ? (int)strtotime((string)$p['published']) : 0;
+    $seen = (isset($first[$k]) && !isset($oldest[$k])) ? $first[$k] : 0;
+    $out[$k] = max($pub, $seen);
+  }
+  return $out;
 }

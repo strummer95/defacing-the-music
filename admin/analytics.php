@@ -310,7 +310,8 @@ dtm_page_start('Stats', $user, true);
     $isYt = fn($g) => ($posts[$g]['platform'] ?? '') === 'youtube';
     $cards = array_filter($rows, fn($r, $g) => $isYt($g), ARRAY_FILTER_USE_BOTH);
     $loose = array_filter($rows, fn($r, $g) => !$isYt($g), ARRAY_FILTER_USE_BOTH);
-    uksort($cards, fn($a, $b) => strcmp((string)($posts[$b]['published'] ?? ''), (string)($posts[$a]['published'] ?? '')));
+    $live = dtm_an_live_times($posts); // when each one actually went public (scheduled uploads count from then)
+    uksort($cards, fn($a, $b) => ($live[$b] ?? 0) <=> ($live[$a] ?? 0));
     $ytChoices = array_filter($choices, fn($l, $cg) => $isYt($cg), ARRAY_FILTER_USE_BOTH); ?>
   <div class="an-cards">
     <?php foreach ($cards as $g => $r): $th = dtm_an_thumb($r['posts']); ?>
@@ -318,7 +319,7 @@ dtm_page_start('Stats', $user, true);
       <span class="an-thumb"><?php if ($th['url']): ?><img src="<?= h($th['url']) ?>" alt="" loading="lazy" referrerpolicy="no-referrer"><?php else: ?><i><?= h(implode(' ', array_unique(array_map(fn($p) => DTM_AN_PLATFORMS[$p['platform']] ?? '', $r['posts'])))) ?></i><?php endif; ?></span>
       <b class="an-views"><?= $fmt($r['views']) ?> <small>views</small></b>
       <span class="an-ctitle"><?= h(mb_strimwidth((string)($posts[$g]['title'] ?? '') ?: '(no title)', 0, 60, '…')) ?></span>
-      <span class="small"><?php $pd = (string)($posts[$g]['published'] ?? ''); ?><?= $pd !== '' ? h(date('M j', strtotime($pd))) : '' ?><?php $also = array_unique(array_filter(array_map(fn($p) => $p['platform'] === 'youtube' ? '' : ['facebook' => 'FB', 'instagram' => 'IG', 'tiktok' => 'TT', 'spotify' => 'Spotify', 'apple' => 'Apple'][$p['platform']] ?? '', $r['posts']))); ?><?= $also ? ' · +' . h(implode(' ', $also)) : '' ?></span>
+      <span class="small"><?= !empty($live[$g]) ? h(date('M j', $live[$g])) : '' ?><?php $also = array_unique(array_filter(array_map(fn($p) => $p['platform'] === 'youtube' ? '' : ['facebook' => 'FB', 'instagram' => 'IG', 'tiktok' => 'TT', 'spotify' => 'Spotify', 'apple' => 'Apple'][$p['platform']] ?? '', $r['posts']))); ?><?= $also ? ' · +' . h(implode(' ', $also)) : '' ?></span>
     </a>
     <?php endforeach; ?>
   </div>

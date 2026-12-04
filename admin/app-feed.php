@@ -51,17 +51,18 @@ foreach ($posts as $k => $p) {
   $r['lead'] = $lead['platform'] ?? '';
   unset($r);
 }
+$live = dtm_an_live_times($posts); // when each went public (Dec 4: a scheduled Short sorted by its upload day)
 $videos = [];
 foreach ($rows as $g => $r) {
   if (($r['lead'] ?? '') !== 'youtube') continue;                 // one card per YouTube video, like Stats
   $th = dtm_an_thumb($r['posts']);
   $last48 = 0; $has48 = false;
   foreach (array_keys($r['posts']) as $k) { $a = dtm_an_views_at($k, $now); $b = dtm_an_views_at($k, $now - 48 * 3600); if ($a !== null && $b !== null) { $last48 += $a - $b; $has48 = true; } }
-  $videos[] = ['title' => trim(preg_replace('/\s+/', ' ', $r['title'])), 'published' => (string)$r['published'], 'thumb' => $th['url'], 'short' => $th['short'],
+  $videos[] = ['title' => trim(preg_replace('/\s+/', ' ', $r['title'])), 'published' => !empty($live[$g]) ? date('c', $live[$g]) : (string)$r['published'], 'thumb' => $th['url'], 'short' => $th['short'],
     'views' => $r['views'], 'likes' => $r['likes'], 'comments' => $r['comments'], 'shares' => $r['shares'], 'last48' => $has48 ? $last48 : null,
     'on' => array_values(array_unique(array_map(fn($p) => DTM_AN_PLATFORMS[$p['platform'] ?? ''] ?? '', $r['posts'])))];
 }
-usort($videos, fn($a, $b) => strcmp($b['published'], $a['published']));
+usort($videos, fn($a, $b) => (int)strtotime($b['published']) <=> (int)strtotime($a['published'])); // newest release first
 
 echo json_encode(['ok' => true, 'app' => 'dtm', 'updated' => (int)($st['fetched'] ?? 0),
   'errors' => array_map(fn($pl, $e) => (DTM_AN_PLATFORMS[$pl] ?? $pl) . ': ' . $e, array_keys($st['errors'] ?? []), array_values($st['errors'] ?? [])),
