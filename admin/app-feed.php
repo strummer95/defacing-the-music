@@ -21,7 +21,11 @@ if ($want === '' || $got === '' || !hash_equals($want, hash('sha256', $got))) {
   http_response_code(403);
   exit(json_encode(['ok' => false, 'error' => $want === '' ? 'No app key made in Defacing the Music yet.' : 'Wrong key.']));
 }
-try { if (dtm_an_refresh_due()) dtm_an_refresh(); } catch (Throwable $e) { /* show what we have */ }
+// Answer with what Stats already has, then refresh after the answer is sent, so the
+// phone never waits on YouTube/Meta/TikTok (that wait read as "nothing happens", Dec 4).
+// Only a site that has never fetched refreshes first.
+$refreshAfter = false;
+try { if (dtm_an_refresh_due()) { if ((int)(dtm_an_state()['fetched'] ?? 0) === 0) dtm_an_refresh(); else $refreshAfter = true; } } catch (Throwable $e) { /* show what we have */ }
 
 $st = dtm_an_state();
 $latest = dtm_an_latest();
@@ -64,6 +68,14 @@ foreach ($rows as $g => $r) {
 }
 usort($videos, fn($a, $b) => (int)strtotime($b['published']) <=> (int)strtotime($a['published'])); // newest release first
 
-echo json_encode(['ok' => true, 'app' => 'dtm', 'updated' => (int)($st['fetched'] ?? 0),
+$out = json_encode(['ok' => true, 'app' => 'dtm', 'updated' => (int)($st['fetched'] ?? 0),
   'errors' => array_map(fn($pl, $e) => (DTM_AN_PLATFORMS[$pl] ?? $pl) . ': ' . $e, array_keys($st['errors'] ?? []), array_values($st['errors'] ?? [])),
   'totals' => $tot, 'followers' => $followers, 'hourly' => $hourly, 'videos' => array_slice($videos, 0, 40)], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+header('Content-Length: ' . strlen($out));
+header('Connection: close');
+echo $out;
+if ($refreshAfter && function_exists('fastcgi_finish_request')) {
+  fastcgi_finish_request();
+  @set_time_limit(120);
+  try { dtm_an_refresh(); } catch (Throwable $e) { error_log('dtm app-feed refresh: ' . $e->getMessage()); }
+}
