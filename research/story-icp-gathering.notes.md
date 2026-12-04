@@ -208,3 +208,6 @@ Dec 1: Duck cut the overdose/deaths beat ("not needed"). Also fixed "a town you 
 - Dec 3: Duck picked Option A: 2006 mud pit and Shaggy's golf cart shortened (Jugga-dad stays).
 - Dec 3: also cut (Duck picked 3, 5, 6): sheriff quote on Hogrock ending, the 69-cent inflation line, the 'pulled their programs' line.
 - Dec 4: Toledo quote extended to Shaggy's full damage list, "Spray paint, stickers, vandalized…" (Spin p2), so the Peoria "banned all stickers" line is set up.
+
+## Dec 4 (Duck's cold open: list of names, ICP revealed last)
+- Names in the cold open, each paid off in the episode: Charlie Sheen, Tila Tequila, Vanilla Ice (already in), Gallagher (already in), Screech (Dustin Diamond, a 2011 host with Flavor Flav; line added after the Sheen Faygo catch), DMX (booked for 2012 with The Game, no-show, A.V. Club, Nathan Rabin, Aug 14 2012; line added before the thief). DMX is named because he was on the lineup; the episode says plainly he never showed.
