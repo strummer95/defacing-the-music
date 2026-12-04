@@ -371,7 +371,13 @@ function dtm_script_html(string $body): string {
     $t = trim($line);
     if ($t === '') { $out[] = '<div class="gap"></div>'; continue; }
     if (str_starts_with($t, '## ')) { $out[] = '<h2>' . h(substr($t, 3)) . '</h2>'; continue; }
-    $html = preg_replace('/\[([^\]\n]{1,300})\]/', '<span class="cue">[$1]</span>', h($t));
+    // Quotes get a light tint so real quotes stand out while reading (Duck, Dec 4); cues stay yellow and untinted.
+    $parts = preg_split('/(\[[^\]\n]{1,300}\])/', $t, -1, PREG_SPLIT_DELIM_CAPTURE);
+    $html = '';
+    foreach ($parts as $i => $part) {
+      if ($i % 2 === 1) { $html .= '<span class="cue">' . h($part) . '</span>'; continue; }
+      $html .= preg_replace('/(&quot;|“)(.+?)(&quot;|”)/u', '<span class="q">$1$2$3</span>', h($part));
+    }
     $out[] = '<p>' . $html . '</p>';
   }
   return implode("\n", $out);

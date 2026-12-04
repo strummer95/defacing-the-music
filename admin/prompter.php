@@ -32,6 +32,7 @@ body{font-family:'Archivo',system-ui,sans-serif;-webkit-font-smoothing:antialias
 #script .gap{height:.4em}
 #script h2{margin:1.4em 0 .5em;font-size:.55em;letter-spacing:.12em;text-transform:uppercase;color:#5a5a5a;font-weight:700}
 #script .cue{color:#FFD21F}
+#script .q{color:#bcdcff}
 #mirror-flag{display:none}
 body.mirror #script{transform:scaleX(-1)}
 /* reading line */
