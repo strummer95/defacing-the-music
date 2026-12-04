@@ -73,12 +73,10 @@ $canon = $ep ? dtm_episode_page_url((string)$ep['number']) : 'https://defacingth
   <?php if ($ytId !== ''): ?>
   <div class="video credits-video"><iframe src="https://www.youtube-nocookie.com/embed/<?= h($ytId) ?>" title="Defacing the Music, Episode <?= h($ep['number']) ?>: <?= h($title) ?>" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
   <?php endif; ?>
-  <?php if ($ytId === '' || dtm_safe_url($ep['spotify'])): ?>
   <p class="credits-watch">
-    <?php if ($ytId === '' && dtm_safe_url($ep['youtube'])): ?><a class="btn sm" href="<?= h($ep['youtube']) ?>" target="_blank" rel="noopener">Watch on YouTube</a><?php endif; ?>
+    <?php if (dtm_safe_url($ep['youtube'])): ?><a class="btn sm" href="<?= h($ep['youtube']) ?>" target="_blank" rel="noopener">Watch on YouTube</a><?php endif; ?>
     <?php if (dtm_safe_url($ep['spotify'])): ?><a class="btn sm ghost" href="<?= h($ep['spotify']) ?>" target="_blank" rel="noopener">Listen on Spotify</a><?php endif; ?>
   </p>
-  <?php endif; ?>
   <?php endif; ?>
 
   <section class="credit-card">
