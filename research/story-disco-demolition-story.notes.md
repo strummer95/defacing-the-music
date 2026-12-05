@@ -1,3 +1,4 @@
 
 - Eddie Gaedel (added Dec 5 at Duck's request): signed by Veeck as a publicity stunt, Aug 19, 1951, St. Louis Browns, number 1/8, ordered not to swing, walked on four pitches. Wikipedia, "Eddie Gaedel": https://en.wikipedia.org/wiki/Eddie_Gaedel
 - Gaedel rifle warning (Dec 5): Wikipedia "Eddie Gaedel" (via Wikiwand): Veeck warned Gaedel he "would be standing on the roof of the stadium with a rifle prepared to kill Gaedel" if he looked like he would swing; Veeck's own account (Veeck as in Wreck), so script says "the way Veeck told it." https://wikiwand.com/en/articles/Eddie_Gaedel . SABR bio confirms 1/8 and the contract voided by AL president Will Harridge: https://sabr.org/bioproj/person/eddie-gaedel/
+- Harry Caray (Dec 5): White Sox broadcaster 1971 to 1981, then the Cubs from 1982 (Wikipedia, "Harry Caray").
