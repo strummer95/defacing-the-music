@@ -11,6 +11,7 @@ const DTM_SEEDS = [
   'episode-03' => ['3', 'Due To a Possible Rabies Infection', 'Who Let That Guy Bring a Bat?'],
   // Library scripts: no episode number until Duck makes them an episode.
   'story-disco-demolition'      => ['', 'Due To Excessive Disco', 'Who Let a DJ Blow Up Center Field?'],
+  'story-disco-demolition-story' => ['', 'Due To Excessive Disco (story version)', 'Who Let a DJ Blow Up Center Field?'], // Duck, Dec 5: told as a read-through story
   'story-dmb-bus'               => ['', 'Due To a Septic Tank Over the River', 'Who Let the Bus Driver Find the Bridge?'],
   'story-fyre-festival'         => ['', 'Due To a Cheese Sandwich', 'Who Sold Them Paradise?'],
   'story-milli-vanilli'         => ['', 'Due To a Skipping Track', 'Who Let the Tape Run?'],
@@ -25,6 +26,7 @@ const DTM_SEEDS = [
   'story-rammstein'             => ['', 'Due To Excessive Pyrotechnics', 'Who Let Rammstein Into Massachusetts?'],
   'story-napster'               => ['', 'Due To Unauthorized Downloading', 'Who Brought Lars Ulrich the Boxes?'],
   'story-studio-54'             => ['', 'Due To a Strict Door Policy', 'Who Kept Chic Out of Studio 54?'],
+  'story-studio-54-story' => ['', 'Due To a Strict Door Policy (story version)', 'Who Kept Chic Out of Studio 54?'], // Duck, Dec 5: told as a read-through story
   // Duck, Nov 30: "draft up both those episodes" (land as Drafts)
   'story-klf-burn'              => ['', 'Due To a Small Fire', 'Who Gave the KLF a Million Pounds?'],
   'story-27-club'               => ['', 'Due To a Statistical Anomaly', 'Who Started the 27 Club?'],
@@ -125,7 +127,7 @@ const DTM_SEED_KINDS = [
 const DTM_SEED_IDEA = []; // Nov 27: MJ, Rammstein, Napster, Studio 54 and ICP became full scripts
 const DTM_SEED_READY = ['ft-ozzy-bathead-bourbon', 'otr-live-tv-disasters', 'otr-ashlee-simpson-snl', 'otr-madonna-cape', 'otr-janet-super-bowl', 'otr-backstage-demands', 'otr-vol-1', 'otr-vol-2', 'otr-dave-matthews-bus', 'otr-sabbath-stonehenge', 'otr-hendrix-monkees', 'otr-fake-fleetwood-mac', 'otr-iggy-rider', 'otr-foo-fighters-rider', 'ft-gta6-content-id', 'ft-kiss-macys-parade']; // GTA 6 one is up first (Duck, Nov 24)
 // Fresh Tracks picks land as drafts (Duck, Nov 23: "just put them in fresh tracks and drafts").
-const DTM_SEED_DRAFT = ['story-jerry-lee-graceland-bullets', 'ft-youtube-warner', 'ft-coachella-walmart', 'ft-goo-goo-dolls-halftime', 'ft-gta6-number-one', 'story-klf-burn', 'story-27-club', 'ft-stubhub-phantom-concert', 'ft-slayer-forum-seats', 'ft-ye-band-room-opera', 'ft-gta-songs-expire'];
+const DTM_SEED_DRAFT = ['story-disco-demolition-story', 'story-studio-54-story', 'story-jerry-lee-graceland-bullets', 'ft-youtube-warner', 'ft-coachella-walmart', 'ft-goo-goo-dolls-halftime', 'ft-gta6-number-one', 'story-klf-burn', 'story-27-club', 'ft-stubhub-phantom-concert', 'ft-slayer-forum-seats', 'ft-ye-band-room-opera', 'ft-gta-songs-expire'];
 const DTM_SEED_DATES = ['ft-ozzy-bathead-bourbon' => '2026-12-01', 'ft-youtube-warner' => '2026-11-23', 'ft-coachella-walmart' => '2026-11-24', 'ft-goo-goo-dolls-halftime' => '2026-11-26', 'ft-gta6-number-one' => '2026-11-29', 'ft-stubhub-phantom-concert' => '2026-11-15', 'ft-slayer-forum-seats' => '2026-11-14', 'ft-ye-band-room-opera' => '2026-11-11', 'ft-gta-songs-expire' => '2026-11-20', 'ft-gta6-content-id' => '2026-11-22', 'ft-kiss-macys-parade' => '2026-11-26']; // "happened on" for dated seeds
 
 // Earlier shipped titles. When an unedited seed is upgraded and its title is still one of these, it gets the new one.
