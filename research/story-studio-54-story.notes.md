@@ -1,0 +1,2 @@
+
+- Moon and spoon (added Dec 5 at Duck's request): WindowsWear, "Brooklyn Museum Revisits the Legacy of Studio 54: Take a Look Inside": the moon and spoon fly in from the left and right wings and meet at center stage several times a night; "The spoon would then twinkle and a line of lights would zip up the moon's nose, referring to the use of cocaine." https://www.windowswear.com/brooklyn-museum-revisits-the-legacy-of-studio-54/
