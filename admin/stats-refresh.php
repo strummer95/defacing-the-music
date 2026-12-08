@@ -9,7 +9,13 @@ dtm_check_csrf();
 session_write_close();
 ignore_user_abort(true);
 $before = (int)(dtm_an_state()['fetched'] ?? 0);
-$errors = dtm_an_refresh(false);
+// Refresh button (force=1, Dec 8): fetch the counts now, answer, then do the slow YouTube detail after the answer is
+// sent, so the button never hangs past the host's time limit.
+$force = !empty($_POST['force']);
+$late = $force && function_exists('fastcgi_finish_request');
+$metaDue = $force || time() - (int)(dtm_an_state()['meta_at'] ?? 0) >= DTM_AN_META_EVERY;
+$errors = dtm_an_refresh($force, !$late);
 try { require_once __DIR__ . '/../lib/episodes.php'; dtm_episodes_autopublish(); } catch (Throwable $t) {}
 $after = (int)(dtm_an_state()['fetched'] ?? 0);
 echo json_encode(['ok' => true, 'fetched' => $after > $before, 'problems' => array_keys($errors)]), "\n";
+if ($late && $metaDue) { fastcgi_finish_request(); dtm_an_refresh_slow(); }

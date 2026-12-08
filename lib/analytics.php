@@ -298,7 +298,9 @@ function dtm_an_refresh_due(): bool {
   return time() - (int)(dtm_an_state()['fetched'] ?? 0) >= DTM_AN_REFRESH_EVERY;
 }
 
-function dtm_an_refresh(bool $force = false): array {
+// $slow = false skips the slow YouTube Analytics detail and daily history (about 80 requests); the caller runs
+// dtm_an_refresh_slow() after it has answered (Dec 8: Refresh sat on "Fetching..." until the host gave up).
+function dtm_an_refresh(bool $force = false, bool $slow = true): array {
   $cfg = dtm_an_cfg();
   if ($cfg['yt'] === '' && $cfg['meta'] === '' && $cfg['tt_refresh'] === '') return [];
   $st = dtm_an_state();
@@ -326,12 +328,17 @@ function dtm_an_refresh(bool $force = false): array {
     try { [$p, $f] = dtm_an_fetch_tiktok(); dtm_an_store($today, $p, $f); }
     catch (RuntimeException $e) { $errors['tiktok'] = $e->getMessage(); }
   }
-  if ($metaDue) { try { dtm_an_fetch_history(); } catch (Throwable $e) { /* the daily chart falls back to snapshots */ } }
-  if ($metaDue) { try { dtm_an_fetch_yt_deep(); } catch (Throwable $e) { /* detail for Claude only; Stats works without it */ } }
+  if ($metaDue && $slow) dtm_an_refresh_slow();
   dtm_json_update('analytics-state.json', fn($s) => ['fetched' => time(), 'errors' => $errors] + ($metaDue ? ['meta_at' => time()] : []) + $s);
   dtm_an_record_hour();
   flock($lock, LOCK_UN); fclose($lock);
   return $errors;
+}
+
+function dtm_an_refresh_slow(): void {
+  @set_time_limit(180);
+  try { dtm_an_fetch_history(); } catch (Throwable $e) { /* the daily chart falls back to snapshots */ }
+  try { dtm_an_fetch_yt_deep(); } catch (Throwable $e) { /* detail for Claude only; Stats works without it */ }
 }
 
 // ---------- import (TikTok, or any platform as a fallback) ----------
