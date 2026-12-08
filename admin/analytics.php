@@ -228,7 +228,7 @@ dtm_page_start('Stats', $user, true);
 <section class="admin-card an">
   <div class="an-head"><h1 class="metal">Stats</h1>
     <span class="small an-when"><?= !empty($state['fetched']) ? 'Updated ' . h(date('M j, g:ia', (int)$state['fetched'])) : 'Not fetched yet' ?></span>
-    <form method="post" action="<?= h($q([])) ?>" class="an-refresh"><?= dtm_csrf_field() ?><input type="hidden" name="action" value="refresh"><button class="an-btn" onclick="this.disabled=true;this.textContent='Fetching...';this.form.submit()">Refresh</button></form>
+    <form method="post" action="<?= h($q([])) ?>" class="an-refresh"><?= dtm_csrf_field() ?><input type="hidden" name="action" value="refresh"><button class="an-btn" id="an-refresh">Refresh</button></form>
   </div>
   <?php if (isset($_GET['saved'])): ?><p class="notice ok bang" role="status"><?= $_GET['saved'] === 'yt' ? 'YouTube key saved. Hit Refresh.' : 'Meta token saved' . (($_GET['page'] ?? '') !== '' ? ' (Page: ' . h((string)$_GET['page']) . ')' : '') . '. Hit Refresh.' ?></p><?php endif; ?>
   <?php if (($_GET['saved'] ?? '') === 'meta' && (int)($_GET['expires'] ?? 0) > 0): ?><p class="notice err bang" role="alert">Heads up: that token stops working <?= h(date('M j, g:ia', (int)$_GET['expires'])) ?>. To make a permanent one: open Meta's Access Token Debugger, paste your token from Graph API Explorer, click Debug, then "Extend Access Token" at the bottom, and paste that new one here.</p><?php endif; ?>
@@ -489,6 +489,19 @@ dtm_page_start('Stats', $user, true);
 </script>
 <?php endif; ?>
 <script>
+// Refresh (Dec 8): fetch in the background and reload when it's done, instead of a page post that could hang on
+// "Fetching..." until the host timed out. Falls back to the plain form post if the request fails.
+(() => {
+  const b = document.getElementById('an-refresh'); if (!b) return;
+  b.addEventListener('click', e => {
+    e.preventDefault(); b.disabled = true; b.textContent = 'Fetching...';
+    const fd = new FormData(); fd.append('csrf', <?= json_encode(dtm_csrf()) ?>); fd.append('force', '1');
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 90000);
+    fetch('stats-refresh.php', {method: 'POST', body: fd, credentials: 'same-origin', signal: ctl.signal}).then(r => r.json()).then(j => {
+      clearTimeout(t); const u = new URL(location.href); u.searchParams.set('refreshed', !j.fetched ? 'busy' : (j.problems && j.problems.length ? 'some' : '1')); location.href = u.toString();
+    }).catch(() => { clearTimeout(t); b.disabled = false; b.textContent = 'Refresh (try again)'; });
+  });
+})();
 // Click a column header to sort the By video table.
 document.querySelectorAll('.an-sort th').forEach((th, i) => th.addEventListener('click', () => {
   const tb = th.closest('table').tBodies[0], num = th.dataset.k === 'n', asc = th.dataset.dir !== 'asc';
