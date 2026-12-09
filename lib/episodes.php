@@ -124,6 +124,65 @@ function dtm_save_episode(array $in, string $id): array {
   return [true, null, $id];
 }
 
+// Drag to plan (Duck, Dec 9: "click and hold to drag a episode somewhere else on the list as far as which episode
+// number it is"). $keys is the Planned list top to bottom after a drag: "e:<episode id>" for an existing unpublished
+// episode, "s:<script id>" for a Ready/Draft script dragged in. Published episodes never move. Planned episodes get
+// the numbers right after the highest published one, in this order; unpublished episodes left out of the list are
+// unmarked (their script goes back to Ready/Drafts). Returns how many are planned.
+function dtm_plan_episodes(array $keys): int {
+  $eps = dtm_episodes();
+  $base = -1; $byEp = [];
+  foreach ($eps as $e) {
+    $byEp[$e['id']] = $e;
+    if (($e['status'] ?? '') === 'published' && is_numeric($e['number'])) $base = max($base, (int)$e['number']);
+  }
+  $plan = []; $seen = [];
+  foreach ($keys as $k) {
+    $k = (string)$k; if (isset($seen[$k])) continue; $seen[$k] = 1;
+    if (str_starts_with($k, 'e:') && isset($byEp[substr($k, 2)]) && ($byEp[substr($k, 2)]['status'] ?? '') !== 'published') $plan[] = ['e', substr($k, 2)];
+    elseif (str_starts_with($k, 's:') && ($sc = dtm_script(substr($k, 2))) && $sc['kind'] === 'episode' && (string)$sc['episode'] === '') $plan[] = ['s', $sc];
+  }
+  $num = []; $n = $base;
+  foreach ($plan as $i => $pl) $num[$i] = (string)(++$n);
+  $scriptNums = [];
+  dtm_json_update('episodes.json', function ($l) use ($plan, $num, &$scriptNums) {
+    $pos = []; foreach ($plan as $i => $pl) if ($pl[0] === 'e') $pos[$pl[1]] = $i;
+    $out = [];
+    foreach ($l as $e) {
+      if (($e['status'] ?? '') === 'published') { $out[] = $e; continue; }
+      if (!isset($pos[$e['id']])) { if (($e['script_id'] ?? '') !== '') $scriptNums[$e['script_id']] = ''; continue; }
+      $e['number'] = $num[$pos[$e['id']]]; $e['updated'] = date('c');
+      if (($e['script_id'] ?? '') !== '') $scriptNums[$e['script_id']] = $e['number'];
+      $out[] = $e;
+    }
+    foreach ($plan as $i => $pl) if ($pl[0] === 's') {
+      $s = $pl[1];
+      $out[] = ['id' => bin2hex(random_bytes(6)), 'number' => $num[$i], 'title' => $s['title'], 'subtitle' => $s['subtitle'] ?? '', 'status' => 'planned',
+        'date' => '', 'youtube' => '', 'spotify' => '', 'script_id' => $s['id'], 'notes' => '', 'updated' => date('c')];
+      $scriptNums[$s['id']] = $num[$i];
+    }
+    return $out;
+  });
+  if ($scriptNums) dtm_json_update('scripts.json', function ($l) use ($scriptNums) {
+    foreach ($l as &$s) if (array_key_exists($s['id'], $scriptNums)) { $s['episode'] = $scriptNums[$s['id']]; $s['updated'] = date('c'); }
+    return $l;
+  });
+  return count($plan);
+}
+
+// One-time (Duck, Dec 9: "unmark them as episodes, keep faygo as planned"): every planned, unpublished episode except
+// Ep 4 (ICP, "Due To Excessive Faygo") goes back to unnumbered. Recorded ones are left alone.
+function dtm_episodes_unplan_dec9(): void {
+  if (!empty(dtm_json_read('episodes-migrations.json')['unplan_dec9'])) return;
+  try { dtm_json_update('episodes-migrations.json', fn($m) => ['unplan_dec9' => date('c')] + $m); } catch (Throwable $t) { return; }
+  $keep = [];
+  foreach (dtm_episodes() as $e) {
+    if (($e['status'] ?? '') === 'published') continue;
+    if ((string)$e['number'] === '4' || ($e['status'] ?? '') === 'recorded') $keep[] = 'e:' . $e['id'];
+  }
+  dtm_plan_episodes($keep);
+}
+
 // Deleting an episode puts its script back in the library; the script itself is kept.
 function dtm_delete_episode(string $id): void {
   $ep = dtm_episode($id);

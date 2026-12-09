@@ -446,3 +446,13 @@ body.admin form.an-pod{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;al
 body.admin form.an-pod>*{margin:0;width:auto}
 body.admin form.an-pod input{max-width:110px}
 body.admin form.an-pod select[name=ep]{max-width:min(360px,100%)}
+
+/* Drag to plan on Episodes (Dec 9) */
+body.admin .board.sortable li[data-key]{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.admin .board.sortable{min-height:40px}
+body.admin .board.sortable .empty-li{display:block;padding:10px 0;color:#8a8478;border-bottom:0}
+body.admin .board.sortable li.dragging{position:fixed;z-index:1000;background:var(--paper,#F6F3EC);box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none;cursor:grabbing;padding-left:6px;padding-right:6px;opacity:.95}
+body.admin .board.sortable li.drop-ph{display:block;border:2px dashed #FFB547;border-radius:4px;background:rgba(255,181,71,.12);padding:0}
+body.admin.plan-dragging,body.plan-dragging{cursor:grabbing}
+body.plan-saving .board.sortable{opacity:.5;pointer-events:none}
+body.admin .plan-hint{margin:4px 0 0}

@@ -48,7 +48,10 @@ function dtm_board(string $which): array {
 function dtm_board_row(array $r): string {
   $s = $r['script']; $e = $r['episode'];
   $tag = $e ? 'EP ' . str_pad((string)$e['number'], 2, '0', STR_PAD_LEFT) : ($r['kind'] === 'episode' ? 'NO #' : strtoupper(DTM_SCRIPT_KINDS[$r['kind']] ?? 'Side'));
-  $o = '<li><span class="ep bang' . ($e ? '' : ' ep-side') . '">' . h($tag) . '</span>';
+  $key = '';
+  if ($e && ($e['status'] ?? '') !== 'published') $key = 'e:' . $e['id'];
+  elseif (!$e && $s && $r['kind'] === 'episode') $key = 's:' . $s['id'];
+  $o = '<li' . ($key !== '' ? ' data-key="' . h($key) . '"' : '') . '><span class="ep bang' . ($e ? '' : ' ep-side') . '">' . h($tag) . '</span>';
   $o .= '<span class="ttl"><span class="tline" title="' . h($r['title']) . '"><b>' . h($r['title']) . '</b></span>';
   $meta = [];
   if ($r['subtitle'] !== '') $meta[] = '<em class="sub">' . h($r['subtitle']) . '</em>';
@@ -85,7 +88,7 @@ function dtm_board_row(array $r): string {
   return $o . '</span></li>';
 }
 
-function dtm_board_html(array $groups, array $empty): string {
+function dtm_board_html(array $groups, array $empty, bool $sortable = false): string {
   $o = '';
   $order = DTM_BOARD_GROUPS;
   // Dec 3 (Duck): "ones that are done are out of the way", so Published goes at the bottom on both pages:
@@ -94,6 +97,11 @@ function dtm_board_html(array $groups, array $empty): string {
   foreach ($order as $k => $label) {
     if (!isset($empty[$k])) continue; // Side Stories have no Planned section
     $o .= '<h2 class="bang saved-h board-h">' . h($label) . ' <span class="small">(' . count($groups[$k]) . ')</span></h2>';
+    // Episodes page (Dec 9): Planned, Ready and Drafts are drag-and-drop lists, so an empty one is still a drop target.
+    if ($sortable && $k !== 'published') {
+      $o .= '<ul class="script-list board sortable" data-group="' . h($k) . '">' . ($groups[$k] ? implode('', array_map('dtm_board_row', $groups[$k])) : '<li class="empty-li small">' . h($empty[$k]) . '</li>') . '</ul>';
+      continue;
+    }
     if (!$groups[$k]) { $o .= '<p class="small">' . h($empty[$k]) . '</p>'; continue; }
     $o .= '<ul class="script-list board">' . implode('', array_map('dtm_board_row', $groups[$k])) . '</ul>';
   }
