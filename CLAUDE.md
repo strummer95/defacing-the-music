@@ -65,6 +65,7 @@ Duck: "That's the key thing for me that's going to make me want to do this and m
 - Every episode must be EITHER a story everybody knows told with new information, OR a story people don't really know.
 - Duck: "I want people to listen to an episode, and even if they know the story, get something new or fresh or interesting that then makes them want to listen to the other stories. Like, oh yeah, I knew Ozzy bit the head off a bat, but I wonder what else is with that story."
 - "New information" means deeper details: how it got handled, how it affected people's personal lives, how it really played out. The basic story alone is not enough.
+- **Famous name first, for now (Duck, Dec 9):** while the show is new, full episodes are a famous name (band, person or event people recognize) with a story they don't know, like Ozzy's dove. Unknown band + unknown story waits: "an unknown band with an unknown story can be episodes later... once we have enough familiar ones to spread around... like even the dollop has a ton of stuff u dont know... but once u like them enough, u just listen to whatever." Until then those go in B-Sides or get spaced out between familiar ones.
 - The show is NOT about things merely going wrong. Duck: "It's about crazy things or really funny parts of crazy stories." A story that's just "something went badly" (e.g. Dylan going electric) doesn't qualify unless there's something crazy or funny in it.
 
 ### Honesty and legends
