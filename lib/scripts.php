@@ -46,6 +46,9 @@ const DTM_SEEDS = [
   'otr-fake-fleetwood-mac' => ['', "B-Side: The Fake Fleetwood Mac", "Did a fake Fleetwood Mac really tour America?"],
   'otr-iggy-rider' => ['', "B-Side: Iggy Pop's Rider", "Does Iggy Pop have the craziest rider in rock?"],
   'otr-foo-fighters-rider' => ['', "B-Side: The Foo Fighters' Coloring Book", "Are crazy riders just rock stars being divas?"],
+  // Press Junkets From Hell (Duck, Dec 9).
+  'otr-brinsley-schwarz-hype' => ['', "B-Side: The Brinsley Schwarz Hype", "Can you fly the whole press to New York and buy a hit?"],
+  'otr-rihanna-777' => ['', "B-Side: Rihanna's 777 Tour", "What happens when 150 journalists get no quotes?"],
   // Full Off The Record episodes (Duck, Nov 23: 3 quick, direct stories per episode).
   'otr-vol-1' => ['', "B-Side: Candy, Blood and a Cow Tongue", "Brown M&M's, the KISS blood comic, Gene's tongue"],
   'otr-vol-2' => ['', "B-Side: Oz, Phil and the Parakeets", "Dark Side of the Rainbow, In the Air Tonight, Hendrix's parakeets"],
@@ -118,7 +121,7 @@ const DTM_SEED_OLD = [
 // Seeds that aren't main-show scripts: their type and starting status (everything else: main episode, Ready).
 const DTM_SEED_KINDS = [
   'otr-brown-mms' => 'otr', 'otr-hendrix-parakeets' => 'otr', 'otr-dark-side-rainbow' => 'otr', 'otr-kiss-blood-comic' => 'otr',
-  'otr-phil-collins-drowning' => 'otr', 'otr-gene-simmons-tongue' => 'otr', 'otr-ozzy-ants' => 'otr', 'otr-dave-matthews-bus' => 'otr', 'otr-sabbath-stonehenge' => 'otr', 'otr-hendrix-monkees' => 'otr', 'otr-fake-fleetwood-mac' => 'otr', 'otr-iggy-rider' => 'otr', 'otr-foo-fighters-rider' => 'otr',
+  'otr-phil-collins-drowning' => 'otr', 'otr-gene-simmons-tongue' => 'otr', 'otr-ozzy-ants' => 'otr', 'otr-dave-matthews-bus' => 'otr', 'otr-sabbath-stonehenge' => 'otr', 'otr-hendrix-monkees' => 'otr', 'otr-fake-fleetwood-mac' => 'otr', 'otr-iggy-rider' => 'otr', 'otr-foo-fighters-rider' => 'otr', 'otr-brinsley-schwarz-hype' => 'otr', 'otr-rihanna-777' => 'otr',
   'otr-vol-1' => 'otr', 'otr-vol-2' => 'otr', 'otr-backstage-demands' => 'otr', 'otr-ashlee-simpson-snl' => 'otr', 'otr-madonna-cape' => 'otr', 'otr-janet-super-bowl' => 'otr', 'otr-live-tv-disasters' => 'otr',
   'ft-stubhub-phantom-concert' => 'week', 'ft-slayer-forum-seats' => 'week', 'ft-ye-band-room-opera' => 'week', 'ft-gta-songs-expire' => 'week', 'ft-gta6-content-id' => 'week', 'ft-kiss-macys-parade' => 'week', 'ft-ozzy-bathead-bourbon' => 'week', 'ft-youtube-warner' => 'week', 'ft-coachella-walmart' => 'week', 'ft-goo-goo-dolls-halftime' => 'week', 'ft-gta6-number-one' => 'week',
 ];
@@ -127,7 +130,7 @@ const DTM_SEED_KINDS = [
 const DTM_SEED_IDEA = []; // Nov 27: MJ, Rammstein, Napster, Studio 54 and ICP became full scripts
 const DTM_SEED_READY = ['ft-ozzy-bathead-bourbon', 'otr-live-tv-disasters', 'otr-ashlee-simpson-snl', 'otr-madonna-cape', 'otr-janet-super-bowl', 'otr-backstage-demands', 'otr-vol-1', 'otr-vol-2', 'otr-dave-matthews-bus', 'otr-sabbath-stonehenge', 'otr-hendrix-monkees', 'otr-fake-fleetwood-mac', 'otr-iggy-rider', 'otr-foo-fighters-rider', 'ft-gta6-content-id', 'ft-kiss-macys-parade']; // GTA 6 one is up first (Duck, Nov 24)
 // Fresh Tracks picks land as drafts (Duck, Nov 23: "just put them in fresh tracks and drafts").
-const DTM_SEED_DRAFT = ['story-disco-demolition-story', 'story-studio-54-story', 'story-jerry-lee-graceland-bullets', 'ft-youtube-warner', 'ft-coachella-walmart', 'ft-goo-goo-dolls-halftime', 'ft-gta6-number-one', 'story-klf-burn', 'story-27-club', 'ft-stubhub-phantom-concert', 'ft-slayer-forum-seats', 'ft-ye-band-room-opera', 'ft-gta-songs-expire'];
+const DTM_SEED_DRAFT = ['otr-brinsley-schwarz-hype', 'otr-rihanna-777', 'story-disco-demolition-story', 'story-studio-54-story', 'story-jerry-lee-graceland-bullets', 'ft-youtube-warner', 'ft-coachella-walmart', 'ft-goo-goo-dolls-halftime', 'ft-gta6-number-one', 'story-klf-burn', 'story-27-club', 'ft-stubhub-phantom-concert', 'ft-slayer-forum-seats', 'ft-ye-band-room-opera', 'ft-gta-songs-expire'];
 const DTM_SEED_DATES = ['ft-ozzy-bathead-bourbon' => '2026-12-01', 'ft-youtube-warner' => '2026-11-23', 'ft-coachella-walmart' => '2026-11-24', 'ft-goo-goo-dolls-halftime' => '2026-11-26', 'ft-gta6-number-one' => '2026-11-29', 'ft-stubhub-phantom-concert' => '2026-11-15', 'ft-slayer-forum-seats' => '2026-11-14', 'ft-ye-band-room-opera' => '2026-11-11', 'ft-gta-songs-expire' => '2026-11-20', 'ft-gta6-content-id' => '2026-11-22', 'ft-kiss-macys-parade' => '2026-11-26']; // "happened on" for dated seeds
 
 // Earlier shipped titles. When an unedited seed is upgraded and its title is still one of these, it gets the new one.
