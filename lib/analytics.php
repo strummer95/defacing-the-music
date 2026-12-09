@@ -305,8 +305,17 @@ function dtm_an_refresh(bool $force = false, bool $slow = true): array {
   if ($cfg['yt'] === '' && $cfg['meta'] === '' && $cfg['tt_refresh'] === '') return [];
   $st = dtm_an_state();
   if (!$force && time() - (int)($st['fetched'] ?? 0) < DTM_AN_REFRESH_EVERY) return $st['errors'] ?? [];
-  $lock = @fopen(dtm_data_dir() . '/analytics-fetch.lock', 'c');
-  if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) return $st['errors'] ?? [];
+  // Dec 9: Refresh kept saying "busy" for a whole day: the old flock lock got stuck (a fetch that never let go).
+  // Now a lock folder with a time on it: a fetch older than 4 minutes (2 when Refresh is pressed) counts as dead.
+  $lockDir = dtm_data_dir() . '/analytics-fetch.lockdir';
+  if (!@mkdir($lockDir)) {
+    $age = time() - (int)@filemtime($lockDir);
+    if ($age < ($force ? 120 : 240)) return $st['errors'] ?? [];
+    @rmdir($lockDir);
+    if (!@mkdir($lockDir)) return $st['errors'] ?? [];
+  }
+  $mine = (string)@filemtime($lockDir);
+  register_shutdown_function(function () use ($lockDir, $mine) { if ((string)@filemtime($lockDir) === $mine) @rmdir($lockDir); });
   @set_time_limit(120);
   $errors = []; $today = date('Y-m-d');
   if ($cfg['yt'] !== '') {
@@ -331,7 +340,7 @@ function dtm_an_refresh(bool $force = false, bool $slow = true): array {
   if ($metaDue && $slow) dtm_an_refresh_slow();
   dtm_json_update('analytics-state.json', fn($s) => ['fetched' => time(), 'errors' => $errors] + ($metaDue ? ['meta_at' => time()] : []) + $s);
   dtm_an_record_hour();
-  flock($lock, LOCK_UN); fclose($lock);
+  clearstatcache(true, $lockDir); if ((string)@filemtime($lockDir) === $mine) @rmdir($lockDir);
   return $errors;
 }
 
