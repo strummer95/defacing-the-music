@@ -138,9 +138,41 @@ function dtm_delete_episode(string $id): void {
 // many episodes it updated.
 function dtm_episodes_autopublish(): int {
   require_once __DIR__ . '/analytics.php';
-  $norm = fn(string $t) => trim(preg_replace('/[^a-z0-9]+/', ' ', strtolower($t)));
   $vids = array_filter(dtm_an_latest()['posts'], fn($p) => ($p['platform'] ?? '') === 'youtube' && (int)($p['seconds'] ?? 0) > 180 && !empty($p['published']));
+  $n = dtm_episodes_match($vids);
+  // Dec 9: Ep 3 went up but Stats hadn't fetched since, so nothing flipped. When a numbered episode is still waiting,
+  // look at the channel's public feed directly (at most every 15 minutes, 2 requests) instead of waiting on Stats.
+  $waiting = array_filter(dtm_json_read('episodes.json'), fn($e) => ($e['status'] ?? '') !== 'published' && trim((string)($e['number'] ?? '')) !== '');
+  $key = dtm_an_cfg()['yt'];
+  if (!$waiting || $key === '' || time() - (int)(dtm_json_read('autopublish-check.json')['at'] ?? 0) < 900) return $n;
+  try { dtm_json_update('autopublish-check.json', fn($x) => ['at' => time()]); } catch (Throwable $t) { return $n; }
+  $ids = [];
+  try {
+    $ctx = stream_context_create(['http' => ['timeout' => 8]]);
+    $xml = function_exists('curl_init') ? null : @file_get_contents('https://www.youtube.com/feeds/videos.xml?channel_id=' . DTM_YT_CHANNEL, false, $ctx);
+    if ($xml === null) {
+      $c = curl_init('https://www.youtube.com/feeds/videos.xml?channel_id=' . DTM_YT_CHANNEL);
+      curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8, CURLOPT_FOLLOWLOCATION => true]);
+      $xml = curl_exec($c); curl_close($c);
+    }
+    if (is_string($xml) && preg_match_all('#<yt:videoId>([A-Za-z0-9_-]{6,})</yt:videoId>#', $xml, $m)) $ids = array_slice($m[1], 0, 15);
+  } catch (Throwable $t) {}
+  if (!$ids) return $n;
+  try {
+    $v = dtm_an_get('https://www.googleapis.com/youtube/v3/videos?' . http_build_query(['part' => 'snippet,contentDetails,status', 'id' => implode(',', $ids), 'key' => $key]));
+  } catch (Throwable $t) { return $n; }
+  $fresh = [];
+  foreach ($v['items'] ?? [] as $it) {
+    $sec = dtm_an_iso_seconds((string)($it['contentDetails']['duration'] ?? ''));
+    if ($sec <= 180 || ($it['status']['privacyStatus'] ?? '') !== 'public' || ($it['snippet']['liveBroadcastContent'] ?? 'none') !== 'none') continue;
+    $fresh[] = ['id' => (string)$it['id'], 'title' => (string)($it['snippet']['title'] ?? ''), 'published' => (string)($it['snippet']['publishedAt'] ?? '')];
+  }
+  return $n + dtm_episodes_match($fresh);
+}
+
+function dtm_episodes_match(array $vids): int {
   if (!$vids) return 0;
+  $norm = fn(string $t) => trim(preg_replace('/[^a-z0-9]+/', ' ', strtolower($t)));
   uasort($vids, fn($a, $b) => strcmp((string)$a['published'], (string)$b['published'])); // the full episode goes up before its segments
   $n = 0;
   dtm_json_update('episodes.json', function ($eps) use ($vids, $norm, &$n) {
