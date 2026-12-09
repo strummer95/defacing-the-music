@@ -141,14 +141,20 @@ function dtm_episodes_autopublish(): int {
   $norm = fn(string $t) => trim(preg_replace('/[^a-z0-9]+/', ' ', strtolower($t)));
   $vids = array_filter(dtm_an_latest()['posts'], fn($p) => ($p['platform'] ?? '') === 'youtube' && (int)($p['seconds'] ?? 0) > 180 && !empty($p['published']));
   if (!$vids) return 0;
+  uasort($vids, fn($a, $b) => strcmp((string)$a['published'], (string)$b['published'])); // the full episode goes up before its segments
   $n = 0;
   dtm_json_update('episodes.json', function ($eps) use ($vids, $norm, &$n) {
     foreach ($eps as &$e) {
       if (trim((string)($e['youtube'] ?? '')) !== '' && ($e['status'] ?? '') === 'published') continue;
-      $key = $norm((string)($e['title'] ?? ''));
-      if (strlen($key) < 8) continue;
+      // Match on the title without "Due To" (Dec 9: Ep 3 went up as "Ep 3: Jerry Lee Lewis and Elvis: Great Balls of
+      // Firearms", no "Due To"), or on "Ep N" / "Episode N" in a long video's title.
+      $key = preg_replace('/^due to /', '', $norm((string)($e['title'] ?? '')));
+      $num = trim((string)($e['number'] ?? ''));
       foreach ($vids as $v) {
-        if (!str_contains(' ' . $norm((string)($v['title'] ?? '')) . ' ', ' ' . $key . ' ')) continue;
+        $vt = ' ' . $norm((string)($v['title'] ?? '')) . ' ';
+        $hit = (strlen($key) >= 8 && str_contains($vt, ' ' . $key . ' '))
+          || ($num !== '' && ctype_digit($num) && preg_match('/ (ep|episode) ' . $num . ' /', $vt));
+        if (!$hit) continue;
         if (trim((string)($e['youtube'] ?? '')) === '') $e['youtube'] = 'https://youtu.be/' . $v['id'];
         if (empty($e['date'])) $e['date'] = (string)$v['published'];
         $e['status'] = 'published'; $e['updated'] = date('c'); $n++;
