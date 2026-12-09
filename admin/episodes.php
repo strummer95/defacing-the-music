@@ -3,6 +3,7 @@
 require __DIR__ . '/../lib/board.php';
 $user = dtm_require_admin();
 try { dtm_episodes_autopublish(); } catch (Throwable $t) { /* never block the page */ }
+try { dtm_episodes_unplan_dec9(); } catch (Throwable $t) {}
 $id = (string)($_GET['edit'] ?? '');
 $error = '';
 
@@ -10,6 +11,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   dtm_check_csrf();
   $action = (string)($_POST['action'] ?? '');
   $pid = (string)($_POST['id'] ?? '');
+  if ($action === 'plan') { // drag to plan (Dec 9)
+    $keys = json_decode((string)($_POST['order'] ?? '[]'), true);
+    $n = dtm_plan_episodes(is_array($keys) ? array_slice($keys, 0, 200) : []);
+    header('Content-Type: application/json'); echo json_encode(['ok' => true, 'planned' => $n]); exit;
+  }
   if ($action === 'delete' && $pid !== '') {
     dtm_delete_episode($pid);
     header('Location: episodes.php?deleted=1'); exit;
@@ -93,7 +99,61 @@ dtm_page_start('Episodes', $user, true);
   <?php if ($error): ?><p class="notice err bang" role="alert"><?= h($error) ?></p><?php endif; ?>
   <p class="small">The main show. Scripts get a number when you make them an episode. Side stuff (B-Sides, Mic Swap, Fresh Tracks) lives in <a href="side.php">Side Stories</a>.</p>
   <p><a class="pull-btn bang link-btn" href="scripts.php?new=1&amp;kind=episode">New script</a></p>
-  <?= dtm_board_html(dtm_board('main'), ['published' => 'Nothing out yet.', 'planned' => 'No numbered episodes waiting.', 'ready' => 'Nothing ready.', 'draft' => 'No drafts.']) ?>
+  <p class="small plan-hint">Hold a row and drag it: up or down in Planned changes its episode number, into Planned makes it an episode, out of Planned unmarks it.</p>
+  <?= dtm_board_html(dtm_board('main'), ['published' => 'Nothing out yet.', 'planned' => 'No numbered episodes waiting.', 'ready' => 'Nothing ready.', 'draft' => 'No drafts.'], true) ?>
+  <script>
+  // Drag to plan (Dec 9). Hold about a third of a second, then drag. Works with a mouse or a finger.
+  (() => {
+    const lists = [...document.querySelectorAll('.board.sortable')]; if (!lists.length) return;
+    const planned = document.querySelector('.board.sortable[data-group="planned"]');
+    let timer = null, drag = null, ph = null, sx = 0, sy = 0, offY = 0;
+    const save = () => {
+      const order = [...planned.querySelectorAll('li[data-key]')].map(li => li.dataset.key);
+      const fd = new FormData(); fd.append('csrf', <?= json_encode(dtm_csrf()) ?>); fd.append('action', 'plan'); fd.append('order', JSON.stringify(order));
+      document.body.classList.add('plan-saving');
+      fetch('episodes.php', {method: 'POST', body: fd, credentials: 'same-origin'}).then(r => r.json()).then(() => location.reload())
+        .catch(() => { alert("Couldn't save that order. Reload and try again."); location.reload(); });
+    };
+    const start = (li, e) => {
+      const r = li.getBoundingClientRect(); offY = e.clientY - r.top;
+      ph = document.createElement('li'); ph.className = 'drop-ph'; ph.style.height = r.height + 'px';
+      li.parentNode.insertBefore(ph, li);
+      drag = li; li.classList.add('dragging'); li.style.width = r.width + 'px'; li.style.left = r.left + 'px'; li.style.top = (e.clientY - offY) + 'px';
+      document.body.classList.add('plan-dragging');
+      lists.forEach(u => u.querySelector('.empty-li')?.remove());
+    };
+    const move = e => {
+      drag.style.top = (e.clientY - offY) + 'px';
+      const under = document.elementFromPoint(e.clientX, e.clientY);
+      const ul = under && under.closest('.board.sortable');
+      if (!ul) return;
+      const li = under.closest('li[data-key]');
+      if (li && li !== drag) { const r = li.getBoundingClientRect(); ul.insertBefore(ph, e.clientY < r.top + r.height / 2 ? li : li.nextSibling); }
+      else if (!li && ph.parentNode !== ul) ul.appendChild(ph);
+      if (e.clientY < 60) scrollBy(0, -12); else if (e.clientY > innerHeight - 60) scrollBy(0, 12);
+    };
+    const end = () => {
+      clearTimeout(timer); timer = null; if (!drag) return;
+      const was = drag.closest('ul') === planned, now = ph.parentNode === planned, oldNext = drag.nextSibling;
+      ph.parentNode.insertBefore(drag, ph); ph.remove();
+      drag.classList.remove('dragging'); drag.style.cssText = ''; document.body.classList.remove('plan-dragging');
+      drag = null;
+      if (was || now) save();
+    };
+    document.addEventListener('pointerdown', e => {
+      const li = e.target.closest('.board.sortable li[data-key]'); if (!li || e.target.closest('a,button,form,input,select')) return;
+      sx = e.clientX; sy = e.clientY;
+      timer = setTimeout(() => { timer = null; start(li, e); }, 320);
+    });
+    document.addEventListener('pointermove', e => {
+      if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) { clearTimeout(timer); timer = null; }
+      if (drag) { e.preventDefault(); move(e); }
+    }, {passive: false});
+    document.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, {passive: false});
+    document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+    document.addEventListener('contextmenu', e => { if (drag || e.target.closest('.board.sortable li')) e.preventDefault(); });
+  })();
+  </script>
   <?php if ($library): ?>
   <form method="post" class="admin-form make-ep">
     <?= dtm_csrf_field() ?><input type="hidden" name="action" value="make">
