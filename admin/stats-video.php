@@ -26,7 +26,8 @@ $yt = null; foreach ($mine as $k => $p) if (($p['platform'] ?? '') === 'youtube'
 $deep = dtm_an_yt_deep();
 $dv = $yt ? ($deep['videos'][$yt[1]['id']] ?? null) : null;
 $hourly = dtm_an_hourly(48, fn($k) => isset($mine[$k]));
-$hourKnown = array_filter($hourly, fn($v) => $v !== null);
+$hourKnown = array_filter($hourly, fn($x) => $x['v'] !== null);
+$lastCheck = dtm_an_last_check();
 $first24 = null; $last48 = null;
 foreach ($mine as $k => $p) {
   $now = dtm_an_views_at($k, time()); $ago = dtm_an_views_at($k, time() - 48 * 3600);
@@ -76,9 +77,15 @@ dtm_page_start('Stats: ' . mb_strimwidth($title, 0, 40, '…'), $user, true);
     </tbody>
   </table></div>
 
-  <?php if ($hourKnown && array_filter($hourKnown)): ?>
+  <?php if ($hourKnown): ?>
   <h2 class="bang">Views, last 48 hours <span class="small an-hint">per hour, all platforms</span></h2>
-  <?= dtm_an_line(array_map(fn($ts, $v) => [date('D g a', $ts), $v], array_keys($hourly), $hourly), 'Views per hour, last 48 hours') ?>
+  <?php
+    $hourPts = array_map(function ($ts, $x) use ($lastCheck) {
+      $mark = $x['catchup'] ? 'catchup' : (($x['v'] === null && $ts > $lastCheck['at']) ? 'stale' : null);
+      return [date('D g a', $ts), $x['v'], $mark];
+    }, array_keys($hourly), array_values($hourly));
+  ?>
+  <?= dtm_an_line($hourPts, 'Views per hour, last 48 hours') ?>
   <?php endif; ?>
 
   <?php if ($dv && !empty($dv['days'])): ?>

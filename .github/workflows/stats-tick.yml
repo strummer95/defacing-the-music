@@ -1,0 +1,42 @@
+# Hourly collection for admin > Stats (DTM-ANALYTICS-2, Duck Nov 30: the 48-hour chart needs real points every
+# hour, not just whenever someone has the Stats page open or a free cron-job.org job happens to be configured).
+# This GETs admin/stats-tick.php on a schedule so YouTube/TikTok (and, on its own 3-hour cadence, Facebook +
+# Instagram) get fetched hourly even when nobody is looking at the admin. cron-job.org (set up on the Stats page)
+# stays as a backup; this workflow is the primary, reliable runner.
+#
+# Needs a repo secret named STATS_TICK_KEY, set to the same key shown on admin > Stats > Connections > Hourly
+# ping. Never put the key or the full tick URL in this file; it is read only from secrets.STATS_TICK_KEY at
+# run time and masked in logs. pull.php never deploys .github/, so this file and the secret never touch the
+# IONOS webspace in either direction.
+name: Hourly stats tick
+
+on:
+  schedule:
+    - cron: '7 * * * *' # a few minutes past the hour, every hour
+  workflow_dispatch: {} # manual "Run workflow" button, for testing the secret without waiting for the next hour
+
+permissions:
+  contents: read
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping admin/stats-tick.php
+        env:
+          STATS_TICK_KEY: ${{ secrets.STATS_TICK_KEY }}
+        run: |
+          if [ -z "$STATS_TICK_KEY" ]; then
+            echo "::error::STATS_TICK_KEY repo secret is not set. Add it in Settings > Secrets and variables > Actions, using the key shown on admin > Stats > Connections > Hourly ping. The chart/UI fixes in this PR still work without it; only the automatic hourly collection needs it. cron-job.org remains a backup collector."
+            exit 1
+          fi
+          echo "::add-mask::$STATS_TICK_KEY"
+          code=$(curl -s -o /tmp/resp.json -w '%{http_code}' --retry 2 --max-time 25 \
+            "https://defacingthemusic.com/admin/stats-tick.php?key=${STATS_TICK_KEY}")
+          echo "HTTP $code"
+          cat /tmp/resp.json
+          echo
+          if [ "$code" != "200" ]; then
+            echo "::error::stats-tick.php returned HTTP $code. Check that STATS_TICK_KEY still matches the key on the Stats page (it rotates if someone clicks \"Make a new link\")."
+            exit 1
+          fi
