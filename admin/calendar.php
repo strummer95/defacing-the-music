@@ -13,7 +13,6 @@ $prev = date('Y-m', strtotime('-1 month', $first)); $next = date('Y-m', strtotim
 $byDay = [];
 foreach ($items as $it) if ($it['ts'] > 0 && !in_array($it['kind'], ['private', 'unlisted'], true)) $byDay[date('Y-m-d', $it['ts'])][] = $it;
 foreach ($byDay as &$d) usort($d, fn($a, $b) => $a['ts'] <=> $b['ts']); unset($d);
-$upcoming = array_reverse(array_values(array_filter($items, fn($i) => in_array($i['kind'], ['scheduled', 'premiere'], true) && $i['ts'] >= time() - 3600)));
 $unscheduled = array_values(array_filter($items, fn($i) => in_array($i['kind'], ['private', 'unlisted'], true)));
 $label = ['scheduled' => 'Scheduled', 'premiere' => 'Premiere', 'private' => 'Private', 'unlisted' => 'Unlisted', 'public' => ''];
 $card = function (array $it, bool $withDate = false) use ($label) {
@@ -36,10 +35,6 @@ dtm_page_start('Calendar', $user, true);
   <p class="notice bang">Showing public videos only. The Google sign-in picked <b><?= h(($cache['me']['title'] ?? '') ?: 'a different channel') ?></b>, not DefacingTheMusic, so YouTube hides the scheduled ones. Go to <a href="analytics.php#settings">Stats &gt; Connections</a>, click <b>Reconnect YouTube Analytics</b>, and when Google asks which account or channel to use, pick <b>DefacingTheMusic</b>.</p>
   <?php elseif (!empty($cache['error'])): ?><p class="notice err bang"><?= h($cache['error']) ?></p><?php endif; ?>
 
-  <?php if ($upcoming): ?>
-  <h2 class="bang board-h">Coming up</h2>
-  <div class="cal-up"><?php foreach ($upcoming as $it) echo $card($it, true); ?></div>
-  <?php endif; ?>
 
   <div class="cal-grid">
     <?php foreach (['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as $wd): ?><div class="cal-wd"><?= $wd ?></div><?php endforeach; ?>
