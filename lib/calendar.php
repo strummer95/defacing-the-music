@@ -31,6 +31,10 @@ function dtm_cal_fetch(bool $force = false): array {
   if ($cfg['g_refresh'] === '') return $old + ['error' => 'nologin'];
   try {
     $access = dtm_an_g_tokens(['grant_type' => 'refresh_token', 'refresh_token' => $cfg['g_refresh']]);
+    // Which channel did the Google sign-in pick? Scheduled/private videos only show for the channel's own login
+    // (Dec 10: the calendar showed public videos only; a sign-in on another channel looks exactly like that).
+    $me = dtm_cal_get('https://www.googleapis.com/youtube/v3/channels?' . http_build_query(['part' => 'snippet', 'mine' => 'true']), $access);
+    $meId = (string)($me['items'][0]['id'] ?? ''); $meName = (string)($me['items'][0]['snippet']['title'] ?? '');
     $uploads = 'UU' . substr(DTM_YT_CHANNEL, 2);
     $ids = []; $page = '';
     for ($i = 0; $i < 4; $i++) {
@@ -38,6 +42,17 @@ function dtm_cal_fetch(bool $force = false): array {
       foreach ($pl['items'] ?? [] as $it) if (!empty($it['contentDetails']['videoId'])) $ids[] = (string)$it['contentDetails']['videoId'];
       $page = (string)($pl['nextPageToken'] ?? ''); if ($page === '') break;
     }
+    // Belt and braces: the channel's own search (forMine) also lists private and scheduled uploads. It costs 100 quota
+    // units, so only every 2 hours or on Refresh.
+    $searched = (int)($old['searched'] ?? 0);
+    if ($meId === DTM_YT_CHANNEL && ($force || time() - $searched > 7200)) {
+      try {
+        $sr = dtm_cal_get('https://www.googleapis.com/youtube/v3/search?' . http_build_query(['part' => 'id', 'forMine' => 'true', 'type' => 'video', 'order' => 'date', 'maxResults' => 50]), $access);
+        foreach ($sr['items'] ?? [] as $it) if (!empty($it['id']['videoId'])) $ids[] = (string)$it['id']['videoId'];
+        $searched = time();
+      } catch (RuntimeException $e) {}
+    }
+    foreach ($old['videos'] ?? [] as $v) if ($meId === DTM_YT_CHANNEL && in_array($v['privacy'] ?? '', ['private', 'unlisted'], true)) $ids[] = $v['id'];
     $prev = []; foreach ($old['videos'] ?? [] as $v) $prev[$v['id']] = $v;
     $videos = [];
     foreach (array_chunk(array_unique($ids), 50) as $chunk) {
@@ -49,6 +64,7 @@ function dtm_cal_fetch(bool $force = false): array {
           'thumb' => (string)($sn['thumbnails']['medium']['url'] ?? $sn['thumbnails']['high']['url'] ?? $sn['thumbnails']['default']['url'] ?? ''),
           'privacy' => (string)($st['privacyStatus'] ?? ''), 'publish_at' => (string)($st['publishAt'] ?? ''),
           'premiere_at' => ($sn['liveBroadcastContent'] ?? '') === 'upcoming' ? (string)($it['liveStreamingDetails']['scheduledStartTime'] ?? '') : '',
+          'started' => (string)($it['liveStreamingDetails']['actualStartTime'] ?? ''),
           'uploaded' => (string)($sn['publishedAt'] ?? '')];
         // Remember the time a video was scheduled for, so it stays on that date after it goes public
         // (YouTube's publishedAt for a scheduled video is when it was uploaded).
@@ -56,7 +72,8 @@ function dtm_cal_fetch(bool $force = false): array {
         $videos[] = $row;
       }
     }
-    $out = ['fetched' => time(), 'videos' => $videos];
+    $out = ['fetched' => time(), 'searched' => $searched, 'videos' => $videos, 'me' => ['id' => $meId, 'title' => $meName]];
+    if ($meId !== DTM_YT_CHANNEL) $out['error'] = 'wrongchannel';
   } catch (RuntimeException $e) {
     $out = ['fetched' => time()] + $old;
     $out['error'] = $e->getMessage() === 'scope' ? 'scope' : $e->getMessage();
@@ -71,21 +88,22 @@ function dtm_cal_fetch(bool $force = false): array {
 // Falls back to the public videos Stats already has when the calendar can't read the channel yet.
 function dtm_cal_items(array $cache): array {
   $posts = dtm_an_latest()['posts'];
-  $live = dtm_an_live_times($posts);
   $items = [];
   foreach ($cache['videos'] ?? [] as $v) {
     $k = 'youtube:' . $v['id'];
     if ($v['privacy'] === 'private' && $v['publish_at'] !== '') { $kind = 'scheduled'; $ts = strtotime($v['publish_at']); }
     elseif ($v['premiere_at'] !== '') { $kind = 'premiere'; $ts = strtotime($v['premiere_at']); }
     elseif ($v['privacy'] === 'private' || $v['privacy'] === 'unlisted') { $kind = $v['privacy']; $ts = strtotime($v['uploaded']); }
-    else { $kind = 'public'; $ts = $v['went_live'] !== '' ? strtotime($v['went_live']) : (($live[$k] ?? 0) ?: strtotime($v['uploaded'])); }
+    // Public: YouTube's publishedAt is the moment it went public (matches the channel feed), a premiere's real start
+    // time beats it (Dec 10: using the site's first hourly check put videos hours late).
+    else { $kind = 'public'; $ts = strtotime(($v['started'] ?? '') ?: ($v['went_live'] !== '' && strtotime($v['went_live']) <= time() ? $v['went_live'] : $v['uploaded'])); }
     $items[$v['id']] = ['id' => $v['id'], 'title' => $v['title'], 'thumb' => $v['thumb'] ?: 'https://i.ytimg.com/vi/' . $v['id'] . '/mqdefault.jpg',
       'ts' => (int)$ts, 'kind' => $kind, 'short' => $v['seconds'] > 0 && $v['seconds'] <= 180];
   }
   foreach ($posts as $k => $p) {
     if (($p['platform'] ?? '') !== 'youtube' || isset($items[$p['id']])) continue;
     $items[$p['id']] = ['id' => $p['id'], 'title' => (string)($p['title'] ?? ''), 'thumb' => (string)($p['thumb'] ?? '') ?: 'https://i.ytimg.com/vi/' . $p['id'] . '/mqdefault.jpg',
-      'ts' => (int)(($live[$k] ?? 0) ?: strtotime((string)($p['published'] ?? 'now'))), 'kind' => 'public', 'short' => (int)($p['seconds'] ?? 0) > 0 && (int)$p['seconds'] <= 180];
+      'ts' => (int)strtotime((string)($p['published'] ?? 'now')), 'kind' => 'public', 'short' => (int)($p['seconds'] ?? 0) > 0 && (int)$p['seconds'] <= 180];
   }
   foreach ($items as &$it) $it['url'] = in_array($it['kind'], ['public', 'premiere'], true)
     ? ($it['short'] ? 'https://youtube.com/shorts/' : 'https://youtu.be/') . $it['id']
