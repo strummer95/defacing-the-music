@@ -292,6 +292,7 @@ function dtm_admin_nav(): string {
     'promos' => ['Promos', 'promos.php', ['promos.php']],
     'guests' => ['Guest List', 'guests.php', ['guests.php']],
     'analytics' => ['Stats', 'analytics.php', ['analytics.php', 'stats-videos.php', 'stats-check.php']],
+    'calendar' => ['Calendar', 'calendar.php', ['calendar.php']], // Duck, Dec 10
   ];
   // Everything else lives under one "Backstage" menu (Duck, Nov 25).
   $more = [

@@ -515,7 +515,8 @@ function dtm_an_fetch_tiktok(): array {
 // ---------- YouTube Analytics (Google sign-in): shares and watch time per video ----------
 // Uses the shared Google OAuth client (google_client_id, plus google_client_secret pasted on the Stats page). Duck
 // clicks Connect YouTube Analytics (admin/analytics-google.php) once; the refresh token lives in ../dtm-secrets.php.
-const DTM_YTA_SCOPE = 'https://www.googleapis.com/auth/yt-analytics.readonly';
+// Dec 10: + youtube.readonly so admin > Calendar can see scheduled and private uploads (Reconnect once).
+const DTM_YTA_SCOPE = 'https://www.googleapis.com/auth/yt-analytics.readonly https://www.googleapis.com/auth/youtube.readonly';
 function dtm_an_g_redirect(): string { return 'https://defacingthemusic.com/admin/analytics-google.php'; }
 function dtm_an_g_tokens(array $grant): string {
   $cfg = dtm_an_cfg();
