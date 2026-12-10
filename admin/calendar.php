@@ -32,6 +32,8 @@ dtm_page_start('Calendar', $user, true);
   </div>
   <?php if (($cache['error'] ?? '') === 'scope' || ($cache['error'] ?? '') === 'nologin'): ?>
   <p class="notice bang">Showing public videos only. To see scheduled ones too, go to <a href="analytics.php#settings">Stats &gt; Connections</a> and click <b>Reconnect YouTube Analytics</b> once (it now also asks to read your channel's uploads, read-only).</p>
+  <?php elseif (($cache['error'] ?? '') === 'wrongchannel'): ?>
+  <p class="notice bang">Showing public videos only. The Google sign-in picked <b><?= h(($cache['me']['title'] ?? '') ?: 'a different channel') ?></b>, not DefacingTheMusic, so YouTube hides the scheduled ones. Go to <a href="analytics.php#settings">Stats &gt; Connections</a>, click <b>Reconnect YouTube Analytics</b>, and when Google asks which account or channel to use, pick <b>DefacingTheMusic</b>.</p>
   <?php elseif (!empty($cache['error'])): ?><p class="notice err bang"><?= h($cache['error']) ?></p><?php endif; ?>
 
   <?php if ($upcoming): ?>
