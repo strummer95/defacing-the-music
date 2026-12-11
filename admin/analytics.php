@@ -240,7 +240,6 @@ dtm_page_start('Stats', $user, true);
   <?php if (($_GET['g_err'] ?? '') !== ''): ?><p class="notice err bang" role="alert"><?= h(mb_substr((string)$_GET['g_err'], 0, 300)) ?></p><?php endif; ?>
   <?php if (($_GET['tt_err'] ?? '') !== ''): ?><p class="notice err bang" role="alert"><?= h(mb_substr((string)$_GET['tt_err'], 0, 300)) ?></p><?php endif; ?>
   <?php if (isset($_GET['cleared'])): ?><p class="notice ok bang" role="status">Removed.</p><?php endif; ?>
-  <?php if (($_GET['refreshed'] ?? '') === '1'): ?><p class="notice ok bang" role="status">Fresh numbers fetched.</p><?php endif; ?>
   <?php if ($msg): ?><p class="notice ok bang" role="status"><?= h($msg) ?></p><?php endif; ?>
   <?php if ($err): ?><p class="notice err bang" role="alert"><?= h($err) ?></p><?php endif; ?>
   <?php foreach ($fetchErrors as $pl => $e): ?><p class="notice err bang" role="alert"><?= h((DTM_AN_PLATFORMS[$pl] ?? $pl) . ': ' . $e) ?></p><?php endforeach; ?>
@@ -494,7 +493,6 @@ dtm_page_start('Stats', $user, true);
     for (const [k, label] of Object.entries(steps)) { say(label + '…'); last = await post(k, force); }
     sessionStorage.setItem('anScroll', String(scrollY)); sessionStorage.setItem('anSlow', '1');
     const u = new URL(location.href); u.searchParams.delete('refreshed');
-    if (force) u.searchParams.set('refreshed', last && last.problems && last.problems.length ? 'some' : '1');
     location.href = u.toString();
   };
   if (btn) btn.addEventListener('click', e => { e.preventDefault(); btn.disabled = true; run(true); });

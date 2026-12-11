@@ -235,6 +235,7 @@ function dtm_an_fetch_meta(string $token, array &$errors, ?string $only = null, 
     $age = time() - (int)strtotime($published ?: 'now');
     return $age < 30 * 86400 || (int)($old[$k]['ins_at'] ?? 0) < time() - 86400;
   };
+  $pending = [];
   $reuse = function (array $row) use ($old, $keep) {
     $k = $row['platform'] . ':' . $row['id'];
     foreach ($keep as $f) if (array_key_exists($f, $old[$k] ?? [])) $row[$f] = $old[$k][$f];
@@ -273,15 +274,14 @@ function dtm_an_fetch_meta(string $token, array &$errors, ?string $only = null, 
           'likes' => isset($v['likes']['summary']['total_count']) ? (int)$v['likes']['summary']['total_count'] : null,
           'comments' => isset($v['comments']['summary']['total_count']) ? (int)$v['comments']['summary']['total_count'] : null,
           'seconds' => isset($v['length']) ? (int)round((float)$v['length']) : null, 'seen' => time(), 'thumb' => (string)($v['picture'] ?? '')];
-        if (!$fresh('facebook:' . $id, $base['published'])) { $posts[] = $reuse($base); continue; }
-        $posts[] = $base + ['ins_at' => time(),
+        $pending[] = [$base, function () use ($v, $id, $pageId, $token) { return ['ins_at' => time(),
           'views' => dtm_an_fb_views($pageId, (string)($v['post_id'] ?? ''), $id, $token),
           'likes' => isset($v['likes']['summary']['total_count']) ? (int)$v['likes']['summary']['total_count'] : null,
           'comments' => isset($v['comments']['summary']['total_count']) ? (int)$v['comments']['summary']['total_count'] : null,
           'shares' => dtm_an_fb_shares($pageId, (string)($v['post_id'] ?? ''), $id, $token),
           'seconds' => isset($v['length']) ? (int)round((float)$v['length']) : null, 'seen' => time(), 'thumb' => (string)($v['picture'] ?? ''),
           'watch_minutes' => ($ms = dtm_an_meta_insight($id, ['post_video_view_time', 'fb_reels_total_view_time'], $token, ['video_insights', 'insights'])) !== null ? (int)round($ms / 60000) : null,
-          'avg_seconds' => ($ms = dtm_an_meta_insight($id, ['post_video_avg_time_watched', 'fb_reels_avg_time_watched'], $token, ['video_insights', 'insights'])) !== null ? (int)round($ms / 1000) : null];
+          'avg_seconds' => ($ms = dtm_an_meta_insight($id, ['post_video_avg_time_watched', 'fb_reels_avg_time_watched'], $token, ['video_insights', 'insights'])) !== null ? (int)round($ms / 1000) : null]; }];
       }
     }
   } catch (RuntimeException $e) { $errors['facebook'] = $e->getMessage(); }
@@ -299,15 +299,26 @@ function dtm_an_fetch_meta(string $token, array &$errors, ?string $only = null, 
           'published' => (string)($m['timestamp'] ?? ''), 'seen' => time(),
           'thumb' => (string)($m['thumbnail_url'] ?? ''),
           'likes' => isset($m['like_count']) ? (int)$m['like_count'] : null, 'comments' => isset($m['comments_count']) ? (int)$m['comments_count'] : null];
-        if (!$fresh('instagram:' . $id, $base['published'])) { $posts[] = $reuse($base); continue; }
-        $posts[] = $base + ['ins_at' => time(),
+        $pending[] = [$base, function () use ($m, $id, $token) { return ['ins_at' => time(),
           'views' => dtm_an_meta_insight($id, ['views', 'plays', 'impressions'], $token),
           'shares' => dtm_an_meta_insight($id, ['shares'], $token),
           'watch_minutes' => ($ms = dtm_an_meta_insight($id, ['ig_reels_video_view_total_time'], $token)) !== null ? (int)round($ms / 60000) : null,
           'avg_seconds' => ($ms = dtm_an_meta_insight($id, ['ig_reels_avg_watch_time'], $token)) !== null ? (int)round($ms / 1000) : null,
-          'new_followers' => dtm_an_meta_insight($id, ['follows'], $token)];
+          'new_followers' => dtm_an_meta_insight($id, ['follows'], $token)]; }];
       }
     } catch (RuntimeException $e) { $errors['instagram'] = $e->getMessage(); }
+  }
+  // Dec 11 (Duck: a minute on Facebook): insight calls run in priority order until the time budget is used:
+  // posts from the last 3 days first, then whichever were checked longest ago. The rest keep their last numbers.
+  usort($pending, function ($x, $y) use ($old) {
+    $kx = $x[0]['platform'] . ':' . $x[0]['id']; $ky = $y[0]['platform'] . ':' . $y[0]['id'];
+    $nx = time() - (int)strtotime($x[0]['published'] ?: 'now') < 3 * 86400; $ny = time() - (int)strtotime($y[0]['published'] ?: 'now') < 3 * 86400;
+    if ($nx !== $ny) return $nx ? -1 : 1;
+    return (int)($old[$kx]['ins_at'] ?? 0) <=> (int)($old[$ky]['ins_at'] ?? 0);
+  });
+  foreach ($pending as [$base, $get]) {
+    $k = $base['platform'] . ':' . $base['id'];
+    $posts[] = $fresh($k, (string)$base['published']) ? $base + $get() : $reuse($base);
   }
   return [$posts, $followers];
 }
@@ -400,9 +411,9 @@ function dtm_an_refresh_step(string $step, bool $force): void {
         return;
       }
       // Dec 11: Facebook and Instagram were one slow step (every post's insights). Now one each, and the per-post
-      // insight calls get 55 seconds; posts past that keep their last numbers until the next fetch.
+      // insight calls get 20 seconds; posts past that keep their last numbers until the next fetch.
       $errors = [];
-      try { [$p, $f] = dtm_an_fetch_meta($cfg['meta'], $errors, $step, 55); dtm_an_store($today, $p, $f); }
+      try { [$p, $f] = dtm_an_fetch_meta($cfg['meta'], $errors, $step, 20); dtm_an_store($today, $p, $f); }
       catch (RuntimeException $e) { $errors[$step] = $e->getMessage(); }
       foreach ($errors as $pl => $m) $err($pl, $m);
       dtm_json_update('analytics-state.json', fn($s) => ['run_meta' => 1] + $s);
