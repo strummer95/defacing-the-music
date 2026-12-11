@@ -324,6 +324,14 @@ function dtm_pull_flash(): string {
   if (!$f) return '';
   unset($_SESSION['flash']);
   $ok = !empty($f['ok']);
+  // Dec 11 (Duck: "the pull button can turn green and say how many files were updated for 1-2 seconds, then go back"):
+  // success shows on the button itself; only a failure gets the banner.
+  if ($ok) {
+    $n = preg_match('/(\d+) of \d+ files changed/', (string)($f['msg'] ?? ''), $m) ? (int)$m[1] : null;
+    $label = $n === null ? 'Updated' : ($n === 0 ? 'Already up to date' : 'Updated ' . $n . ' file' . ($n === 1 ? '' : 's'));
+    return '<script>(() => { const b = document.querySelector("#pull-form .pull-btn"); if (!b) return; const t = b.textContent;'
+      . ' b.textContent = ' . json_encode($label) . '; b.classList.add("pull-done"); setTimeout(() => { b.textContent = t; b.classList.remove("pull-done"); }, 2000); })();</script>';
+  }
   return '<details class="notice ' . ($ok ? 'ok' : 'err') . ' bang pull-flash"' . ($ok ? '' : ' open') . '><summary>' . ($ok ? 'Pulled. The site is up to date.' : 'Pull failed. Tap for details.') . '</summary><pre class="pull-output">' . h((string)($f['msg'] ?? '')) . '</pre></details>';
 }
 // Where Pull latest sends Duck back to: the admin page he was on, never anywhere else.
