@@ -240,7 +240,6 @@ dtm_page_start('Stats', $user, true);
   <?php if (($_GET['g_err'] ?? '') !== ''): ?><p class="notice err bang" role="alert"><?= h(mb_substr((string)$_GET['g_err'], 0, 300)) ?></p><?php endif; ?>
   <?php if (($_GET['tt_err'] ?? '') !== ''): ?><p class="notice err bang" role="alert"><?= h(mb_substr((string)$_GET['tt_err'], 0, 300)) ?></p><?php endif; ?>
   <?php if (isset($_GET['cleared'])): ?><p class="notice ok bang" role="status">Removed.</p><?php endif; ?>
-  <?php if (($_GET['refreshed'] ?? '') === 'busy'): ?><p class="notice bang" role="status">Still fetching. Hit Refresh again in a minute.</p><?php endif; ?>
   <?php if (($_GET['refreshed'] ?? '') === '1'): ?><p class="notice ok bang" role="status">Fresh numbers fetched.</p><?php endif; ?>
   <?php if ($msg): ?><p class="notice ok bang" role="status"><?= h($msg) ?></p><?php endif; ?>
   <?php if ($err): ?><p class="notice err bang" role="alert"><?= h($err) ?></p><?php endif; ?>
@@ -479,42 +478,28 @@ dtm_page_start('Stats', $user, true);
 (() => { const y = sessionStorage.getItem('anScroll'); if (y !== null) { sessionStorage.removeItem('anScroll'); addEventListener('load', () => scrollTo(0, +y)); } })();
 </script>
 <script>
-// Fetching (Dec 11): the server answers at once and fetches in the background; this polls every 3 seconds and reloads
-// the page as soon as new numbers land (keeping the scroll spot). Used by Refresh, by the automatic check when numbers
-// are due, and when a fetch started elsewhere (phone app, hourly ping) is already running.
+// Fetching (Dec 11, second try): one platform per request, in order, then reload with the new numbers. Nothing waits
+// on anything else, and no single request can hit Cloudflare's 100-second limit. The slow YouTube detail goes after
+// the reload, in the background.
 (() => {
+  const steps = <?= json_encode(DTM_AN_STEPS) ?>;
   const when = document.querySelector('.an-when'), btn = document.getElementById('an-refresh');
-  const note = t => { if (when) { when.dataset.base ??= when.textContent; when.textContent = when.dataset.base + (t ? ' · ' + t : ''); } };
-  const reload = flag => { sessionStorage.setItem('anScroll', String(scrollY)); const u = new URL(location.href); if (flag) u.searchParams.set('refreshed', flag); else u.searchParams.delete('refreshed'); location.href = u.toString(); };
-  let polling = false;
-  const poll = (before, forced) => {
-    if (polling) return; polling = true;
-    const t0 = Date.now(); let idle = 0;
-    const tick = () => fetch('stats-refresh.php?status=1', {credentials: 'same-origin', cache: 'no-store'}).then(r => r.json()).then(s => {
-      if (s.fetched > before) return reload(forced ? '1' : '');
-      const secs = Math.round((Date.now() - t0) / 1000);
-      if (btn && forced) btn.textContent = 'Fetching... ' + secs + 's'; else note('getting new numbers… ' + secs + 's');
-      idle = s.running ? 0 : idle + 1;
-      if (idle >= (forced ? 6 : 3) || secs > 240) { polling = false; note(''); if (btn) { btn.disabled = false; btn.textContent = secs > 240 ? 'Refresh (try again)' : 'Refresh'; } return; }
-      setTimeout(tick, 3000);
-    }).catch(() => setTimeout(tick, 4000));
-    setTimeout(tick, 2500);
+  const say = t => { if (btn && btn.disabled) btn.textContent = t; else if (when) { when.dataset.base ??= when.textContent; when.textContent = when.dataset.base + (t ? ' · ' + t : ''); } };
+  const post = (step, force) => { const fd = new FormData(); fd.append('csrf', <?= json_encode(dtm_csrf()) ?>); fd.append('step', step); if (force) fd.append('force', '1');
+    return fetch('stats-refresh.php', {method: 'POST', body: fd, credentials: 'same-origin'}).then(r => r.ok ? r.json() : {ok: false}).catch(() => ({ok: false})); };
+  let busy = false;
+  const run = async force => {
+    if (busy) return; busy = true;
+    let last = null;
+    for (const [k, label] of Object.entries(steps)) { say(label + '…'); last = await post(k, force); }
+    sessionStorage.setItem('anScroll', String(scrollY)); sessionStorage.setItem('anSlow', '1');
+    const u = new URL(location.href); u.searchParams.delete('refreshed');
+    if (force) u.searchParams.set('refreshed', last && last.problems && last.problems.length ? 'some' : '1');
+    location.href = u.toString();
   };
-  const start = forced => {
-    const fd = new FormData(); fd.append('csrf', <?= json_encode(dtm_csrf()) ?>); if (forced) fd.append('force', '1');
-    return fetch('stats-refresh.php', {method: 'POST', body: fd, credentials: 'same-origin'}).then(r => r.json()).then(j => {
-      if (j.started) poll(j.before, forced);
-      else if (j.fetched) reload(forced ? (j.problems && j.problems.length ? 'some' : '1') : '');
-      else { note(''); if (btn) { btn.disabled = false; btn.textContent = 'Refresh'; } }
-    });
-  };
-  if (btn) btn.addEventListener('click', e => {
-    e.preventDefault(); btn.disabled = true; btn.textContent = 'Fetching...';
-    start(true).catch(() => { btn.disabled = false; btn.textContent = 'Refresh (try again)'; });
-  });
-  <?php if ($refreshDue): ?>note('checking for new numbers…'); start(false).catch(() => note(''));
-  <?php elseif (is_dir(dtm_data_dir() . '/analytics-fetch.lockdir') && time() - (int)@filemtime(dtm_data_dir() . '/analytics-fetch.lockdir') < 240): ?>note('getting new numbers…'); poll(<?= (int)(dtm_an_state()['fetched'] ?? 0) ?>, false);
-  <?php endif; ?>
+  if (btn) btn.addEventListener('click', e => { e.preventDefault(); btn.disabled = true; run(true); });
+  if (sessionStorage.getItem('anSlow')) { sessionStorage.removeItem('anSlow'); post('slow', false); }
+  <?php if ($refreshDue): ?>run(false);<?php endif; ?>
 })();
 </script>
 <script>
