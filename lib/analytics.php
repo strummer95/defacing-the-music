@@ -346,6 +346,58 @@ function dtm_an_refresh(bool $force = false, bool $slow = true): array {
   return $errors;
 }
 
+// Step by step (Dec 11, Duck: "its taking very long to fetch or isnt working"): one platform per request, so no single
+// request gets near Cloudflare's 100-second limit (and this host can't answer early and keep working). The Stats page
+// calls youtube, yta, meta, tiktok, finish in order, reloads, then fires slow (YouTube detail) without waiting.
+const DTM_AN_STEPS = ['youtube' => 'YouTube', 'yta' => 'YouTube Analytics', 'meta' => 'Facebook + Instagram', 'tiktok' => 'TikTok', 'finish' => 'Saving'];
+function dtm_an_refresh_step(string $step, bool $force): void {
+  $cfg = dtm_an_cfg(); $today = date('Y-m-d'); $st = dtm_an_state();
+  @set_time_limit(95);
+  $err = function (string $pl, ?string $msg) {
+    dtm_json_update('analytics-state.json', function ($s) use ($pl, $msg) {
+      $e = $s['run_errors'] ?? []; if ($msg === null) unset($e[$pl]); else $e[$pl] = $msg; $s['run_errors'] = $e; return $s; });
+  };
+  switch ($step) {
+    case 'youtube':
+      dtm_json_update('analytics-state.json', fn($s) => ['run_errors' => [], 'run_meta' => 0, 'run_at' => time()] + $s);
+      if ($cfg['yt'] === '') return;
+      try { [$p, $f] = dtm_an_fetch_youtube($cfg['yt']); dtm_an_store($today, $p, $f); } catch (RuntimeException $e) { $err('youtube', $e->getMessage()); }
+      return;
+    case 'yta':
+      if ($cfg['g_refresh'] === '') return;
+      try { dtm_an_store($today, dtm_an_fetch_yta(), []); }
+      catch (RuntimeException $e) { $err('youtube', trim((dtm_an_state()['run_errors']['youtube'] ?? '') . ' YouTube Analytics: ' . $e->getMessage())); }
+      return;
+    case 'meta':
+      if ($cfg['meta'] === '') return;
+      if (!$force && time() - (int)($st['meta_at'] ?? 0) < DTM_AN_META_EVERY) {
+        foreach (['facebook', 'instagram'] as $pl) if (isset($st['errors'][$pl])) $err($pl, $st['errors'][$pl]);
+        return;
+      }
+      $errors = [];
+      try { [$p, $f] = dtm_an_fetch_meta($cfg['meta'], $errors); dtm_an_store($today, $p, $f); }
+      catch (RuntimeException $e) { $errors['facebook'] = $errors['instagram'] = $e->getMessage(); }
+      foreach ($errors as $pl => $m) $err($pl, $m);
+      dtm_json_update('analytics-state.json', fn($s) => ['run_meta' => 1] + $s);
+      return;
+    case 'tiktok':
+      if ($cfg['tt_refresh'] === '') return;
+      try { [$p, $f] = dtm_an_fetch_tiktok(); dtm_an_store($today, $p, $f); } catch (RuntimeException $e) { $err('tiktok', $e->getMessage()); }
+      return;
+    case 'finish':
+      dtm_json_update('analytics-state.json', fn($s) => ['fetched' => time(), 'errors' => $s['run_errors'] ?? []] + (!empty($s['run_meta']) ? ['meta_at' => time(), 'slow_due' => 1] : []) + $s);
+      dtm_an_record_hour();
+      try { require_once __DIR__ . '/episodes.php'; dtm_episodes_autopublish(); } catch (Throwable $t) {}
+      return;
+    case 'slow':
+      if (empty(dtm_an_state()['slow_due'])) return;
+      dtm_json_update('analytics-state.json', fn($s) => ['slow_due' => 0] + $s);
+      ignore_user_abort(true); @set_time_limit(240);
+      dtm_an_refresh_slow();
+      return;
+  }
+}
+
 function dtm_an_refresh_slow(): void {
   @set_time_limit(180);
   try { dtm_an_fetch_history(); } catch (Throwable $e) { /* the daily chart falls back to snapshots */ }
