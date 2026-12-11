@@ -14,7 +14,11 @@ $before = (int)(dtm_an_state()['fetched'] ?? 0);
 $force = !empty($_POST['force']);
 $late = $force && function_exists('fastcgi_finish_request');
 $metaDue = $force || time() - (int)(dtm_an_state()['meta_at'] ?? 0) >= DTM_AN_META_EVERY;
-$errors = dtm_an_refresh($force, !$late);
+// Dec 11 (Duck: "why does it always say another fetch is already running"): if one is already running when Refresh
+// is pressed, wait for it (up to 50 seconds; Cloudflare gives up at 100) and hand back its numbers instead of saying "busy".
+$lockDir = dtm_data_dir() . '/analytics-fetch.lockdir';
+if ($force) for ($i = 0; $i < 25 && is_dir($lockDir) && time() - (int)@filemtime($lockDir) < 120; $i++) { sleep(2); clearstatcache(true, $lockDir); }
+$errors = (int)(dtm_an_state()['fetched'] ?? 0) > $before && $force ? (dtm_an_state()['errors'] ?? []) : dtm_an_refresh($force, !$late);
 try { require_once __DIR__ . '/../lib/episodes.php'; dtm_episodes_autopublish(); } catch (Throwable $t) {}
 $after = (int)(dtm_an_state()['fetched'] ?? 0);
 echo json_encode(['ok' => true, 'fetched' => $after > $before, 'problems' => array_keys($errors)]), "\n";

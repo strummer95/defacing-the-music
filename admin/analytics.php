@@ -240,7 +240,7 @@ dtm_page_start('Stats', $user, true);
   <?php if (($_GET['g_err'] ?? '') !== ''): ?><p class="notice err bang" role="alert"><?= h(mb_substr((string)$_GET['g_err'], 0, 300)) ?></p><?php endif; ?>
   <?php if (($_GET['tt_err'] ?? '') !== ''): ?><p class="notice err bang" role="alert"><?= h(mb_substr((string)$_GET['tt_err'], 0, 300)) ?></p><?php endif; ?>
   <?php if (isset($_GET['cleared'])): ?><p class="notice ok bang" role="status">Removed.</p><?php endif; ?>
-  <?php if (($_GET['refreshed'] ?? '') === 'busy'): ?><p class="notice bang" role="status">Another fetch was already running. Give it a minute, then reload.</p><?php endif; ?>
+  <?php if (($_GET['refreshed'] ?? '') === 'busy'): ?><p class="notice bang" role="status">Still fetching. Hit Refresh again in a minute.</p><?php endif; ?>
   <?php if (($_GET['refreshed'] ?? '') === '1'): ?><p class="notice ok bang" role="status">Fresh numbers fetched.</p><?php endif; ?>
   <?php if ($msg): ?><p class="notice ok bang" role="status"><?= h($msg) ?></p><?php endif; ?>
   <?php if ($err): ?><p class="notice err bang" role="alert"><?= h($err) ?></p><?php endif; ?>
@@ -475,6 +475,9 @@ dtm_page_start('Stats', $user, true);
   <form method="post"><?= dtm_csrf_field() ?><button name="action" value="import_key" class="btn btn-ghost bang"<?= $cfg['import'] !== '' ? ' onclick="return confirm(\'Make a new key? The old one stops working.\')"' : '' ?>><?= $cfg['import'] !== '' ? 'Make a new import key' : 'Make an import key' ?></button></form>
 </details></section>
 
+<script>
+(() => { const y = sessionStorage.getItem('anScroll'); if (y !== null) { sessionStorage.removeItem('anScroll'); addEventListener('load', () => scrollTo(0, +y)); } })();
+</script>
 <?php if ($refreshDue): ?>
 <script>
 // Background fetch (Nov 28): the page shows the saved numbers right away; this pulls new ones and offers them.
@@ -483,7 +486,8 @@ dtm_page_start('Stats', $user, true);
   const fd = new FormData(); fd.append('csrf', <?= json_encode(dtm_csrf()) ?>);
   fetch('stats-refresh.php', {method: 'POST', body: fd, credentials: 'same-origin'}).then(r => r.json()).then(j => {
     if (!when) return;
-    if (j.ok && j.fetched) { when.innerHTML = 'New numbers in. <a href="">Show them</a>'; }
+    // Dec 11 (Duck: "why the hell do i have to click to show new numbers"): just reload, keeping the scroll spot.
+    if (j.ok && j.fetched) { sessionStorage.setItem('anScroll', String(scrollY)); location.reload(); return; }
     else when.textContent = when.textContent.replace(' · checking for new numbers…', '');
   }).catch(() => { if (when) when.textContent = when.textContent.replace(' · checking for new numbers…', ''); });
 })();
