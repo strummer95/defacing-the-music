@@ -337,10 +337,12 @@ function dtm_an_refresh(bool $force = false, bool $slow = true): array {
     try { [$p, $f] = dtm_an_fetch_tiktok(); dtm_an_store($today, $p, $f); }
     catch (RuntimeException $e) { $errors['tiktok'] = $e->getMessage(); }
   }
-  if ($metaDue && $slow) dtm_an_refresh_slow();
+
   dtm_json_update('analytics-state.json', fn($s) => ['fetched' => time(), 'errors' => $errors] + ($metaDue ? ['meta_at' => time()] : []) + $s);
   dtm_an_record_hour();
   clearstatcache(true, $lockDir); if ((string)@filemtime($lockDir) === $mine) @rmdir($lockDir);
+  // Dec 11: the slow YouTube detail runs after the lock is let go, so a Refresh never waits behind it.
+  if ($metaDue && $slow) dtm_an_refresh_slow();
   return $errors;
 }
 
