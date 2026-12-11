@@ -495,3 +495,5 @@ body.admin .cal-nav .an-btn{color:#FFB547;text-decoration:none;min-width:30px;te
 body.admin .cal-vid,body.admin .cal-vid .cal-t{color:#111}
 body.admin .cal-vid:hover .cal-t{text-decoration:underline}
 @media (max-width:760px){ body.admin .cal-up{grid-template-columns:repeat(2,minmax(0,1fr))} }
+/* Pull latest result on the button itself (Dec 11) */
+body.admin .pull-btn.pull-done{background:#2e7d32 !important;border-color:#2e7d32 !important;color:#fff !important;transition:background .3s}
