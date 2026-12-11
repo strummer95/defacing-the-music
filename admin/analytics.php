@@ -478,35 +478,46 @@ dtm_page_start('Stats', $user, true);
 <script>
 (() => { const y = sessionStorage.getItem('anScroll'); if (y !== null) { sessionStorage.removeItem('anScroll'); addEventListener('load', () => scrollTo(0, +y)); } })();
 </script>
-<?php if ($refreshDue): ?>
 <script>
-// Background fetch (Nov 28): the page shows the saved numbers right away; this pulls new ones and offers them.
+// Fetching (Dec 11): the server answers at once and fetches in the background; this polls every 3 seconds and reloads
+// the page as soon as new numbers land (keeping the scroll spot). Used by Refresh, by the automatic check when numbers
+// are due, and when a fetch started elsewhere (phone app, hourly ping) is already running.
 (() => {
-  const when = document.querySelector('.an-when'); if (when) when.textContent += ' · checking for new numbers…';
-  const fd = new FormData(); fd.append('csrf', <?= json_encode(dtm_csrf()) ?>);
-  fetch('stats-refresh.php', {method: 'POST', body: fd, credentials: 'same-origin'}).then(r => r.json()).then(j => {
-    if (!when) return;
-    // Dec 11 (Duck: "why the hell do i have to click to show new numbers"): just reload, keeping the scroll spot.
-    if (j.ok && j.fetched) { sessionStorage.setItem('anScroll', String(scrollY)); location.reload(); return; }
-    else when.textContent = when.textContent.replace(' · checking for new numbers…', '');
-  }).catch(() => { if (when) when.textContent = when.textContent.replace(' · checking for new numbers…', ''); });
+  const when = document.querySelector('.an-when'), btn = document.getElementById('an-refresh');
+  const note = t => { if (when) { when.dataset.base ??= when.textContent; when.textContent = when.dataset.base + (t ? ' · ' + t : ''); } };
+  const reload = flag => { sessionStorage.setItem('anScroll', String(scrollY)); const u = new URL(location.href); if (flag) u.searchParams.set('refreshed', flag); else u.searchParams.delete('refreshed'); location.href = u.toString(); };
+  let polling = false;
+  const poll = (before, forced) => {
+    if (polling) return; polling = true;
+    const t0 = Date.now(); let idle = 0;
+    const tick = () => fetch('stats-refresh.php?status=1', {credentials: 'same-origin', cache: 'no-store'}).then(r => r.json()).then(s => {
+      if (s.fetched > before) return reload(forced ? '1' : '');
+      const secs = Math.round((Date.now() - t0) / 1000);
+      if (btn && forced) btn.textContent = 'Fetching... ' + secs + 's'; else note('getting new numbers… ' + secs + 's');
+      idle = s.running ? 0 : idle + 1;
+      if (idle >= (forced ? 6 : 3) || secs > 240) { polling = false; note(''); if (btn) { btn.disabled = false; btn.textContent = secs > 240 ? 'Refresh (try again)' : 'Refresh'; } return; }
+      setTimeout(tick, 3000);
+    }).catch(() => setTimeout(tick, 4000));
+    setTimeout(tick, 2500);
+  };
+  const start = forced => {
+    const fd = new FormData(); fd.append('csrf', <?= json_encode(dtm_csrf()) ?>); if (forced) fd.append('force', '1');
+    return fetch('stats-refresh.php', {method: 'POST', body: fd, credentials: 'same-origin'}).then(r => r.json()).then(j => {
+      if (j.started) poll(j.before, forced);
+      else if (j.fetched) reload(forced ? (j.problems && j.problems.length ? 'some' : '1') : '');
+      else { note(''); if (btn) { btn.disabled = false; btn.textContent = 'Refresh'; } }
+    });
+  };
+  if (btn) btn.addEventListener('click', e => {
+    e.preventDefault(); btn.disabled = true; btn.textContent = 'Fetching...';
+    start(true).catch(() => { btn.disabled = false; btn.textContent = 'Refresh (try again)'; });
+  });
+  <?php if ($refreshDue): ?>note('checking for new numbers…'); start(false).catch(() => note(''));
+  <?php elseif (is_dir(dtm_data_dir() . '/analytics-fetch.lockdir') && time() - (int)@filemtime(dtm_data_dir() . '/analytics-fetch.lockdir') < 240): ?>note('getting new numbers…'); poll(<?= (int)(dtm_an_state()['fetched'] ?? 0) ?>, false);
+  <?php endif; ?>
 })();
 </script>
-<?php endif; ?>
 <script>
-// Refresh (Dec 8): fetch in the background and reload when it's done, instead of a page post that could hang on
-// "Fetching..." until the host timed out. Falls back to the plain form post if the request fails.
-(() => {
-  const b = document.getElementById('an-refresh'); if (!b) return;
-  b.addEventListener('click', e => {
-    e.preventDefault(); b.disabled = true; b.textContent = 'Fetching...';
-    const fd = new FormData(); fd.append('csrf', <?= json_encode(dtm_csrf()) ?>); fd.append('force', '1');
-    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 90000);
-    fetch('stats-refresh.php', {method: 'POST', body: fd, credentials: 'same-origin', signal: ctl.signal}).then(r => r.json()).then(j => {
-      clearTimeout(t); const u = new URL(location.href); u.searchParams.set('refreshed', !j.fetched ? 'busy' : (j.problems && j.problems.length ? 'some' : '1')); location.href = u.toString();
-    }).catch(() => { clearTimeout(t); b.disabled = false; b.textContent = 'Refresh (try again)'; });
-  });
-})();
 // Click a column header to sort the By video table.
 document.querySelectorAll('.an-sort th').forEach((th, i) => th.addEventListener('click', () => {
   const tb = th.closest('table').tBodies[0], num = th.dataset.k === 'n', asc = th.dataset.dir !== 'asc';
