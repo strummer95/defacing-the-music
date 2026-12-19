@@ -60,3 +60,8 @@ What changed (length was already fine, so almost nothing was cut):
 
 New fact:
 - Herman's Hermits introduced Keith Moon to cherry bombs on the 1967 tour (the Hermits had found them on their own 1965 US tour; Alabama swing), per Keith's biographer Tony Fletcher, "Moon: The Life and Death of a Rock Legend" (some outlets misname him "Terry Fletcher"; it's Tony). Not quoted, since I couldn't read Fletcher's exact wording: https://americansongwriter.com/how-the-whos-1967-us-tour-was-marked-with-piranhas-shotguns-and-exploding-toilets-and-yes-keith-moon-was-involved-in-all-three , https://neatorama.com/2011/06/13/keith-moon-bathroom-bomber , https://faroutmagazine.co.uk/the-who-drummer-keith-moon-bathroom-bomber/
+
+## For Duck at final review (Dec 19, 2026)
+- Already in the script: hotel toilets and cherry bombs (Herman's Hermits angle), Flint Holiday Inn 21st birthday (cake fight, fire extinguisher, car-in-the-pool legend, the bill).
+- Add when finalizing: Cow Palace, San Francisco, Nov 20 1973. Keith passed out mid-show (the story goes he'd taken animal tranquilizers before the show), and Pete asked the crowd for a drummer; 19-year-old fan Scot Halpin finished the set on drums. Fun, not tragic. Fact-check details before recording.
+- Note: the script still has the old THAT GUY suspects/verdict section; Duck's newer rule is a casual in-story "don't be that guy" line.
