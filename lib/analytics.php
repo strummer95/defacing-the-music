@@ -667,6 +667,7 @@ function dtm_an_hourly(int $hours, callable $keep): array {
   $b = []; for ($t = $start; $t < $end; $t += 3600) $b[$t] = 0;
   $h = dtm_json_read('analytics-hourly.json');
   usort($h, fn($a, $c) => $a['t'] <=> $c['t']);
+  $unknown = [];
   for ($i = 1; $i < count($h); $i++) {
     $a = $h[$i - 1]; $c = $h[$i];
     if ($c['t'] <= $start) continue;
@@ -674,6 +675,9 @@ function dtm_an_hourly(int $hours, callable $keep): array {
     foreach ($c['v'] as $k => $n) if (isset($a['v'][$k]) && $keep($k)) $g += max(0, $n - $a['v'][$k]);
     if (!$g) continue;
     $from = max($a['t'], $start); $to = $c['t']; $span = max(1, $c['t'] - $a['t']);
+    // Dec 20 (Duck: "make it accurate"): two checks far apart only tell us the total between them, not when it came
+    // in. Spreading it evenly drew a fake flat line, so gaps over 2.5 hours are left blank instead.
+    if ($span > 9000) { for ($t = (int)(floor($from / 3600) * 3600); $t < $to; $t += 3600) $unknown[$t] = true; continue; }
     for ($t = (int)(floor($from / 3600) * 3600); $t < $to; $t += 3600) {
       if (!isset($b[$t])) continue;
       $part = (min($to, $t + 3600) - max($a['t'], $t)) / $span;
@@ -687,7 +691,7 @@ function dtm_an_hourly(int $hours, callable $keep): array {
   // Keep all 48 hours on the axis; unknown hours are null (drawn as a gap, not as zero).
   // Dec 20 (Duck: "it didn't drop, it stayed flat"): the hour the last check landed in isn't finished, so it only has
   // part of its views and drew a fake plunge at "now". Only hours that ended by the last check get a number.
-  foreach ($b as $t => $x) $b[$t] = ($t + 3600 > $last || $t < $first) ? null : (int)round($x);
+  foreach ($b as $t => $x) $b[$t] = ($t + 3600 > $last || $t < $first || isset($unknown[$t])) ? null : (int)round($x);
   return $b;
 }
 
