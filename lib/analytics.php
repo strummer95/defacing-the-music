@@ -685,7 +685,9 @@ function dtm_an_hourly(int $hours, callable $keep): array {
   $last = $h ? (int)end($h)['t'] : 0;
   $first = $h ? (int)(floor((int)$h[0]['t'] / 3600) * 3600) : PHP_INT_MAX;
   // Keep all 48 hours on the axis; unknown hours are null (drawn as a gap, not as zero).
-  foreach ($b as $t => $x) $b[$t] = ($t > $last || $t < $first) ? null : (int)round($x);
+  // Dec 20 (Duck: "it didn't drop, it stayed flat"): the hour the last check landed in isn't finished, so it only has
+  // part of its views and drew a fake plunge at "now". Only hours that ended by the last check get a number.
+  foreach ($b as $t => $x) $b[$t] = ($t + 3600 > $last || $t < $first) ? null : (int)round($x);
   return $b;
 }
 
