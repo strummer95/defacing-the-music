@@ -664,34 +664,34 @@ function dtm_an_hourly_rebase(): void {
 function dtm_an_hourly(int $hours, callable $keep): array {
   dtm_an_hourly_rebase();
   $end = (int)(floor(time() / 3600) * 3600) + 3600; $start = $end - $hours * 3600;
-  $b = []; for ($t = $start; $t < $end; $t += 3600) $b[$t] = 0;
   $h = dtm_json_read('analytics-hourly.json');
   usort($h, fn($a, $c) => $a['t'] <=> $c['t']);
-  $unknown = [];
+  // Dec 20 (Duck: "it shouldn't ever be blank, just connect the points you have"): each pair of checks gives a rate
+  // (views per hour) placed at the middle of the time between them; each hour on the chart reads the line drawn
+  // through those points. Long gaps become a straight slope between real readings instead of a flat block or a hole.
+  $pts = [];
   for ($i = 1; $i < count($h); $i++) {
-    $a = $h[$i - 1]; $c = $h[$i];
-    if ($c['t'] <= $start) continue;
+    $a = $h[$i - 1]; $c = $h[$i]; $span = (int)$c['t'] - (int)$a['t'];
+    if ($span < 600) continue;
     $g = 0;
     foreach ($c['v'] as $k => $n) if (isset($a['v'][$k]) && $keep($k)) $g += max(0, $n - $a['v'][$k]);
-    if (!$g) continue;
-    $from = max($a['t'], $start); $to = $c['t']; $span = max(1, $c['t'] - $a['t']);
-    // Dec 20 (Duck: "make it accurate"): two checks far apart only tell us the total between them, not when it came
-    // in. Spreading it evenly drew a fake flat line, so gaps over 2.5 hours are left blank instead.
-    if ($span > 9000) { for ($t = (int)(floor($from / 3600) * 3600); $t < $to; $t += 3600) $unknown[$t] = true; continue; }
-    for ($t = (int)(floor($from / 3600) * 3600); $t < $to; $t += 3600) {
-      if (!isset($b[$t])) continue;
-      $part = (min($to, $t + 3600) - max($a['t'], $t)) / $span;
-      if ($part > 0) $b[$t] += $g * $part;
-    }
+    $pts[] = [((int)$a['t'] + (int)$c['t']) / 2, $g * 3600 / $span];
   }
-  // Hours after the last check aren't zero, they're unknown: leave them off the end.
-  // Same for the hours before the first check (Nov 26: the line sat on zero for the day and a half before tracking began).
   $last = $h ? (int)end($h)['t'] : 0;
-  $first = $h ? (int)(floor((int)$h[0]['t'] / 3600) * 3600) : PHP_INT_MAX;
-  // Keep all 48 hours on the axis; unknown hours are null (drawn as a gap, not as zero).
-  // Dec 20 (Duck: "it didn't drop, it stayed flat"): the hour the last check landed in isn't finished, so it only has
-  // part of its views and drew a fake plunge at "now". Only hours that ended by the last check get a number.
-  foreach ($b as $t => $x) $b[$t] = ($t + 3600 > $last || $t < $first || isset($unknown[$t])) ? null : (int)round($x);
+  $first = $h ? (int)$h[0]['t'] : PHP_INT_MAX;
+  $b = [];
+  for ($t = $start; $t < $end; $t += 3600) {
+    // Only hours that are over and after tracking began (Dec 20: the unfinished current hour drew a fake drop).
+    if (!$pts || $t + 3600 > $last || $t + 3600 <= $first) { $b[$t] = null; continue; }
+    $x = $t + 1800; $v = null;
+    if ($x <= $pts[0][0]) $v = $pts[0][1];
+    elseif ($x >= $pts[count($pts) - 1][0]) $v = $pts[count($pts) - 1][1];
+    else for ($j = 1; $j < count($pts); $j++) if ($x <= $pts[$j][0]) {
+      [$x0, $y0] = $pts[$j - 1]; [$x1, $y1] = $pts[$j];
+      $v = $x1 > $x0 ? $y0 + ($y1 - $y0) * ($x - $x0) / ($x1 - $x0) : $y1; break;
+    }
+    $b[$t] = (int)round($v);
+  }
   return $b;
 }
 
