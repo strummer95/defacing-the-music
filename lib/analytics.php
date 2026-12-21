@@ -713,39 +713,6 @@ function dtm_an_last_check(): array {
   return ['at' => $at, 'stale' => $at < time() - 5400];
 }
 
-function dtm_an_hourly(int $hours, callable $keep): array {
-  dtm_an_hourly_rebase();
-  $end = (int)(floor(time() / 3600) * 3600) + 3600; $start = $end - $hours * 3600;
-  $h = dtm_json_read('analytics-hourly.json');
-  usort($h, fn($a, $c) => $a['t'] <=> $c['t']);
-  // Dec 20 (Duck: "it shouldn't ever be blank, just connect the points you have"): each pair of checks gives a rate
-  // (views per hour) placed at the middle of the time between them; each hour on the chart reads the line drawn
-  // through those points. Long gaps become a straight slope between real readings instead of a flat block or a hole.
-  $pts = [];
-  for ($i = 1; $i < count($h); $i++) {
-    $a = $h[$i - 1]; $c = $h[$i]; $span = (int)$c['t'] - (int)$a['t'];
-    if ($span < 600) continue;
-    $g = 0;
-    foreach ($c['v'] as $k => $n) if (isset($a['v'][$k]) && $keep($k)) $g += max(0, $n - $a['v'][$k]);
-    $pts[] = [((int)$a['t'] + (int)$c['t']) / 2, $g * 3600 / $span];
-  }
-  $last = $h ? (int)end($h)['t'] : 0;
-  $first = $h ? (int)$h[0]['t'] : PHP_INT_MAX;
-  $b = [];
-  for ($t = $start; $t < $end; $t += 3600) {
-    // Only hours that are over and after tracking began (Dec 20: the unfinished current hour drew a fake drop).
-    if (!$pts || $t + 3600 > $last || $t + 3600 <= $first) { $b[$t] = null; continue; }
-    $x = $t + 1800; $v = null;
-    if ($x <= $pts[0][0]) $v = $pts[0][1];
-    elseif ($x >= $pts[count($pts) - 1][0]) $v = $pts[count($pts) - 1][1];
-    else for ($j = 1; $j < count($pts); $j++) if ($x <= $pts[$j][0]) {
-      [$x0, $y0] = $pts[$j - 1]; [$x1, $y1] = $pts[$j];
-      $v = $x1 > $x0 ? $y0 + ($y1 - $y0) * ($x - $x0) / ($x1 - $x0) : $y1; break;
-    }
-    $b[$t] = (int)round($v);
-  }
-  return $b;
-}
 
 // ---------- daily history straight from the platforms (Nov 26, Duck: "why arent u tracking views right? youtube and
 // the other platforms show the type of chart i want") ----------
