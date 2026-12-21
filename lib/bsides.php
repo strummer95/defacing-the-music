@@ -12,12 +12,20 @@ function dtm_spoken_words(string $body): int {
   return str_word_count((string)$t, 0, "'0123456789$");
 }
 
+// A put-together B-Side episode (Duck, Dec 20: "prepared episodes" vs "short stories"): its own cold open, or stitched
+// by the builder (it keeps the story ids in parts). Everything else of kind otr is a single short story.
+function dtm_bside_is_episode(array $s): bool {
+  return ($s['kind'] ?? '') === 'otr' && (!empty($s['parts']) || str_contains((string)($s['body'] ?? ''), '## COLD OPEN'));
+}
+function dtm_bside_is_story(array $s): bool {
+  return ($s['kind'] ?? '') === 'otr' && !dtm_bside_is_episode($s);
+}
+
 // Single stories only: Off The Record scripts without their own cold open, not already out.
 function dtm_bside_pool(): array {
   $out = [];
   foreach (dtm_scripts() as $s) {
-    if ($s['kind'] !== 'otr' || $s['status'] === 'published') continue;
-    if (str_contains((string)$s['body'], '## COLD OPEN')) continue; // a finished B-Side episode, not a story
+    if (!dtm_bside_is_story($s) || $s['status'] === 'published') continue;
     $w = dtm_spoken_words((string)$s['body']);
     $out[] = ['id' => $s['id'], 'title' => preg_replace('/^(Off The Record|B-Sides?):\s*/i', '', (string)$s['title']), 'subtitle' => (string)$s['subtitle'], 'words' => $w, 'min' => round($w / DTM_WPM, 1), 'status' => $s['status']];
   }

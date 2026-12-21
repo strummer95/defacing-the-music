@@ -8,6 +8,7 @@ header('X-Robots-Tag: noindex');
 $want = dtm_an_cfg()['tick'];
 $got = (string)($_GET['key'] ?? $_POST['key'] ?? '');
 if ($want === '' || $got === '' || !hash_equals($want, $got)) { http_response_code(403); echo json_encode(['ok' => false]), "\n"; exit; }
+ignore_user_abort(true); // Dec 11: cron-job.org gives up after 30s; keep fetching anyway
 $errors = dtm_an_refresh(false);
 try { require_once __DIR__ . '/../lib/episodes.php'; dtm_episodes_autopublish(); } catch (Throwable $t) {}
 echo json_encode(['ok' => true, 'fetched' => date('c', (int)(dtm_an_state()['fetched'] ?? 0)), 'problems' => array_keys($errors)]), "\n";

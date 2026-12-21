@@ -42,6 +42,8 @@ foreach ($latest['followers'] as $pl => $n) $followers[DTM_AN_PLATFORMS[$pl] ?? 
 
 $hourly = [];
 foreach (dtm_an_hourly(48, fn($k) => isset($posts[$k])) as $t => $v) $hourly[] = [$t, $v];
+// Dec 20: drop the unfinished hour(s) at the end so the app's chart doesn't draw them as a plunge to zero.
+while ($hourly && end($hourly)[1] === null) array_pop($hourly);
 
 $rows = [];
 foreach ($posts as $k => $p) {

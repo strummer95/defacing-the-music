@@ -246,8 +246,6 @@ dtm_page_start('Stats', $user, true);
   <?php if (($_GET['g_err'] ?? '') !== ''): ?><p class="notice err bang" role="alert"><?= h(mb_substr((string)$_GET['g_err'], 0, 300)) ?></p><?php endif; ?>
   <?php if (($_GET['tt_err'] ?? '') !== ''): ?><p class="notice err bang" role="alert"><?= h(mb_substr((string)$_GET['tt_err'], 0, 300)) ?></p><?php endif; ?>
   <?php if (isset($_GET['cleared'])): ?><p class="notice ok bang" role="status">Removed.</p><?php endif; ?>
-  <?php if (($_GET['refreshed'] ?? '') === 'busy'): ?><p class="notice bang" role="status">Another fetch was already running. Give it a minute, then reload.</p><?php endif; ?>
-  <?php if (($_GET['refreshed'] ?? '') === '1'): ?><p class="notice ok bang" role="status">Fresh numbers fetched.</p><?php endif; ?>
   <?php if ($msg): ?><p class="notice ok bang" role="status"><?= h($msg) ?></p><?php endif; ?>
   <?php if ($err): ?><p class="notice err bang" role="alert"><?= h($err) ?></p><?php endif; ?>
   <?php foreach ($fetchErrors as $pl => $e): ?><p class="notice err bang" role="alert"><?= h((DTM_AN_PLATFORMS[$pl] ?? $pl) . ': ' . $e) ?></p><?php endforeach; ?>
@@ -504,34 +502,34 @@ dtm_page_start('Stats', $user, true);
   <form method="post"><?= dtm_csrf_field() ?><button name="action" value="import_key" class="btn btn-ghost bang"<?= $cfg['import'] !== '' ? ' onclick="return confirm(\'Make a new key? The old one stops working.\')"' : '' ?>><?= $cfg['import'] !== '' ? 'Make a new import key' : 'Make an import key' ?></button></form>
 </details></section>
 
-<?php if ($refreshDue): ?>
 <script>
-// Background fetch (Nov 28): the page shows the saved numbers right away; this pulls new ones and offers them.
+(() => { const y = sessionStorage.getItem('anScroll'); if (y !== null) { sessionStorage.removeItem('anScroll'); addEventListener('load', () => scrollTo(0, +y)); } })();
+</script>
+<script>
+// Fetching (Dec 11, second try): one platform per request, in order, then reload with the new numbers. Nothing waits
+// on anything else, and no single request can hit Cloudflare's 100-second limit. The slow YouTube detail goes after
+// the reload, in the background.
 (() => {
-  const when = document.querySelector('.an-when'); if (when) when.textContent += ' · checking for new numbers…';
-  const fd = new FormData(); fd.append('csrf', <?= json_encode(dtm_csrf()) ?>);
-  fetch('stats-refresh.php', {method: 'POST', body: fd, credentials: 'same-origin'}).then(r => r.json()).then(j => {
-    if (!when) return;
-    if (j.ok && j.fetched) { when.innerHTML = 'New numbers in. <a href="">Show them</a>'; }
-    else when.textContent = when.textContent.replace(' · checking for new numbers…', '');
-  }).catch(() => { if (when) when.textContent = when.textContent.replace(' · checking for new numbers…', ''); });
+  const steps = <?= json_encode(DTM_AN_STEPS) ?>;
+  const when = document.querySelector('.an-when'), btn = document.getElementById('an-refresh');
+  const say = t => { if (btn && btn.disabled) btn.textContent = t; else if (when) { when.dataset.base ??= when.textContent; when.textContent = when.dataset.base + (t ? ' · ' + t : ''); } };
+  const post = (step, force) => { const fd = new FormData(); fd.append('csrf', <?= json_encode(dtm_csrf()) ?>); fd.append('step', step); if (force) fd.append('force', '1');
+    return fetch('stats-refresh.php', {method: 'POST', body: fd, credentials: 'same-origin'}).then(r => r.ok ? r.json() : {ok: false}).catch(() => ({ok: false})); };
+  let busy = false;
+  const run = async force => {
+    if (busy) return; busy = true;
+    let last = null;
+    for (const [k, label] of Object.entries(steps)) { say(label + '…'); last = await post(k, force); }
+    sessionStorage.setItem('anScroll', String(scrollY)); sessionStorage.setItem('anSlow', '1');
+    const u = new URL(location.href); u.searchParams.delete('refreshed');
+    location.href = u.toString();
+  };
+  if (btn) btn.addEventListener('click', e => { e.preventDefault(); btn.disabled = true; run(true); });
+  if (sessionStorage.getItem('anSlow')) { sessionStorage.removeItem('anSlow'); post('slow', false); }
+  <?php if ($refreshDue): ?>run(false);<?php endif; ?>
 })();
 </script>
-<?php endif; ?>
 <script>
-// Refresh (Dec 8): fetch in the background and reload when it's done, instead of a page post that could hang on
-// "Fetching..." until the host timed out. Falls back to the plain form post if the request fails.
-(() => {
-  const b = document.getElementById('an-refresh'); if (!b) return;
-  b.addEventListener('click', e => {
-    e.preventDefault(); b.disabled = true; b.textContent = 'Fetching...';
-    const fd = new FormData(); fd.append('csrf', <?= json_encode(dtm_csrf()) ?>); fd.append('force', '1');
-    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 90000);
-    fetch('stats-refresh.php', {method: 'POST', body: fd, credentials: 'same-origin', signal: ctl.signal}).then(r => r.json()).then(j => {
-      clearTimeout(t); const u = new URL(location.href); u.searchParams.set('refreshed', !j.fetched ? 'busy' : (j.problems && j.problems.length ? 'some' : '1')); location.href = u.toString();
-    }).catch(() => { clearTimeout(t); b.disabled = false; b.textContent = 'Refresh (try again)'; });
-  });
-})();
 // Click a column header to sort the By video table.
 document.querySelectorAll('.an-sort th').forEach((th, i) => th.addEventListener('click', () => {
   const tb = th.closest('table').tBodies[0], num = th.dataset.k === 'n', asc = th.dataset.dir !== 'asc';

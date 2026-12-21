@@ -24,21 +24,22 @@ function dtm_deploy(): array {
   $root = glob("$tmp/*", GLOB_ONLYDIR)[0] ?? null;
   if (!$root) { dtm_deploy_rm($tmp); return [false, 'The zip from GitHub was empty.']; }
 
-  $count = 0;
-  dtm_deploy_copy($root, $site, $keep, true, $count);
+  $count = 0; $changed = 0;
+  dtm_deploy_copy($root, $site, $keep, true, $count, $changed);
   dtm_deploy_rm($tmp);
   $commit = basename($root); // e.g. strummer95-defacing-the-music-4c17e5a
   $short = substr($commit, strrpos($commit, '-') + 1);
-  return [true, "Pulled $repo@$branch ($short), $count files, at " . date('Y-m-d H:i:s T') . '.'];
+  return [true, "Pulled $repo@$branch ($short), $changed of $count files changed, at " . date('Y-m-d H:i:s T') . '.'];
 }
 
-function dtm_deploy_copy(string $src, string $dst, array $keep, bool $top, int &$count): void {
+// Dec 11: only files that actually differ get written, and counted (Duck wants "how many files were updated").
+function dtm_deploy_copy(string $src, string $dst, array $keep, bool $top, int &$count, int &$changed = 0): void {
   foreach (scandir($src) as $f) {
     if ($f === '.' || $f === '..' || $f === '.github' || $f === '.claude') continue;
     if ($top && in_array($f, $keep, true)) continue;
     $s = "$src/$f"; $d = "$dst/$f";
-    if (is_dir($s)) { if (!is_dir($d)) mkdir($d, 0755, true); dtm_deploy_copy($s, $d, $keep, false, $count); }
-    else { copy($s, $d); $count++; }
+    if (is_dir($s)) { if (!is_dir($d)) mkdir($d, 0755, true); dtm_deploy_copy($s, $d, $keep, false, $count, $changed); }
+    else { $count++; if (!is_file($d) || filesize($s) !== filesize($d) || md5_file($s) !== md5_file($d)) { copy($s, $d); $changed++; } }
   }
 }
 

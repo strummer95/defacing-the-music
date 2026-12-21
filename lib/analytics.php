@@ -223,7 +223,24 @@ function dtm_an_fb_shares(string $pageId, string $postId, string $videoId, strin
   return null;
 }
 
-function dtm_an_fetch_meta(string $token, array &$errors): array {
+// $only = 'facebook' or 'instagram' (Dec 11: one step each). $budget = seconds to spend on the per-post insight calls
+// (views, shares, watch time: 5 to 10 calls per post, the slow part). Newest posts go first; once the budget is used,
+// or for posts older than 30 days already checked in the last 24 hours, the last known numbers are kept.
+function dtm_an_fetch_meta(string $token, array &$errors, ?string $only = null, int $budget = 0): array {
+  $deadline = $budget > 0 ? time() + $budget : PHP_INT_MAX;
+  $old = dtm_an_latest()['posts'];
+  $keep = ['views', 'shares', 'watch_minutes', 'avg_seconds', 'new_followers', 'ins_at'];
+  $fresh = function (string $k, string $published) use ($deadline, $old) {
+    if (time() >= $deadline) return false;
+    $age = time() - (int)strtotime($published ?: 'now');
+    return $age < 30 * 86400 || (int)($old[$k]['ins_at'] ?? 0) < time() - 86400;
+  };
+  $pending = [];
+  $reuse = function (array $row) use ($old, $keep) {
+    $k = $row['platform'] . ':' . $row['id'];
+    foreach ($keep as $f) if (array_key_exists($f, $old[$k] ?? [])) $row[$f] = $old[$k][$f];
+    return $row;
+  };
   // A personal token saved by mistake: use the Defacing The Music Page's token from it.
   try {
     $acc = dtm_an_meta('me/accounts', ['fields' => 'name,access_token', 'limit' => 100], $token);
@@ -235,7 +252,7 @@ function dtm_an_fetch_meta(string $token, array &$errors): array {
   $followers = ['facebook' => isset($me['followers_count']) ? (int)$me['followers_count'] : (isset($me['fan_count']) ? (int)$me['fan_count'] : null)];
   $posts = [];
   // Facebook videos and reels.
-  try {
+  if ($only !== 'instagram') try {
     $seen = [];
     foreach (['videos', 'video_reels'] as $edge) {
       // Dec 2: Facebook also returns scheduled posts (the GTA Short showed up early with 0 views). Ask for each video's
@@ -252,38 +269,56 @@ function dtm_an_fetch_meta(string $token, array &$errors): array {
         $title = trim((string)($v['title'] ?? '')) ?: trim((string)($v['description'] ?? ''));
         $url = (string)($v['permalink_url'] ?? '');
         if ($url !== '' && $url[0] === '/') $url = 'https://www.facebook.com' . $url;
-        $posts[] = ['platform' => 'facebook', 'id' => $id, 'title' => mb_substr($title, 0, 140), 'url' => $url,
+        $base = ['platform' => 'facebook', 'id' => $id, 'title' => mb_substr($title, 0, 140), 'url' => $url,
           'published' => (string)($v['created_time'] ?? ''),
+          'likes' => isset($v['likes']['summary']['total_count']) ? (int)$v['likes']['summary']['total_count'] : null,
+          'comments' => isset($v['comments']['summary']['total_count']) ? (int)$v['comments']['summary']['total_count'] : null,
+          'seconds' => isset($v['length']) ? (int)round((float)$v['length']) : null, 'seen' => time(), 'thumb' => (string)($v['picture'] ?? '')];
+        $pending[] = [$base, function () use ($v, $id, $pageId, $token) { return ['ins_at' => time(),
           'views' => dtm_an_fb_views($pageId, (string)($v['post_id'] ?? ''), $id, $token),
           'likes' => isset($v['likes']['summary']['total_count']) ? (int)$v['likes']['summary']['total_count'] : null,
           'comments' => isset($v['comments']['summary']['total_count']) ? (int)$v['comments']['summary']['total_count'] : null,
           'shares' => dtm_an_fb_shares($pageId, (string)($v['post_id'] ?? ''), $id, $token),
           'seconds' => isset($v['length']) ? (int)round((float)$v['length']) : null, 'seen' => time(), 'thumb' => (string)($v['picture'] ?? ''),
           'watch_minutes' => ($ms = dtm_an_meta_insight($id, ['post_video_view_time', 'fb_reels_total_view_time'], $token, ['video_insights', 'insights'])) !== null ? (int)round($ms / 60000) : null,
-          'avg_seconds' => ($ms = dtm_an_meta_insight($id, ['post_video_avg_time_watched', 'fb_reels_avg_time_watched'], $token, ['video_insights', 'insights'])) !== null ? (int)round($ms / 1000) : null];
+          'avg_seconds' => ($ms = dtm_an_meta_insight($id, ['post_video_avg_time_watched', 'fb_reels_avg_time_watched'], $token, ['video_insights', 'insights'])) !== null ? (int)round($ms / 1000) : null]; }];
       }
     }
   } catch (RuntimeException $e) { $errors['facebook'] = $e->getMessage(); }
   // Instagram, through the Page's linked Instagram account.
   $ig = $me['instagram_business_account'] ?? null;
-  if (!$ig) $errors['instagram'] = "This Page token can't see an Instagram account. Link @defacingthemusicpod to the Facebook Page (Instagram > Settings > Account type and tools, or the Page's Linked accounts), then make a new token.";
+  if ($only === 'facebook') { /* Instagram is its own step */ }
+  elseif (!$ig) $errors['instagram'] = "This Page token can't see an Instagram account. Link @defacingthemusicpod to the Facebook Page (Instagram > Settings > Account type and tools, or the Page's Linked accounts), then make a new token.";
   else {
     $followers['instagram'] = isset($ig['followers_count']) ? (int)$ig['followers_count'] : null;
     try {
       $r = dtm_an_meta($ig['id'] . '/media', ['fields' => 'id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count,thumbnail_url', 'limit' => 50], $token);
       foreach ($r['data'] ?? [] as $m) {
         $id = (string)$m['id'];
-        $posts[] = ['platform' => 'instagram', 'id' => $id, 'title' => mb_substr(trim((string)($m['caption'] ?? '')), 0, 140), 'url' => (string)($m['permalink'] ?? ''),
+        $base = ['platform' => 'instagram', 'id' => $id, 'title' => mb_substr(trim((string)($m['caption'] ?? '')), 0, 140), 'url' => (string)($m['permalink'] ?? ''),
           'published' => (string)($m['timestamp'] ?? ''), 'seen' => time(),
           'thumb' => (string)($m['thumbnail_url'] ?? ''),
+          'likes' => isset($m['like_count']) ? (int)$m['like_count'] : null, 'comments' => isset($m['comments_count']) ? (int)$m['comments_count'] : null];
+        $pending[] = [$base, function () use ($m, $id, $token) { return ['ins_at' => time(),
           'views' => dtm_an_meta_insight($id, ['views', 'plays', 'impressions'], $token),
-          'likes' => isset($m['like_count']) ? (int)$m['like_count'] : null, 'comments' => isset($m['comments_count']) ? (int)$m['comments_count'] : null,
           'shares' => dtm_an_meta_insight($id, ['shares'], $token),
           'watch_minutes' => ($ms = dtm_an_meta_insight($id, ['ig_reels_video_view_total_time'], $token)) !== null ? (int)round($ms / 60000) : null,
           'avg_seconds' => ($ms = dtm_an_meta_insight($id, ['ig_reels_avg_watch_time'], $token)) !== null ? (int)round($ms / 1000) : null,
-          'new_followers' => dtm_an_meta_insight($id, ['follows'], $token)];
+          'new_followers' => dtm_an_meta_insight($id, ['follows'], $token)]; }];
       }
     } catch (RuntimeException $e) { $errors['instagram'] = $e->getMessage(); }
+  }
+  // Dec 11 (Duck: a minute on Facebook): insight calls run in priority order until the time budget is used:
+  // posts from the last 3 days first, then whichever were checked longest ago. The rest keep their last numbers.
+  usort($pending, function ($x, $y) use ($old) {
+    $kx = $x[0]['platform'] . ':' . $x[0]['id']; $ky = $y[0]['platform'] . ':' . $y[0]['id'];
+    $nx = time() - (int)strtotime($x[0]['published'] ?: 'now') < 3 * 86400; $ny = time() - (int)strtotime($y[0]['published'] ?: 'now') < 3 * 86400;
+    if ($nx !== $ny) return $nx ? -1 : 1;
+    return (int)($old[$kx]['ins_at'] ?? 0) <=> (int)($old[$ky]['ins_at'] ?? 0);
+  });
+  foreach ($pending as [$base, $get]) {
+    $k = $base['platform'] . ':' . $base['id'];
+    $posts[] = $fresh($k, (string)$base['published']) ? $base + $get() : $reuse($base);
   }
   return [$posts, $followers];
 }
@@ -337,11 +372,68 @@ function dtm_an_refresh(bool $force = false, bool $slow = true): array {
     try { [$p, $f] = dtm_an_fetch_tiktok(); dtm_an_store($today, $p, $f); $fetched[] = 'tiktok'; }
     catch (RuntimeException $e) { $errors['tiktok'] = $e->getMessage(); }
   }
-  if ($metaDue && $slow) dtm_an_refresh_slow();
+
   dtm_json_update('analytics-state.json', fn($s) => ['fetched' => time(), 'errors' => $errors] + ($metaDue ? ['meta_at' => time()] : []) + $s);
   dtm_an_record_hour($fetched);
   clearstatcache(true, $lockDir); if ((string)@filemtime($lockDir) === $mine) @rmdir($lockDir);
+  // Dec 11: the slow YouTube detail runs after the lock is let go, so a Refresh never waits behind it.
+  if ($metaDue && $slow) dtm_an_refresh_slow();
   return $errors;
+}
+
+// Step by step (Dec 11, Duck: "its taking very long to fetch or isnt working"): one platform per request, so no single
+// request gets near Cloudflare's 100-second limit (and this host can't answer early and keep working). The Stats page
+// calls youtube, yta, meta, tiktok, finish in order, reloads, then fires slow (YouTube detail) without waiting.
+const DTM_AN_STEPS = ['youtube' => 'YouTube', 'yta' => 'YouTube Analytics', 'facebook' => 'Facebook', 'instagram' => 'Instagram', 'tiktok' => 'TikTok', 'finish' => 'Saving'];
+function dtm_an_refresh_step(string $step, bool $force): void {
+  $cfg = dtm_an_cfg(); $today = date('Y-m-d'); $st = dtm_an_state();
+  @set_time_limit(95);
+  $err = function (string $pl, ?string $msg) {
+    dtm_json_update('analytics-state.json', function ($s) use ($pl, $msg) {
+      $e = $s['run_errors'] ?? []; if ($msg === null) unset($e[$pl]); else $e[$pl] = $msg; $s['run_errors'] = $e; return $s; });
+  };
+  switch ($step) {
+    case 'youtube':
+      dtm_json_update('analytics-state.json', fn($s) => ['run_errors' => [], 'run_meta' => 0, 'run_at' => time()] + $s);
+      if ($cfg['yt'] === '') return;
+      try { [$p, $f] = dtm_an_fetch_youtube($cfg['yt']); dtm_an_store($today, $p, $f); } catch (RuntimeException $e) { $err('youtube', $e->getMessage()); }
+      return;
+    case 'yta':
+      if ($cfg['g_refresh'] === '') return;
+      try { dtm_an_store($today, dtm_an_fetch_yta(), []); }
+      catch (RuntimeException $e) { $err('youtube', trim((dtm_an_state()['run_errors']['youtube'] ?? '') . ' YouTube Analytics: ' . $e->getMessage())); }
+      return;
+    case 'facebook':
+    case 'instagram':
+      if ($cfg['meta'] === '') return;
+      if (!$force && time() - (int)($st['meta_at'] ?? 0) < DTM_AN_META_EVERY) {
+        if (isset($st['errors'][$step])) $err($step, $st['errors'][$step]);
+        return;
+      }
+      // Dec 11: Facebook and Instagram were one slow step (every post's insights). Now one each, and the per-post
+      // insight calls get 20 seconds; posts past that keep their last numbers until the next fetch.
+      $errors = [];
+      try { [$p, $f] = dtm_an_fetch_meta($cfg['meta'], $errors, $step, 20); dtm_an_store($today, $p, $f); }
+      catch (RuntimeException $e) { $errors[$step] = $e->getMessage(); }
+      foreach ($errors as $pl => $m) $err($pl, $m);
+      dtm_json_update('analytics-state.json', fn($s) => ['run_meta' => 1] + $s);
+      return;
+    case 'tiktok':
+      if ($cfg['tt_refresh'] === '') return;
+      try { [$p, $f] = dtm_an_fetch_tiktok(); dtm_an_store($today, $p, $f); } catch (RuntimeException $e) { $err('tiktok', $e->getMessage()); }
+      return;
+    case 'finish':
+      dtm_json_update('analytics-state.json', fn($s) => ['fetched' => time(), 'errors' => $s['run_errors'] ?? []] + (!empty($s['run_meta']) ? ['meta_at' => time(), 'slow_due' => 1] : []) + $s);
+      dtm_an_record_hour();
+      try { require_once __DIR__ . '/episodes.php'; dtm_episodes_autopublish(); } catch (Throwable $t) {}
+      return;
+    case 'slow':
+      if (empty(dtm_an_state()['slow_due'])) return;
+      dtm_json_update('analytics-state.json', fn($s) => ['slow_due' => 0] + $s);
+      ignore_user_abort(true); @set_time_limit(240);
+      dtm_an_refresh_slow();
+      return;
+  }
 }
 
 function dtm_an_refresh_slow(): void {
@@ -515,7 +607,8 @@ function dtm_an_fetch_tiktok(): array {
 // ---------- YouTube Analytics (Google sign-in): shares and watch time per video ----------
 // Uses the shared Google OAuth client (google_client_id, plus google_client_secret pasted on the Stats page). Duck
 // clicks Connect YouTube Analytics (admin/analytics-google.php) once; the refresh token lives in ../dtm-secrets.php.
-const DTM_YTA_SCOPE = 'https://www.googleapis.com/auth/yt-analytics.readonly';
+// Dec 10: + youtube.readonly so admin > Calendar can see scheduled and private uploads (Reconnect once).
+const DTM_YTA_SCOPE = 'https://www.googleapis.com/auth/yt-analytics.readonly https://www.googleapis.com/auth/youtube.readonly';
 function dtm_an_g_redirect(): string { return 'https://defacingthemusic.com/admin/analytics-google.php'; }
 function dtm_an_g_tokens(array $grant): string {
   $cfg = dtm_an_cfg();
@@ -618,6 +711,40 @@ function dtm_an_last_check(): array {
   usort($h, fn($a, $c) => $a['t'] <=> $c['t']);
   $at = (int)end($h)['t'];
   return ['at' => $at, 'stale' => $at < time() - 5400];
+}
+
+function dtm_an_hourly(int $hours, callable $keep): array {
+  dtm_an_hourly_rebase();
+  $end = (int)(floor(time() / 3600) * 3600) + 3600; $start = $end - $hours * 3600;
+  $h = dtm_json_read('analytics-hourly.json');
+  usort($h, fn($a, $c) => $a['t'] <=> $c['t']);
+  // Dec 20 (Duck: "it shouldn't ever be blank, just connect the points you have"): each pair of checks gives a rate
+  // (views per hour) placed at the middle of the time between them; each hour on the chart reads the line drawn
+  // through those points. Long gaps become a straight slope between real readings instead of a flat block or a hole.
+  $pts = [];
+  for ($i = 1; $i < count($h); $i++) {
+    $a = $h[$i - 1]; $c = $h[$i]; $span = (int)$c['t'] - (int)$a['t'];
+    if ($span < 600) continue;
+    $g = 0;
+    foreach ($c['v'] as $k => $n) if (isset($a['v'][$k]) && $keep($k)) $g += max(0, $n - $a['v'][$k]);
+    $pts[] = [((int)$a['t'] + (int)$c['t']) / 2, $g * 3600 / $span];
+  }
+  $last = $h ? (int)end($h)['t'] : 0;
+  $first = $h ? (int)$h[0]['t'] : PHP_INT_MAX;
+  $b = [];
+  for ($t = $start; $t < $end; $t += 3600) {
+    // Only hours that are over and after tracking began (Dec 20: the unfinished current hour drew a fake drop).
+    if (!$pts || $t + 3600 > $last || $t + 3600 <= $first) { $b[$t] = null; continue; }
+    $x = $t + 1800; $v = null;
+    if ($x <= $pts[0][0]) $v = $pts[0][1];
+    elseif ($x >= $pts[count($pts) - 1][0]) $v = $pts[count($pts) - 1][1];
+    else for ($j = 1; $j < count($pts); $j++) if ($x <= $pts[$j][0]) {
+      [$x0, $y0] = $pts[$j - 1]; [$x1, $y1] = $pts[$j];
+      $v = $x1 > $x0 ? $y0 + ($y1 - $y0) * ($x - $x0) / ($x1 - $x0) : $y1; break;
+    }
+    $b[$t] = (int)round($v);
+  }
+  return $b;
 }
 
 // ---------- daily history straight from the platforms (Nov 26, Duck: "why arent u tracking views right? youtube and

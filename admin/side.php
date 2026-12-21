@@ -47,9 +47,21 @@ dtm_page_start('Side Stories', $user, true);
     <a class="pull-btn bang link-btn" href="scripts.php?new=1&amp;kind=<?= h($want !== '' ? $want : 'otr') ?>">New <?= h($want !== '' ? DTM_SCRIPT_KINDS[$want] : 'side story') ?></a>
   </p>
   <?php endif; ?>
-  <?php if ($want === 'otr'): $pool = dtm_bside_pool(); ?>
+  <?php if ($want === 'otr'):
+    // B-Sides tab (Duck, Dec 20: "it should be prepared episodes for ones put together, and short stories... in another
+    // section"). Prepared episodes = put together (own cold open or stitched); short stories = the single pieces.
+    $pool = dtm_bside_pool();
+    $eps = $groups; $done = [];
+    foreach ($groups as $k => $g) {
+      $eps[$k] = array_values(array_filter($g, fn($r) => $r['script'] && dtm_bside_is_episode($r['script'])));
+      if ($k === 'published') $done = array_values(array_filter($g, fn($r) => $r['script'] && dtm_bside_is_story($r['script'])));
+    }
+    $built = array_filter(['published' => 'x', 'ready' => 'x', 'draft' => 'x'], fn($k) => !empty($eps[$k]), ARRAY_FILTER_USE_KEY);
+  ?>
+  <h2 class="bang saved-h board-h bside-eps-h">Prepared episodes <span class="small">(<?= count($eps['ready']) + count($eps['draft']) + count($eps['published']) ?>)</span></h2>
+  <?php if ($built): ?><?= dtm_board_html($eps, $built) ?><?php else: ?><p class="small">None yet. Build one from the short stories below.</p><?php endif; ?>
   <div class="bside-build">
-    <div class="bside-head"><h2 class="bang saved-h board-h">Stories <span class="small">(<?= count($pool) ?>)</span></h2>
+    <div class="bside-head"><h2 class="bang saved-h board-h bside-eps-h">Short stories <span class="small">(<?= count($pool) ?>)</span></h2>
       <span class="small">Tick them in the order you want, then Make it one B-Side.</span>
       <a class="small" href="scripts.php?new=1&amp;kind=otr">+ New story</a></div>
     <?php if ($bsideErr): ?><p class="notice err bang" role="alert"><?= h($bsideErr) ?></p><?php endif; ?>
@@ -74,15 +86,18 @@ dtm_page_start('Side Stories', $user, true);
     </script>
     <?php endif; ?>
   </div>
-  <?php
-    // B-Sides tab (Duck, Nov 29: "too many sections"): single stories show once, in the picker above. Below it, only
-    // the built B-Side episodes, and only the sections that have something in them.
-    $poolIds = array_flip(array_column($pool, 'id'));
-    foreach ($groups as &$g) $g = array_values(array_filter($g, fn($r) => !isset($poolIds[$r["script"]["id"] ?? ""])));
+  <?php if ($done): ?>
+  <details class="bside-used"><summary class="small">Published short stories (<?= count($done) ?>)</summary>
+    <ul class="script-list board"><?= implode('', array_map('dtm_board_row', $done)) ?></ul>
+  </details>
+  <?php endif; ?>
+  <?php else:
+    // All tab (Dec 20): the single B-Side pieces stay on the B-Sides tab, so they don't mix in with whole episodes here.
+    $pieces = 0;
+    if ($want === '') foreach ($groups as &$g) { $n = count($g); $g = array_values(array_filter($g, fn($r) => !($r['script'] && dtm_bside_is_story($r['script'])))); $pieces += $n - count($g); }
     unset($g);
-    $built = array_filter(['published' => 'x', 'ready' => 'x', 'draft' => 'x'], fn($k) => !empty($groups[$k]), ARRAY_FILTER_USE_KEY);
-    if ($built): ?><h2 class="bang saved-h board-h bside-eps-h">B-Side episodes</h2><?= dtm_board_html($groups, $built) ?><?php endif; ?>
-  <?php else: ?>
+  ?>
+  <?php if ($pieces): ?><p class="small"><a href="side.php?kind=otr">B-Side short stories (<?= $pieces ?>)</a> are on the B-Sides tab, under Short stories.</p><?php endif; ?>
   <?= dtm_board_html($groups, ['published' => 'Nothing out yet.', 'ready' => 'Nothing ready.', 'draft' => 'No drafts yet. Hit New to start one.']) ?>
   <?php endif; ?>
 </section>
