@@ -27,8 +27,8 @@ jobs:
           STATS_TICK_KEY: ${{ secrets.STATS_TICK_KEY }}
         run: |
           if [ -z "$STATS_TICK_KEY" ]; then
-            echo "::error::STATS_TICK_KEY repo secret is not set. Add it in Settings > Secrets and variables > Actions, using the key shown on admin > Stats > Connections > Hourly ping. The chart/UI fixes in this PR still work without it; only the automatic hourly collection needs it. cron-job.org remains a backup collector."
-            exit 1
+            echo "::warning::STATS_TICK_KEY repo secret is not set. Add it in Settings > Secrets and variables > Actions, using the key shown on admin > Stats > Connections > Hourly ping. Skipping this run; cron-job.org remains a backup collector."
+            exit 0
           fi
           echo "::add-mask::$STATS_TICK_KEY"
           code=$(curl -s -o /tmp/resp.json -w '%{http_code}' --retry 2 --max-time 25 \
