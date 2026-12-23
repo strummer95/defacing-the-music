@@ -374,6 +374,8 @@ body.admin .an-sort td:nth-child(2){white-space:nowrap}
 body.admin .an-untracked{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(135deg,rgba(0,0,0,.035) 0 6px,transparent 6px 12px);border-right:1px dashed #cfc8ba;display:flex;align-items:center;justify-content:center}
 body.admin .an-untracked span{font-size:11px;color:#8a8590;letter-spacing:.04em;white-space:nowrap}
 
+body.admin .an-stale-warn{color:#b33}
+
 /* B-Sides builder (Nov 28) */
 .bside-build{margin:0 0 16px}
 .bside-build summary{cursor:pointer;font-size:20px;margin-bottom:8px}
