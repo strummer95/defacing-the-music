@@ -695,6 +695,15 @@ function dtm_an_hourly(int $hours, callable $keep): array {
   return $b;
 }
 
+// Last successful check (from analytics-hourly.json, the same points the chart reads) and whether it's gone
+// stale (no check in about 90 minutes: the Stats page isn't open and the hourly ping isn't reliably running).
+function dtm_an_last_check(): array {
+  $h = dtm_json_read('analytics-hourly.json');
+  if (!$h) return ['at' => 0, 'stale' => true];
+  $at = (int)max(array_column($h, 't'));
+  return ['at' => $at, 'stale' => $at < time() - 5400];
+}
+
 // ---------- daily history straight from the platforms (Nov 26, Duck: "why arent u tracking views right? youtube and
 // the other platforms show the type of chart i want") ----------
 // YouTube Analytics (views by day), the Facebook Page (page_media_view by day) and Instagram (views per day) keep their

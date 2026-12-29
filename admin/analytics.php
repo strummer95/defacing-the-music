@@ -441,16 +441,19 @@ dtm_page_start('Stats', $user, true);
   <?php endif; ?>
 
   <h3 class="bang" id="tick">Hourly ping <?= $cfg['tick'] !== '' ? '<span class="an-ok">link made</span>' : '<span class="an-no">off</span>' ?></h3>
-  <p class="small">Keeps the 48-hour chart filling in when nobody has this page open. A free scheduler opens a secret link every hour; the link only fetches numbers.</p>
+  <p class="small">Keeps the 48-hour chart filling in when nobody has this page open. The repo's own GitHub Action pings this every hour (needs the <code>STATS_TICK_KEY</code> repo secret set to the key below); cron-job.org below is a backup.</p>
+  <?php $lastCheck = dtm_an_last_check(); ?>
+  <p class="small"><?= $lastCheck['at'] > 0 ? 'Last check: ' . h(date('D g:ia', $lastCheck['at'])) . '.' : 'No check recorded yet.' ?>
+    <?= $lastCheck['stale'] ? '<strong class="an-stale-warn">Stale: more than 90 minutes since the last check.</strong> Confirm the GitHub Action has the STATS_TICK_KEY secret, or that the cron-job.org job below is still running.' : '' ?></p>
   <?php if ($cfg['tick'] !== ''): ?>
   <p class="small"><code class="an-secret">https://defacingthemusic.com/admin/stats-tick.php?key=<?= h($cfg['tick']) ?></code></p>
-  <details><summary class="small">Set it up on cron-job.org (about 3 minutes)</summary><ol class="small">
+  <details><summary class="small">Set it up on cron-job.org (about 3 minutes, backup only)</summary><ol class="small">
     <li>Make a free account at <a href="https://cron-job.org" target="_blank" rel="noopener">cron-job.org</a>.</li>
     <li><b>Create cronjob</b>: title "DTM stats", paste the link above as the URL, schedule <b>Every hour</b>, Save.</li>
     <li>Done. Its history page shows a green check each hour.</li>
   </ol></details>
   <?php endif; ?>
-  <form method="post"><?= dtm_csrf_field() ?><button name="action" value="tick_key" class="an-btn"<?= $cfg['tick'] !== '' ? ' onclick="return confirm(\'Make a new link? The old one stops working.\')"' : '' ?>><?= $cfg['tick'] !== '' ? 'Make a new link' : 'Make the hourly ping link' ?></button></form>
+  <form method="post"><?= dtm_csrf_field() ?><button name="action" value="tick_key" class="an-btn"<?= $cfg['tick'] !== '' ? ' onclick="return confirm(\'Make a new link? The old one stops working, including in GitHub Actions secrets.\')"' : '' ?>><?= $cfg['tick'] !== '' ? 'Make a new link' : 'Make the hourly ping link' ?></button></form>
 </details></section>
 
 <section class="admin-card an an-fold" id="import"><details<?= $newImportKey !== '' || $msg !== '' ? ' open' : '' ?>>
