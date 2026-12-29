@@ -23,7 +23,7 @@ const DTM_SEEDS = [
   'story-gg-allin'              => ['', 'Due To Everything', 'Who Kept Booking GG Allin?'],
   // Main-episode ideas Duck asked for (Nov 24): land in Episodes as ideas, not scripts yet.
   'story-mj-beatles-catalog'    => ['', 'Due To a Hot Business Tip', 'Who Taught Michael Jackson About Publishing?'],
-  'story-rammstein'             => ['', 'Due To Excessive Pyrotechnics', 'Who Let Rammstein Into Massachusetts?'],
+  'story-rammstein'             => ['', 'Due To Excessive Pyrotechnics', 'Why Did Rammstein Go To Jail In Massachusetts?'],
   'story-napster'               => ['', 'Due To Unauthorized Downloading', 'Who Brought Lars Ulrich the Boxes?'],
   'story-studio-54'             => ['', 'Due To a Strict Door Policy', 'Who Kept Chic Out of Studio 54?'],
   'story-studio-54-story' => ['', 'Due To a Strict Door Policy (story version)', 'Who Kept Chic Out of Studio 54?'], // Duck, Dec 5: told as a read-through story

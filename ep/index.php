@@ -21,6 +21,10 @@ $title = $ep['title'] ?? ($script['title'] ?? '');
 $sub = $ep['subtitle'] ?? ($script['subtitle'] ?? '');
 $sources = $script ? dtm_script_sources($script) : [];
 $images = $script ? dtm_cutaways($script) : [];
+// Dec 29 (Duck, Ep 5): per-episode photo credits written out as plain lines (stills, his own photos, the thumbnail),
+// from "photos" in lib/sources/<seed>.json. Shown in the image credits box with the Commons cutaways.
+$libSrc = $script ? dtm_lib_json('sources', dtm_seed_key($script)) : [];
+$photos = array_values(array_filter((array)($libSrc['photos'] ?? []), fn($p) => is_array($p) && trim((string)($p['text'] ?? '')) !== ''));
 $pageTitle = $listing ? 'Sources & Credits' : ($ep ? 'Episode ' . $ep['number'] . ': ' . $title : ($preview ? 'Preview: ' . $title : 'Not found'));
 $canon = $ep ? dtm_episode_page_url((string)$ep['number']) : 'https://defacingthemusic.com/ep/';
 ?>
@@ -91,11 +95,15 @@ $canon = $ep ? dtm_episode_page_url((string)$ep['number']) : 'https://defacingth
     <?php endif; ?>
   </section>
 
-  <?php if ($images): ?>
+  <?php if ($images || $photos): ?>
   <section class="credit-card red">
-    <h2 class="bang">Image credits</h2>
-    <p class="small-print">Pictures that may show up on screen in this episode. They may be cropped, resized or zoomed for video. None of these people or organizations endorse the show.</p>
+    <h2 class="bang"><?= $photos ? 'Photo credits' : 'Image credits' ?></h2>
+    <p class="small-print"><?= h((string)($libSrc['photos_note'] ?? '') ?: 'Pictures that may show up on screen in this episode. They may be cropped, resized or zoomed for video.') ?> None of these people or organizations endorse the show.</p>
     <ol class="src-list">
+      <?php foreach ($photos as $ph): $u = dtm_safe_url((string)($ph['url'] ?? '')); ?>
+      <li><?php if ($u): ?><a href="<?= h($u) ?>" target="_blank" rel="noopener nofollow"><?= h($ph['text']) ?></a><?php else: ?><?= h($ph['text']) ?><?php endif; ?><?php
+        $lu = dtm_safe_url((string)($ph['license_url'] ?? '')); if ($lu): ?> (<a href="<?= h($lu) ?>" target="_blank" rel="noopener nofollow license">license</a>)<?php endif; ?></li>
+      <?php endforeach; ?>
       <?php foreach ($images as $im):
         $u = dtm_safe_url((string)($im['source'] ?? '')); $lu = dtm_safe_url((string)($im['license_url'] ?? ''));
         $commons = str_contains($u, 'commons.wikimedia.org'); ?>
