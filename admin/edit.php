@@ -349,11 +349,7 @@ body{padding-bottom:90px}
       if(e.target.classList.contains('ts'))return;
       if(wline===li){
         var w=e.target.closest('.w'); if(!w) return;
-        var k=key(li), mk=MARKS[k]=MARKS[k]||{}, cut=(mk.words||[]).slice(), n=+w.dataset.w, at=cut.indexOf(n);
-        if(at>=0) cut.splice(at,1); else cut.push(n);
-        cut.sort(function(a,b){return a-b;});
-        w.classList.toggle('wc');
-        post({action:'words',part:li.dataset.p,line:li.dataset.i,words:cut.join(',')}).then(function(){ if(cut.length) mk.words=cut; else delete mk.words; recalc(); },function(){ w.classList.toggle('wc'); });
+        toggleWord(li,+w.dataset.w);
         return;
       }
       if(wline) endWords();
@@ -364,6 +360,19 @@ body{padding-bottom:90px}
       show();
     });
   });
+  // Each tap counts right away, so the next tap builds on it. If a save fails, the line goes back to what was last saved.
+  var saved={}, waiting={};
+  function setWords(k,cut){ var mk=MARKS[k]=MARKS[k]||{}; if(cut.length) mk.words=cut; else delete mk.words; }
+  function toggleWord(li,n){
+    var k=key(li), old=(MARKS[k]||{}).words||[], cut=old.slice(), at=cut.indexOf(n);
+    if(at>=0) cut.splice(at,1); else cut.push(n);
+    cut.sort(function(a,b){return a-b;});
+    if(!waiting[k]) saved[k]=old;
+    waiting[k]=(waiting[k]||0)+1;
+    setWords(k,cut); paint(li); recalc();
+    function settle(){ if(--waiting[k]) return; setWords(k,saved[k]); paint(li); recalc(); }
+    post({action:'words',part:li.dataset.p,line:li.dataset.i,words:cut.join(',')}).then(function(){ saved[k]=cut; settle(); },settle);
+  }
   var np=document.getElementById('nowplaying'), nptxt=document.getElementById('nptxt'), playing=null;
   function stop(){document.querySelectorAll('.edit-player').forEach(function(a){a.pause();}); np.hidden=true;}
   document.getElementById('stopbtn').addEventListener('click',stop);
@@ -375,7 +384,16 @@ body{padding-bottom:90px}
       nptxt.textContent='Playing part '+(+li.dataset.p+1)+' from '+b.textContent; np.hidden=false;
     });
   });
+  // Saves go one at a time, in the order tapped, so an older one can never land on top of a newer one.
+  var queue=Promise.resolve(), unsent=0;
   function post(data){
+    unsent++;
+    var run=queue.then(function(){return send(data);});
+    queue=run.then(function(){unsent--;},function(){unsent--;});
+    return run;
+  }
+  window.addEventListener('beforeunload',function(e){ if(unsent){ e.preventDefault(); e.returnValue=''; } });
+  function send(data){
     var fd=new FormData(); fd.append('csrf',CSRF); fd.append('id',ID);
     for(var k in data) fd.append(k,data[k]);
     return fetch('edit.php',{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){
