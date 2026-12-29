@@ -2,3 +2,22 @@ Options -Indexes
 <FilesMatch "\.(md|yml|json|lock)$">
   Require all denied
 </FilesMatch>
+
+# Security headers. CSP keeps 'unsafe-inline' for script-src/style-src since the
+# site has inline <script> blocks and style= attributes throughout (admin pages
+# and lib/auth.php's shared chrome); everything else is locked to a real host
+# allowlist built by grepping every PHP/HTML file for what the browser actually
+# loads. This covers every page, including the public site and admin pages that
+# don't go through lib/auth.php's dtm_page_start() (which already sets
+# X-Frame-Options/X-Content-Type-Options in PHP).
+# Hosts: accounts.google.com (admin login's Google Identity Services button,
+# its injected gsi/style stylesheet, and its sign-in iframe); fonts.googleapis.com
+# / fonts.gstatic.com (Google Fonts, loaded on the public site, admin chrome, and
+# lib/legal-page.php); i.ytimg.com (YouTube video thumbnails on admin > Stats,
+# lib/analytics.php's dtm_an_thumb()); www.youtube-nocookie.com (the episode
+# video embed on the home page and ep/index.php). data: in img-src is the
+# dropdown-arrow SVG baked into assets/admin-backstage.css. frame-src keeps
+# 'self' too, for admin/looks.php's same-origin design-preview iframe.
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; connect-src 'self'; frame-src 'self' https://accounts.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+</IfModule>
