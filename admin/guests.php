@@ -77,6 +77,7 @@ dtm_page_start('Guest List', $user, true);
   (function(){var box=document.getElementById('mail-run'),st=document.getElementById('mail-status'),bar=document.getElementById('mail-bar');
    function step(){var f=new FormData();f.append('id',box.dataset.id);f.append('csrf',box.dataset.csrf);
     fetch('guests-send.php',{method:'POST',body:f,credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){
+     if(j.busy){st.textContent='Still sending the last batch... keep this page open.';setTimeout(step,3000);return;}
      var pct=j.total?Math.round(100*(j.sent+(j.failed||0))/j.total):100;bar.style.width=pct+'%';
      if(j.error){st.textContent=j.error+(j.total?' ('+j.sent+' of '+j.total+' sent so far.)':'');return;}
      if(j.done){st.textContent='Done. Sent to '+j.sent+' of '+j.total+(j.failed?', '+j.failed+' failed (see below).':'.');return;}
