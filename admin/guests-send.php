@@ -27,9 +27,12 @@ if ($batch) {
     foreach ($batch as $to) {
       [$text, $html, $unsub] = dtm_mail_bodies($m['body'], $to);
       try { $smtp->send($to, $m['subject'], $text, $html, $unsub); $sent[] = $to; }
-      catch (RuntimeException $e) { $failed[$to] = $e->getMessage(); }
+      catch (DtmBadAddress $e) { $failed[$to] = $e->getMessage(); }
     }
-  } catch (RuntimeException $e) { $fatal = $e->getMessage(); }
+  } catch (RuntimeException $e) {
+    // Stop here: whoever hasn't been sent to stays unsent, so resuming picks them up.
+    $fatal = rtrim($e->getMessage(), ' :.') . '. Paused. Nobody left was marked failed: resume it later from Past emails.';
+  }
   $smtp->close();
 }
 $log = dtm_json_update('mail-log.json', function ($log) use ($id, $sent, $failed, $todo, $batch, $fatal) {

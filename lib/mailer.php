@@ -54,6 +54,9 @@ function dtm_mail_save_secrets(string $user, string $pass): string {
   return '';
 }
 
+// Gmail said this one address can't get mail. Any other send error is about the connection or the account.
+final class DtmBadAddress extends RuntimeException {}
+
 // A tiny SMTP client for Gmail (no Composer on this hosting). One connection, many messages.
 final class DtmSmtp {
   private $s;
@@ -64,7 +67,7 @@ final class DtmSmtp {
     return $all;
   }
   private function cmd(string $c, string $want, bool $hide = false): string {
-    fwrite($this->s, $c . "\r\n");
+    @fwrite($this->s, $c . "\r\n"); // a dropped connection shows up as an empty reply below
     $r = $this->read();
     if (!str_starts_with($r, $want)) throw new RuntimeException(($hide ? 'Login' : strtok($c, ' ')) . ' failed: ' . trim($r));
     return $r;
@@ -102,7 +105,12 @@ final class DtmSmtp {
     $body = "--$b\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($text))
       . "--$b\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html)) . "--$b--\r\n";
     $this->cmd("MAIL FROM:<$from>", '250');
-    $this->cmd("RCPT TO:<$to>", '25');
+    try { $this->cmd("RCPT TO:<$to>", '25'); }
+    catch (RuntimeException $e) {
+      // A 5xx here is about this address, except 5.4.5, which is Gmail's daily sending limit.
+      if (preg_match('/failed: 5\d\d/', $e->getMessage()) && !str_contains($e->getMessage(), '5.4.5')) throw new DtmBadAddress($e->getMessage());
+      throw $e;
+    }
     $this->cmd('DATA', '354');
     fwrite($this->s, implode("\r\n", $h) . "\r\n\r\n" . $body . ".\r\n"); // base64 lines never start with a dot
     $r = $this->read();
